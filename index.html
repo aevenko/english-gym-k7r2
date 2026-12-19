@@ -226,6 +226,91 @@ tn('By 2030, scientists ___ (discover) many new planets.',['will have discovered
 {t:'tense',q:'Which sentence is correct?',o:['I saw him yesterday.','I have seen him yesterday.','I have saw him yesterday.','I was see him yesterday.'],e:'With a finished time word (yesterday, last week, in 2020) use the past simple, never the present perfect.'}
 );
 {const c={};G.forEach(g=>{c[g.t]=(c[g.t]||0)+1;g.id=g.t+c[g.t]})}
+// ---------- BUILD IT: type the answer yourself (production practice) ----------
+const PV='Rewrite in the PASSIVE voice. Keep the same tense and keep "by …".<br>';
+const PA='Rewrite in the ACTIVE voice. Keep the same tense.<br>';
+const P=[
+{t:'voice',q:PV+'"The teacher corrects our tests."',a:['Our tests are corrected by the teacher.'],e:'Present simple → are + past participle.'},
+{t:'voice',q:PV+'"Kirill won the blitz tournament."',a:['The blitz tournament was won by Kirill.'],e:'Past simple → was + past participle (won).'},
+{t:'voice',q:PV+'"The city will build a new arena."',a:['A new arena will be built by the city.'],e:'Future simple → will be + past participle.'},
+{t:'voice',q:PV+'"Mom is cooking dinner."',a:['Dinner is being cooked by Mom.'],e:'Present progressive → is BEING + past participle.'},
+{t:'voice',q:PV+'"The players were cleaning the locker room."',a:['The locker room was being cleaned by the players.'],e:'Past progressive → was BEING + past participle.'},
+{t:'voice',q:PV+'"Liza has drawn a horse."',a:['A horse has been drawn by Liza.'],e:'Present perfect → has BEEN + past participle (drawn).'},
+{t:'voice',q:PV+'"The storm had destroyed the old barn."',a:['The old barn had been destroyed by the storm.'],e:'Past perfect → had BEEN + past participle.'},
+{t:'voice',q:PV+'"By Friday, the crew will have repaired the road."',a:['By Friday, the road will have been repaired by the crew.','The road will have been repaired by the crew by Friday.'],e:'Future perfect → will have BEEN + past participle.'},
+{t:'voice',q:PV+'"The coach chose Maxim."',a:['Maxim was chosen by the coach.'],e:'Past simple → was + past participle (chosen, not chose).'},
+{t:'voice',q:PV+'"Thousands of fans watch the final."',a:['The final is watched by thousands of fans.'],e:'The new subject is "the final" (singular) → is watched.'},
+{t:'voice',q:PA+'"The windows were broken by the wind."',a:['The wind broke the windows.'],e:'"were broken" = past simple passive → broke.'},
+{t:'voice',q:PA+'"The song is being sung by the choir."',a:['The choir is singing the song.'],e:'"is being sung" = present progressive → is singing.'},
+{t:'voice',q:PA+'"The cake had been eaten by the dog."',a:['The dog had eaten the cake.'],e:'"had been eaten" = past perfect → had eaten.'},
+{t:'voice',q:PA+'"The emails will be sent by the secretary."',a:['The secretary will send the emails.'],e:'"will be sent" = future simple → will send.'},
+{t:'voice',q:PA+'"The puzzle has been solved by Kirill."',a:['Kirill has solved the puzzle.'],e:'"has been solved" = present perfect → has solved.'},
+{t:'tense',q:'Type the verb in the PAST PERFECT.<br>When we got to the station, the train ___ (leave).',a:['had left','had already left'],e:'Finished before another past action → had + past participle.'},
+{t:'tense',q:'Type the verb in the FUTURE PROGRESSIVE.<br>At 8 p.m. tonight, I ___ (study) for my test.',a:['will be studying'],e:'In progress at a future moment → will be + -ing.'},
+{t:'tense',q:'Type the verb in the PRESENT PERFECT.<br>Kirill ___ (play) in ten tournaments this year.',a:['has played'],e:'Experience up to now → has + past participle.'},
+{t:'tense',q:'Type the verb in the PAST PROGRESSIVE.<br>The kids ___ (sleep) when the phone rang.',a:['were sleeping'],e:'In progress when something interrupted → were + -ing.'},
+{t:'tense',q:'Type the verb in the FUTURE PERFECT.<br>By the end of June, we ___ (read) four novels.',a:['will have read'],e:'Finished before a future time → will have + past participle.'},
+{t:'tense',q:'Type the verb in the PRESENT PERFECT PROGRESSIVE.<br>Max ___ (wait) for you since three o\'clock.',a:['has been waiting'],e:'Started in the past and still going (since…) → has been + -ing.'},
+{t:'tense',q:'Choose the right tense and type the verb.<br>Look! The snow ___ (fall) again.',a:['is falling'],e:'"Look!" = happening right now → present progressive.'},
+{t:'tense',q:'Choose the right tense and type the verb.<br>Last summer we ___ (visit) Québec City.',a:['visited'],e:'Finished time (last summer) → past simple.'},
+{t:'tense',q:'Choose the right tense and type the verb.<br>She ___ (never / see) snow before she moved to Canada.',a:['had never seen'],e:'Before another past action (moved) → past perfect.'},
+{t:'tense',q:'Choose the right tense and type the verb.<br>Every morning, my dad ___ (drink) two coffees.',a:['drinks'],e:'Habit → present simple (he drinks).'},
+{t:'fn',q:'Type the DIRECT OBJECT (one word).<br>"The coach handed the new players their jerseys."',a:['jerseys'],e:'Handed WHAT? jerseys. "players" is the indirect object (handed TO WHOM).'},
+{t:'fn',q:'Type the INDIRECT OBJECT (one word).<br>"Grandma knitted Liza a warm scarf."',a:['Liza'],e:'Knitted WHAT? a scarf (DO). FOR WHOM? Liza → indirect object.'},
+{t:'fn',q:'Type the SUBJECT COMPLEMENT (one word).<br>"After years of practice, Kirill became a strong player."',a:['player'],e:'"became" is a linking verb; "player" renames Kirill.'},
+{t:'fn',q:'Type the OBJECT COMPLEMENT (one word).<br>"The students named the class hamster Captain."',a:['Captain'],e:'Named WHAT? the hamster (DO). "Captain" renames the hamster → object complement.'},
+{t:'fn',q:'Type the APPOSITIVE (one word).<br>"My cousin Dasha lives in Moscow."',a:['Dasha'],e:'"Dasha" sits right next to "cousin" and renames it.'},
+{t:'fn',q:'Type the OBJECT OF THE PREPOSITION (one word).<br>"Before the game, the players stretched."',a:['game'],e:'"Before the game" is a prepositional phrase; "game" is its object.'},
+{t:'fn',q:'Type the SUBJECT (one word).<br>"In the corner of the gym stood a huge trophy."',a:['trophy'],e:'Inverted sentence: WHAT stood? a trophy. "corner" and "gym" are inside prepositional phrases.'},
+{t:'fn',q:'Type the DIRECT OBJECT (one word).<br>"During the break, Max ate an apple in the hallway."',a:['apple'],e:'Ate WHAT? an apple. "break" and "hallway" are objects of prepositions.'},
+{t:'fn',q:'Type the SUBJECT COMPLEMENT (one word).<br>"The final exam was a challenge for everyone."',a:['challenge'],e:'"was" links the subject (exam) to the noun that renames it (challenge).'},
+{t:'fn',q:'Type the INDIRECT OBJECT (one word).<br>"Did the waiter bring Dad the bill?"',a:['Dad'],e:'Bring WHAT? the bill (DO). TO WHOM? Dad → indirect object.'},
+{t:'cmp',q:'Type the COMPOUND SUBJECT (two nouns joined by "and").<br>"Kirill and Maxim set up the board."',a:['Kirill and Maxim'],e:'Two subjects doing the same action, joined by "and".'},
+{t:'cmp',q:'Type the COMPOUND VERB (two verbs joined by "and").<br>"Liza laughed and clapped at the show."',a:['laughed and clapped'],e:'One subject (Liza), two actions joined by "and".'},
+{t:'cmp',q:'Type the COMPOUND DIRECT OBJECT (joined by "and").<br>"Mom bought bread and milk at the market."',a:['bread and milk'],e:'Bought WHAT? bread and milk → two direct objects.'},
+{t:'cmp',q:'Type the COMPOUND INDIRECT OBJECT (joined by "and").<br>"The coach gave Kirill and Sam new strategies."',a:['Kirill and Sam'],e:'Gave strategies TO WHOM? Kirill and Sam.'},
+{t:'cmp',q:'Type the COMPOUND SUBJECT COMPLEMENT (joined by "and").<br>"My grandfather was a pilot and an engineer."',a:['pilot and engineer','a pilot and an engineer'],e:'"was" is linking; both nouns rename grandfather.'},
+{t:'cmp',q:'Join the two sentences with a COMPOUND SUBJECT.<br>"Kirill studied grammar. Maxim studied grammar."',a:['Kirill and Maxim studied grammar.'],e:'Same action → join the subjects with "and".'},
+{t:'cmp',q:'Join the two sentences with a COMPOUND VERB.<br>"The goalie jumped. The goalie caught the puck."',a:['The goalie jumped and caught the puck.'],e:'Same subject → join the verbs with "and".'},
+{t:'cmp',q:'Choose the correct verb and type it: is or are?<br>"Neither the coach nor the players ___ happy."',a:['are'],e:'With "neither…nor", the verb agrees with the CLOSER subject: players → are.'},
+{t:'vt',q:'Type the LINKING verb (one word).<br>"The soup smelled delicious."',a:['smelled'],e:'"smelled" links the soup to "delicious" (it does not show an action here).'},
+{t:'vt',q:'Type the HELPING verb (one word).<br>"Kirill will defend his title."',a:['will'],e:'"will" helps the main verb "defend".'},
+{t:'vt',q:'Type the EVALUATION action verb (one word).<br>"The jury found the story original."',a:['found'],e:'"found" + direct object (the story) + object complement (original).'},
+{t:'vt',q:'Type the whole PASSIVE verb (two words).<br>"The winners were announced at noon."',a:['were announced'],e:'be + past participle = passive verb.'}
+];
+P.forEach((g,i)=>{g.id='p'+(i+1);g.s='Build'});
+
+// ---------- FIX IT: one mistake in each sentence, type the corrected sentence ----------
+const X=[
+{t:'tense',q:'"Yesterday I have finished my project."',a:['Yesterday I finished my project.'],e:'Finished time (yesterday) → past simple, not present perfect.'},
+{t:'tense',q:'"When I arrived, the movie already started."',a:['When I arrived, the movie had already started.'],e:'Before another past action → past perfect (had started).'},
+{t:'tense',q:'"She is living here since 2019."',a:['She has lived here since 2019.','She has been living here since 2019.'],e:'"since" + still true now → present perfect (progressive).'},
+{t:'tense',q:'"While I was walk to school, it started to snow."',a:['While I was walking to school, it started to snow.'],e:'Past progressive = was + -ing (walking).'},
+{t:'tense',q:'"By next year, he will finish his degree."',a:['By next year, he will have finished his degree.'],e:'"By + future time" → future perfect.'},
+{t:'tense',q:'"Listen! The baby cries."',a:['Listen! The baby is crying.'],e:'Happening right now → present progressive.'},
+{t:'tense',q:'"I didn\'t went to the party."',a:['I didn\'t go to the party.','I did not go to the party.'],e:'After did/didn\'t use the base verb (go).'},
+{t:'voice',q:'"The bridge was build in 1940."',a:['The bridge was built in 1940.'],e:'Passive needs the past PARTICIPLE: built.'},
+{t:'voice',q:'"The letters has been sent."',a:['The letters have been sent.'],e:'"letters" is plural → have been.'},
+{t:'voice',q:'"The house is being paint right now."',a:['The house is being painted right now.'],e:'is being + past participle (painted).'},
+{t:'voice',q:'"The game was winned by our team."',a:['The game was won by our team.'],e:'Irregular participle: win → won.'},
+{t:'voice',q:'"The results will announced tomorrow."',a:['The results will be announced tomorrow.'],e:'Future passive needs BE: will be + past participle.'},
+{t:'voice',q:'"The cookies were ate by the kids."',a:['The cookies were eaten by the kids.'],e:'Past participle of eat = eaten.'},
+{t:'fn',q:'"The teacher gave Max and I a prize."',a:['The teacher gave Max and me a prize.'],e:'Indirect object → object pronoun (me). Test it: "gave me a prize".'},
+{t:'fn',q:'"Me and Kirill went to the tournament."',a:['Kirill and I went to the tournament.'],e:'Subject → subject pronoun (I), and put yourself last.'},
+{t:'fn',q:'"Between you and I, the test was hard."',a:['Between you and me, the test was hard.'],e:'Object of a preposition (between) → object pronoun (me).'},
+{t:'fn',q:'"The coach thanked my sister and I."',a:['The coach thanked my sister and me.'],e:'Direct object → object pronoun (me). Test it: "thanked me".'},
+{t:'cmp',q:'"Kirill and his coach was happy with the draw."',a:['Kirill and his coach were happy with the draw.'],e:'Compound subject with "and" = plural → were.'},
+{t:'cmp',q:'"My brother and sister plays chess every day."',a:['My brother and sister play chess every day.'],e:'Compound subject = plural → play.'},
+{t:'cmp',q:'"Either Max or his friends is coming."',a:['Either Max or his friends are coming.'],e:'"Either…or": the verb agrees with the closer subject (friends → are).'},
+{t:'cmp',q:'"Neither the players nor the coach were ready."',a:['Neither the players nor the coach was ready.'],e:'The closer subject (coach) is singular → was.'},
+{t:'cmp',q:'"Liza sings and dance in the show."',a:['Liza sings and dances in the show.'],e:'In a compound verb both verbs agree with the subject: sings and dances.'},
+{t:'vt',q:'"Kirill seems confidently today."',a:['Kirill seems confident today.'],e:'After a LINKING verb (seems) use an adjective, not an adverb.'},
+{t:'vt',q:'"The soup tastes well."',a:['The soup tastes good.'],e:'"tastes" is a linking verb here → adjective (good).'},
+{t:'vt',q:'"The class elected Sam to captain."',a:['The class elected Sam captain.'],e:'Evaluation verb: elected + direct object (Sam) + object complement (captain), no "to".'}
+];
+X.forEach((g,i)=>{g.id='x'+(i+1);g.s='Fix';g.q='Find the ONE mistake and type the whole sentence correctly.<br>'+g.q});
+const ALL=[...G,...P,...X];
+
 
 // ---------- READINGS ----------
 const R=[
@@ -319,6 +404,83 @@ const W=[
 {q:'Write EXACTLY 4 sentences about how YOU could use a mistake notebook in English. Use "while" once and the present perfect at least once (have/has + past participle).',ck:t=>[['Exactly 4 sentences',sents(t).length===4],['Uses "while"',/\bwhile\b/i.test(t)],['Has "have" or "has"',/\b(have|has|'ve)\b/i.test(t)]]}
 ];
 
+// ---------- MORE DAILY READINGS (R[8] and after) ----------
+R.push(
+{title:'The Boy Who Harnessed the Wind',text:`In 2001, a terrible drought hit Malawi, a small country in southern Africa. Crops died, food became expensive, and many families could eat only once a day. William Kamkwamba was fourteen years old. His parents could no longer pay his school fees, so he had to leave school.
+William did not stop learning, however. He walked to a small library in his village and borrowed science books in English, a language he was still learning. In one book, he saw a picture of a windmill. He had an idea: if the wind could turn a machine, it could also make electricity and pump water for the fields.
+His neighbours laughed at him. They watched him collect old bicycle parts, plastic pipes and pieces of metal from the junkyard, and some of them called him crazy. William kept working. With the help of a cousin and a friend, he built a tower out of blue-gum trees and attached the blades he had made.
+When the wind finally turned the blades, a small light bulb began to glow. People came from far away to see it. Later, William built a bigger windmill that pumped water for his family's garden. His story was written in a book and later made into a film. William eventually finished school and studied at a university in the United States.`,
+qs:[{q:'Why did William have to leave school?',o:['His parents could no longer pay his school fees.','He did not like his teachers.','The school was destroyed by the wind.','He wanted to work at the library.']},
+{q:'What does the reaction of the neighbours show?',o:['At first, people did not believe in his idea.','Everyone in the village helped him from the start.','The neighbours were afraid of electricity.','The neighbours wanted to buy his windmill.']},
+{q:'Which word best describes William?',o:['determined','careless','lucky','lazy']}],
+quote:{q:'Copy ONE sentence from the text that shows William kept learning without school.',keys:['library']}},
+{title:'Ten Seconds of Courage',text:`Nora had practised her speech for two weeks. She knew every word about her topic, the history of the hockey puck, and she had even made a model out of clay. But on Monday morning, standing behind the classroom door, she could feel her heart beating in her ears.
+"You're next," Mr. Lavoie said. Twenty-eight faces turned toward her. For a moment, every word she had learned disappeared. Her mouth was dry, and her hands were so cold that the cue cards shook.
+Then she remembered something her older brother had told her. "Nobody can see how scared you are inside. They can only see what you do. So for the first ten seconds, just pretend you are brave. After ten seconds, your body catches up."
+Nora took a breath, looked at the back wall instead of the faces, and said the first sentence slowly. Nothing terrible happened. She said the second sentence. Someone in the front row smiled. By the time she held up the clay puck, she had forgotten to be afraid.
+When she sat down, her friend Jade whispered, "You looked so calm." Nora laughed quietly. She had not been calm at all. She had only been brave for ten seconds, and that had been enough.`,
+qs:[{q:'What was Nora\'s main problem at the start?',o:['She was very nervous about speaking in front of the class.','She had not prepared her speech.','She had forgotten her clay model at home.','Mr. Lavoie did not let her speak.']},
+{q:'What did her brother\'s advice mean?',o:['Act brave at first and the fear will get smaller.','Never show your cue cards to the class.','Only speak for ten seconds.','Look at your friends when you are scared.']},
+{q:'Why did Nora laugh when Jade said she looked calm?',o:['Because inside she had felt very scared.','Because Jade was telling a joke.','Because her speech was very funny.','Because she wanted Jade to be quiet.']}],
+quote:{q:'Copy ONE sentence from the text that shows Nora\'s fear disappeared during the speech.',keys:['forgotten to be afraid']}},
+{title:'Why Do Cats Purr?',text:`Most people think a cat purrs because it is happy. That is often true: a cat lying on a warm lap usually purrs. However, scientists have discovered that the answer is more complicated. Cats also purr when they are hurt, sick, or giving birth, which are not happy moments at all.
+The purr is made in the cat's throat. Tiny muscles around the voice box open and close very quickly, about twenty-five to one hundred and fifty times every second. Air moving in and out makes the vibration that we hear, both when the cat breathes in and when it breathes out.
+Some researchers believe that the purr helps cats heal. Vibrations at these low frequencies have been used in medicine to help bones and muscles repair themselves. This could explain why injured cats often purr, and why cats seem to recover from falls and injuries faster than many other animals.
+Kittens learn to purr when they are only a few days old, while they are drinking their mother's milk. It is a quiet way to say, "I am here and I am fine." Big cats such as lions and tigers cannot purr in the same way, because their throats are built for roaring instead. For a long time, scientists believed that a cat can either roar or purr, but not both.`,
+qs:[{q:'According to the text, why is "a cat purrs because it is happy" only part of the answer?',o:['Cats also purr when they are hurt, sick or giving birth.','Cats never purr when they are happy.','Only kittens purr.','Cats purr only when they are hungry.']},
+{q:'How is the purring sound made?',o:['Muscles around the voice box open and close very quickly.','The cat moves its tail very fast.','The cat\'s heart beats louder.','Air comes out of the cat\'s nose only.']},
+{q:'What is the main idea of the third paragraph?',o:['Purring may help cats heal.','Lions purr louder than cats.','Cats are often injured.','Doctors are afraid of cats.']}],
+quote:{q:'Copy ONE sentence from the text that explains why lions and tigers cannot purr.',keys:['roaring']}},
+{title:'The Lost Ring',text:`On the first warm day of spring, Mr. Petrov, the old man who lived below Ethan's family, knocked on their door. His face was pale. "My wedding ring," he said. "I lost it in the snow last winter, somewhere in the parking lot. Now the snow is melting. Could you help me look?"
+Ethan had planned to play video games all afternoon. He looked at the parking lot: it was huge, grey, and covered with dirty puddles. Finding a small ring there seemed impossible. Still, something in Mr. Petrov's voice made him put on his boots.
+They searched for an hour. Ethan's socks got wet, and his fingers turned red from the cold water. Twice he found a shiny bottle cap and felt his heart jump for nothing. Mr. Petrov said very little, but he kept looking at the same corner, near the old maple tree.
+"That is where I was shovelling when I noticed it was gone," he explained.
+Ethan knelt by the tree and pushed his hand into the cold, black mud. His fingers touched something small and round. He pulled it out, washed it in a puddle, and held it up. It was a gold ring.
+Mr. Petrov did not say anything for a long time. Then he put the ring on, shook Ethan's hand, and said, "Forty-two years." Ethan did not need anyone to explain what that meant.`,
+qs:[{q:'Why did Ethan agree to help, even though he had other plans?',o:['Mr. Petrov\'s voice showed how much the ring mattered to him.','His parents forced him to go outside.','Mr. Petrov promised to pay him.','He wanted to play in the puddles.']},
+{q:'Why did Mr. Petrov keep looking near the maple tree?',o:['He had been shovelling there when he noticed the ring was gone.','The tree was his favourite place.','Ethan told him to look there.','The snow there had already melted.']},
+{q:'What does "Forty-two years" most likely refer to?',o:['How long Mr. Petrov had been married.','How old the maple tree was.','How long the search took.','How old Ethan\'s father was.']}],
+quote:{q:'Copy ONE sentence from the text that shows the search was uncomfortable for Ethan.',keys:['socks']}},
+{title:'Garbage That Becomes Electricity',text:`Every Canadian throws away about seven hundred kilograms of garbage each year. For a long time, most of it was simply buried in huge holes called landfills. Landfills take up a lot of space, and as food and paper rot under the ground, they release methane, a gas that warms the planet much more strongly than carbon dioxide.
+Some cities have found a way to turn this problem into a resource. Pipes are drilled deep into the landfill, and the methane is collected before it escapes into the air. The gas is then burned in special engines that produce electricity. In Montréal, the old Saint-Michel quarry, which was once one of the largest landfills in North America, now produces enough electricity for thousands of homes. The land on top has been turned into a park.
+Other cities go further. In Sweden, a lot of household garbage is burned in modern plants that make both electricity and heat for apartment buildings. The country even imports garbage from its neighbours.
+Not everyone agrees that this is the best solution. Critics say that burning garbage still creates pollution, and that it may encourage people to throw things away instead of reducing and recycling. The best kind of garbage, they argue, is the garbage that is never created.`,
+qs:[{q:'Why are landfills a problem for the climate?',o:['Rotting food and paper release methane, a gas that warms the planet.','They are too far from the cities.','They produce too much electricity.','They are always turned into parks.']},
+{q:'What happened to the Saint-Michel landfill?',o:['Its gas now produces electricity, and the land became a park.','It was closed and covered with houses.','It was sold to Sweden.','It is still the largest landfill in the world.']},
+{q:'What is the purpose of the last paragraph?',o:['To present the opinion of people who disagree.','To explain how methane is collected.','To praise Sweden.','To give the history of Montréal.']}],
+quote:{q:'Copy ONE sentence from the text that shows that some countries need MORE garbage.',keys:['imports']}},
+{title:'The Ghost Ship',text:`On December 5, 1872, the crew of the ship Dei Gratia saw something strange in the middle of the Atlantic Ocean. Another ship, the Mary Celeste, was sailing slowly and in the wrong direction. Nobody was standing at the wheel. When the sailors climbed on board, they discovered that the ship was completely empty.
+The Mary Celeste was not damaged. There were six months of food and water in the storeroom, and the sailors' clothes and personal objects had been left in their cabins. The cargo, 1,701 barrels of alcohol, was almost untouched. However, the lifeboat was missing, and the last entry in the captain's logbook had been written ten days earlier.
+Captain Benjamin Briggs, his wife, their two-year-old daughter and seven sailors were never seen again. Over the years, many explanations have been suggested: pirates, a giant wave, even a sea monster. None of them fits all the facts. Pirates would have taken the cargo, and a giant wave would have damaged the ship.
+One modern theory is that some of the barrels were leaking. If the captain smelled alcohol and feared an explosion, he may have ordered everyone into the lifeboat for safety, planning to return. Perhaps the rope broke, and the ship sailed away without them. We will probably never know for sure.`,
+qs:[{q:'Why do the facts NOT support the pirate theory?',o:['Pirates would have taken the cargo, but it was almost untouched.','Pirates did not exist in 1872.','The ship was too badly damaged.','The captain\'s logbook said there were no pirates.']},
+{q:'In the text, "untouched" means…',o:['not taken or damaged','completely destroyed','hidden under the floor','sold to another ship']},
+{q:'What does the author think about the mystery?',o:['It will probably never be solved for certain.','It was clearly caused by a sea monster.','The captain was a criminal.','It was solved in 1872.']}],
+quote:{q:'Copy ONE sentence from the text that shows the crew left in a hurry without their belongings.',keys:['personal objects']}}
+);
+
+// ---------- LONGER WRITING: 80 to 120 words, use the grammar you practise ----------
+const PASSIVE=/\b(am|is|are|was|were|been|be|being)\s+(\w+ed|built|made|done|taken|given|known|seen|broken|written|chosen|found|told|held|kept|left|lost|paid|sent|shown|thrown|worn|won|eaten|drawn|sung|bought|caught|taught|brought|thought|forgotten|hidden|stolen|driven|ridden|spoken|frozen|grown|thrown|put|set|cut|hit|read)\b/i;
+const PERF=/\b(had|has|have|'ve|'d)\s+(never\s+|already\s+|just\s+)?(\w+ed|been|built|made|done|taken|given|known|seen|broken|written|chosen|found|told|held|kept|left|lost|paid|sent|shown|won|eaten|drawn|bought|caught|taught|brought|thought|forgotten|gone|come|become|begun|run|swum|flown|grown|ridden|spoken|read|put|set|had|got|gotten)\b/i;
+const PASTPERF=/\b(had|'d)\s+(never\s+|already\s+|just\s+)?(\w+ed|been|built|made|done|taken|given|known|seen|broken|written|chosen|found|told|held|kept|left|lost|paid|sent|shown|won|eaten|drawn|bought|caught|taught|brought|thought|forgotten|gone|come|become|begun|run|swum|flown|grown|ridden|spoken|read|put|set|had|got|gotten)\b/i;
+const CMPD=/\b[A-Z]?[a-z]+\s+and\s+[a-z]+\b/;
+const rng=(t,a,b)=>[a+' to '+b+' words ('+words(t)+')',words(t)>=a&&words(t)<=b];
+const quoteOk=(t,ri)=>{const m=[...t.matchAll(/["“]([^"”]{5,})["”]/g)].map(x=>x[1]);return m.some(x=>words(x)>=4&&norm(R[ri].text).includes(norm(x)))};
+// replaces the four short daily tasks with longer ones
+W[0]={q:'In 80 to 120 words, tell the story of a game you played (chess, hockey, anything) from beginning to end. Use "while" once, at least one PAST PERFECT verb (had + past participle, for example "had prepared") and one PASSIVE verb (for example "was played").',ck:t=>[rng(t,80,120),['Uses "while"',/\bwhile\b/i.test(t)],['Past perfect (had + past participle)',PASTPERF.test(t)],['Passive verb (was/were + past participle)',PASSIVE.test(t)]]};
+W[1]={q:'In 80 to 120 words, give a friend advice about sleep, using ideas from the text. Use "because" and "however", one PASSIVE verb (for example "is recommended") and one quotation of at least 4 words copied exactly from the text in "quotation marks".',ck:t=>[rng(t,80,120),['Uses "because"',/\bbecause\b/i.test(t)],['Uses "however"',/\bhowever\b/i.test(t)],['Passive verb',PASSIVE.test(t)],['Exact quotation from the text in "…"',quoteOk(t,1)]]};
+W[2]={q:'In 80 to 120 words, describe a tradition in your family and explain why it matters. Use the PRESENT PERFECT at least once (have/has + past participle), a compound subject or verb joined by "and", and the word "although".',ck:t=>[rng(t,80,120),['Present perfect (have/has + past participle)',/\b(has|have|'ve)\s+(never\s+|always\s+|already\s+|just\s+)?\w+/i.test(t)&&PERF.test(t)],['Two words joined by "and"',CMPD.test(t)],['Uses "although"',/\balthough\b/i.test(t)]]};
+W[3]={q:'In 80 to 120 words, answer: is the octopus smarter than a dog? Give two reasons. Include ONE quotation (at least 4 words) copied exactly from the text in "quotation marks", and use "first", "second" and "in conclusion".',ck:t=>[rng(t,80,120),['Exact quotation from the text in "…"',quoteOk(t,3)],['Uses "first"',/\bfirst\b/i.test(t)],['Uses "second"',/\bsecond\b/i.test(t)],['Uses "in conclusion"',/\bin conclusion\b/i.test(t)]]};
+W.push(
+{q:'In 80 to 120 words, explain what made William successful. Use one PASSIVE verb (for example "was built"), one PAST PERFECT verb (had + past participle) and one quotation of at least 4 words copied exactly from the text in "quotation marks".',ck:t=>[rng(t,80,120),['Passive verb',PASSIVE.test(t)],['Past perfect (had + past participle)',PASTPERF.test(t)],['Exact quotation from the text in "…"',quoteOk(t,8)]]},
+{q:'In 80 to 120 words, write about a time YOU had to be brave. Use "while" once, the PAST PERFECT once (had + past participle) and finish with one sentence about what you learned, starting with "I learned".',ck:t=>[rng(t,80,120),['Uses "while"',/\bwhile\b/i.test(t)],['Past perfect (had + past participle)',PASTPERF.test(t)],['A sentence starting with "I learned"',sents(t).some(s=>/^i learned\b/i.test(s))]]},
+{q:'In 80 to 120 words, explain to a younger child why cats purr. Use at least TWO PASSIVE verbs (for example "is made", "have been used") and the word "because".',ck:t=>{const n=(t.match(new RegExp(PASSIVE.source,'gi'))||[]).length;return[rng(t,80,120),['At least 2 passive verbs ('+n+')',n>=2],['Uses "because"',/\bbecause\b/i.test(t)]]}},
+{q:'In 80 to 120 words, write the same story from Mr. Petrov\'s point of view ("I…"). Use the PAST PERFECT at least twice (had + past participle) and a compound verb (two verbs joined by "and", for example "searched and waited").',ck:t=>{const n=(t.match(new RegExp(PASTPERF.source,'gi'))||[]).length;return[rng(t,80,120),['Past perfect at least twice ('+n+')',n>=2],['Two verbs joined by "and"',CMPD.test(t)],['Written with "I"',/\bI\b/.test(t)]]}},
+{q:'In 80 to 120 words, give your opinion: should cities burn garbage to make electricity? Use "however", "because", one PASSIVE verb and one quotation (at least 4 words) copied exactly from the text in "quotation marks".',ck:t=>[rng(t,80,120),['Uses "however"',/\bhowever\b/i.test(t)],['Uses "because"',/\bbecause\b/i.test(t)],['Passive verb',PASSIVE.test(t)],['Exact quotation from the text in "…"',quoteOk(t,12)]]},
+{q:'In 80 to 120 words, explain which theory about the Mary Celeste you find the most believable and why. Use the PAST PERFECT once, one PASSIVE verb and the words "if" and "would".',ck:t=>[rng(t,80,120),['Past perfect (had + past participle)',PASTPERF.test(t)],['Passive verb',PASSIVE.test(t)],['Uses "if"',/\bif\b/i.test(t)],['Uses "would"',/\bwould\b/i.test(t)]]}
+);
+const SES_R=[0,1,2,3,8,9,10,11,12,13];// daily texts (4 to 7 are kept for Sunday tests)
+
 // ---------- helpers ----------
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -353,7 +515,7 @@ const RU_DN=['воскресенье','понедельник','вторник',
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const ruD=k=>k.slice(8,10)+'.'+k.slice(5,7);
 const ruDate=k=>RU_DN[new Date(k+'T12:00:00').getDay()]+', '+ruD(k)+'.'+k.slice(0,4);
-function pctOf(run){const t=run.items.reduce((a,x)=>a+WT[x.k],0),d=run.items.slice(0,run.i).reduce((a,x)=>a+WT[x.k],0);return Math.min(100,Math.round(100*d/Math.max(1,t)))}
+function pctOf(run){const t=run.items.reduce((a,x)=>a+wt(x),0),d=run.items.slice(0,run.i).reduce((a,x)=>a+wt(x),0);return Math.min(100,Math.round(100*d/Math.max(1,t)))}
 function errLine(err){const e=Object.entries(err||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);return e.length?e.map(([t,n])=>(TOP[t]||t)+': '+n).join(', '):'нет'}
 function weekLines(){const m=monday(),miss=[];
  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();if(k<START||k>=iso())continue;
@@ -377,7 +539,6 @@ function reportDone(kind,rec,start,err,wtxt){
   '  Грамматика: '+g[0]+' из '+g[1]+' ('+Math.round(100*g[0]/Math.max(1,g[1]))+'%)',
   '  Чтение: '+r[0]+' из 4'+(ses?', цитата из текста '+(rec.q?'верная':'неверная'):''),
   '  Письмо: '+Math.round(100*(rec.wf||0))+'% требований выполнено с первой попытки');
- if(ses)L.push('  Vocabulary.com 10 минут: '+(rec.v?'да':'нет'));
  L.push('Ошибки сегодня по темам: '+errLine(err),...weekLines(),'Рейтинг: '+D.rating+' (на старте 1000)','','Точность по темам за всё время:',...topicLines());
  if(wtxt&&wtxt.trim())L.push('','Текст, который написал Кирилл:',wtxt.trim());
  L.push('','Kirill\'s English Gym, отчёт отправлен автоматически.');
@@ -404,8 +565,9 @@ addEventListener('pagehide',()=>{if(RUN){reportPartial(RUN,'Сайт закры�
 addEventListener('online',flushReports);
 
 // ---------- progress and grades ----------
-const WT={l:3,g:1,r:8,w:7,v:10};// approx. minutes per step: the full session = about 40 min
-function runPct(){if(!RUN)return 0;const t=RUN.items.reduce((a,x)=>a+WT[x.k],0),d=RUN.items.slice(0,RUN.i).reduce((a,x)=>a+WT[x.k],0);return Math.min(100,Math.round(100*d/Math.max(1,t)))}
+const WT={l:3,g:1,r:8,w:10,v:0};// approx. minutes per step: the full session = about 40 min
+const wt=x=>x.k==='g'&&x.g&&x.g.s?1.5:WT[x.k]||0;
+function runPct(){if(!RUN)return 0;const t=RUN.items.reduce((a,x)=>a+wt(x),0),d=RUN.items.slice(0,RUN.i).reduce((a,x)=>a+wt(x),0);return Math.min(100,Math.round(100*d/Math.max(1,t)))}
 function gradeOf(x){if(!x)return null;if(x.grade!=null)return x.grade;if(x.pct!=null)return x.pct;const g=x.g||[0,0],r=x.r||[0,0];return Math.round(50*g[0]/Math.max(1,g[1])+30*r[0]/4+20*(x.wf??(x.w?1:0)))}
 function parts(s){if(!s.r&&s.pct!=null)return 'Grammar '+s.pct+'%';const g=s.g||[0,0],r=s.r||[0,0];return `Grammar ${Math.round(100*g[0]/Math.max(1,g[1]))}% · Reading ${Math.round(100*r[0]/4)}% · Writing ${Math.round(100*(s.wf??(s.w?1:0)))}%`}
 function mark(p){return p>=90?'Excellent':p>=80?'Very good':p>=70?'Good':p>=60?'Pass':'Not passed (below 60)'}
@@ -433,8 +595,8 @@ function drawTop(){
  else if(w===0&&!tst)b=`<h2>Sunday test with Dad</h2><p>16 grammar questions, a NEW reading text and a short writing task. About 30 minutes. Goal: 80/100 or more.</p><p class="muted">Grade: grammar 50%, reading 30%, writing 20%. No help, no notes: this is the real grade of the week.</p><div class="row"><button class="pri" id="goTest">Start the test</button></div>`;
  else if(tst)b=`<h2>Test grade</h2><div class="grade">${tst.pct}<span style="font-size:28px">/100</span></div><p class="muted">${parts(tst)}</p><p><b>${mark(tst.pct)}</b> · ${tst.pct>=80?'Goal reached. Great week.':'Below 80. Mistakes from this test will come back next week.'}</p>`;
  else if(ses){const gr=gradeOf(ses);b=`<h2>Today: 100% done ✓</h2><div class="bar pbar"><i style="width:100%"></i></div><p>Today's grade</p><div class="grade">${gr}<span style="font-size:28px">/100</span></div><p><b>${mark(gr)}</b> · ${ses.min} min</p><p class="muted">${parts(ses)}<br>Practice grade. The Sunday test is the main grade of the week.</p><p>Next: ${nextDay()}.</p>`}
- else if(isPrac(new Date()))b=`<h2>Today: 40-minute session</h2><p>Mini-lesson · Review mistakes · Grammar · Reading · Writing challenge · 10 min vocabulary.com</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%, even if you are faster than 40 minutes.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start</button></div>`;
- else b=`<h2>Rest day</h2><p>No session today. If you want, do 10 minutes on vocabulary.com for school.</p><div class="row"><button class="sec" id="goSes">Practice anyway</button></div>`;
+ else if(isPrac(new Date()))b=`<h2>Today: 40-minute session</h2><p>Mini-lesson · Review mistakes · Grammar · Build it · Fix it · Reading · Writing (80 to 120 words)</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%, even if you are faster than 40 minutes.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start</button></div>`;
+ else b=`<h2>Rest day</h2><p>No session today. Rest your brain, it learns while you rest.</p><div class="row"><button class="sec" id="goSes">Practice anyway</button></div>`;
  $('todayBox').innerHTML=b;
  $('goSes')?.addEventListener('click',startSession);$('goTest')?.addEventListener('click',startTest);
 }
@@ -452,8 +614,8 @@ function lCard(it){const L=LES[it.t];return `<div class="card rule"><span class=
 
 // ---------- building a session ----------
 function topicAcc(t){const h=D.hist[t];return h&&h[1]>=6?h[0]/h[1]:PRIOR[t]??.5}
-function pickGrammar(n,exclude){
- const ex=new Set(exclude);const pool=G.filter(g=>!ex.has(g.id)&&TOP[g.t]);
+function pickGrammar(n,exclude,src){
+ const ex=new Set(exclude);const pool=(src||G).filter(g=>!ex.has(g.id)&&TOP[g.t]);
  const score=g=>((D.box[g.id]?.ok||0)*.25)+Math.random()*.6;
  const by={};pool.sort((a,b)=>score(a)-score(b)).forEach(g=>(by[g.t]=by[g.t]||[]).push(g));
  const ks=Object.keys(TOP);const w=ks.map(k=>Math.max(.05,(1.1-topicAcc(k))**2));const sw=w.reduce((a,b)=>a+b,0);
@@ -463,25 +625,26 @@ function pickGrammar(n,exclude){
  const out=[];ks.forEach((k,i)=>out.push(...(by[k]||[]).slice(0,q[i])));
  const used=new Set(out.map(g=>g.id));for(const g of sh(pool)){if(out.length>=n)break;if(!used.has(g.id)){out.push(g);used.add(g.id)}}
  return sh(out.slice(0,n))}
-function dueReview(){const now=D.n;return Object.entries(D.box).filter(([id,b])=>b.lvl>0&&b.due<=now).map(([id])=>G.find(g=>g.id===id)).filter(Boolean).slice(0,6)}
+function dueReview(){const now=D.n;return Object.entries(D.box).filter(([id,b])=>b.lvl>0&&b.due<=now).map(([id])=>ALL.find(g=>g.id===id)).filter(Boolean).slice(0,6)}
 function startSession(){
- const rev=dueReview();const gr=pickGrammar(12,rev.map(g=>g.id));const k=D.n%4;
- const items=[{k:'l',t:lesTopic()},...rev.map(g=>({k:'g',g,rev:1})),...gr.map(g=>({k:'g',g})),{k:'r',ri:k},{k:'w',wi:k},{k:'v'}];
+ const rev=dueReview(),ex=rev.map(g=>g.id);const gr=pickGrammar(12,ex),bd=pickGrammar(8,ex,P),fx=pickGrammar(5,ex,X);const k=SES_R[D.n%SES_R.length];
+ const items=[{k:'l',t:lesTopic()},...rev.map(g=>({k:'g',g,rev:1})),...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:k},{k:'w',wi:k}];
  RUN={kind:'ses',items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rev.length?'Review':'Grammar',rev:rev.length};
  keepRun();openRun()}
 function startTest(){
- const pref=sh(G.filter(g=>D.box[g.id]?.lvl>0)).slice(0,6);
+ const pref=sh(ALL.filter(g=>D.box[g.id]?.lvl>0)).slice(0,6);
  const rest=pickGrammar(16-pref.length,pref.map(g=>g.id));
  const tw=4+Math.floor(monday().getTime()/6048e5)%4;// a new, unseen text every week
- RUN={kind:'test',items:[...sh([...pref,...rest]).map(g=>({k:'g',g})),{k:'r',ri:tw},{k:'w',wi:tw}],i:0,start:Date.now(),g:[0,0],r:[0,0],wf:0};keepRun();openRun()}
+ const tb=pickGrammar(4,[],P),tx=pickGrammar(2,[],X);
+ RUN={kind:'test',items:[...sh([...pref,...rest]).map(g=>({k:'g',g})),...tb.map(g=>({k:'g',g})),...tx.map(g=>({k:'g',g})),{k:'r',ri:tw},{k:'w',wi:tw}],i:0,start:Date.now(),g:[0,0],r:[0,0],wf:0};keepRun();openRun()}
 
 // ---------- runner ----------
-function stageOf(it){return it.k==='l'?'Lesson':it.k==='r'?'Reading':it.k==='w'?'Writing':it.k==='v'?'Vocabulary':it.rev?'Review':'Grammar'}
+function stageOf(it){return it.k==='l'?'Lesson':it.k==='r'?'Reading':it.k==='w'?'Writing':it.k==='v'?'Vocabulary':it.rev?'Review':it.g&&it.g.s==='Build'?'Build it':it.g&&it.g.s==='Fix'?'Fix it':'Grammar'}
 function openRun(){show('today');drawTop();renderItem();window.scrollTo({top:$('v-today').offsetTop-10,behavior:'smooth'})}
 function renderItem(){
  const v=$('v-today');if(!RUN){v.innerHTML=homeCards();return}
  const it=RUN.items[RUN.i];if(!it){finish();return}
- const st=['Lesson','Review','Grammar','Reading','Writing','Vocabulary'].filter(s=>RUN.kind==='ses'&&(s!=='Review'||RUN.rev)&&(s!=='Lesson'||RUN.items.some(x=>x.k==='l')));
+ const st=['Lesson','Review','Grammar','Build it','Fix it','Reading','Writing'].filter(s=>RUN.kind==='ses'&&(s!=='Review'||RUN.rev)&&(s!=='Lesson'||RUN.items.some(x=>x.k==='l')));
  const cur=stageOf(it);const gi=RUN.items.filter(x=>x.k==='g').length;const pos=RUN.items.slice(0,RUN.i).filter(x=>x.k==='g').length;
  let h=RUN.kind==='ses'?`<div class="steps">${st.map(s=>`<span class="${s===cur?'on':''}">${s}</span>`).join('')}</div>`:`<div class="steps">${['Grammar','Reading','Writing'].map(s=>`<span class="${s===cur?'on':''}">Test · ${s}</span>`).join('')}</div>`;
  {const p=runPct();h+=`<div class="row" style="margin:0 0 4px"><b>${RUN.kind==='test'?'Test':'Today\'s work'}: ${p}% done</b></div><div class="bar pbar"><i style="width:${p}%"></i></div>`}
@@ -489,7 +652,7 @@ function renderItem(){
  if(it.k==='l')h+=lCard(it);else if(it.k==='g')h+=gCard(it);else if(it.k==='r')h+=rCard(it);else if(it.k==='v')h+=vCard();else h+=wCard(it);
  v.innerHTML=h;bindItem(it);tick()}
 function gCard(it){const g=it.g;
- return `<div class="card"><span class="tag">${TOP[g.t]}${it.rev?' · review of a past mistake':''}</span><div class="q">${g.q}</div>`+
+ return `<div class="card"><span class="tag">${g.s==='Build'?'Build it · type the answer yourself · ':g.s==='Fix'?'Fix it · correct the mistake · ':''}${TOP[g.t]}${it.rev?' · review of a past mistake':''}</span><div class="q">${g.q}</div>`+
  (g.o?`<div class="opts" id="opts">${(it.order||(it.order=sh(g.o.map((_,i)=>i)))).map(i=>`<button data-i="${i}">${esc(g.o[i])}</button>`).join('')}</div>`
  :`<input type="text" id="ans" autocomplete="off" spellcheck="false" placeholder="Type your answer">`)+
  `<div id="fb"></div><div class="row"><button class="pri" id="chk">Check</button></div></div>`}
@@ -603,14 +766,14 @@ function rules(){
 function report(){
  const m=monday();const rows=[];
  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();const s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k);
-  rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?t.pct+'%':'',s?s.r[0]+'/4'+(s.q?' ✓ quote':''):'',s?(s.w?'✓':'✗'):'',s?(s.v?'✓':'✗'):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gradeOf(s||t)+'/100':''])}
- const planned=rows.filter(r=>r[1]!=='Rest'&&r[0].slice(4)<=iso().slice(5)&&r[0].slice(4)>=D.since.slice(5)).length,done=rows.filter(r=>r[7]==='done').length;
+  rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?t.pct+'%':'',s?s.r[0]+'/4'+(s.q?' ✓ quote':''):'',s?(s.w?'✓':'✗'):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gradeOf(s||t)+'/100':''])}
+ const planned=rows.filter(r=>r[1]!=='Rest'&&r[0].slice(4)<=iso().slice(5)&&r[0].slice(4)>=D.since.slice(5)).length,done=rows.filter(r=>r[6]==='done').length;
  const tps=Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return[TOP[t],h[1]?Math.round(100*h[0]/h[1]):null,h[1]]});
- const wk=rows.filter(r=>r[7]==='done').reduce((a,r)=>a+(parseInt(r[2])||0),0);
- $('v-report').innerHTML=`<h2 style="font-size:34px">Weekly report</h2><p class="muted">For Sunday with Dad. Progress is saved in this browser on this computer.</p>
+ const wk=rows.filter(r=>r[6]==='done').reduce((a,r)=>a+(parseInt(r[2])||0),0);
+ $('v-report').innerHTML=`<h2 style="font-size:34px">Weekly report</h2><p class="muted">For Sunday with Dad. Progress is saved online and is the same on every device.</p>
 <div class="grid2"><div class="card"><p>This week</p><div class="big" style="font-size:52px">${done}/${Math.max(planned,done)}</div><p class="muted">sessions done · ${wk} minutes</p></div>
 <div class="card"><p>Rating</p><div class="big" style="font-size:52px">${D.rating}</div><p class="muted">started at 1000</p></div><div class="card"><p>Week program</p><div class="big" style="font-size:52px">${weekProg().pct}%</div><p class="muted">${weekProg().need} sessions + Sunday test = 100%</p></div></div>
-<div class="card"><h3>Days</h3><div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>Plan</th><th>Time</th><th>Grammar</th><th>Reading</th><th>Writing</th><th>Vocab</th><th>Status</th><th>Grade</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+<div class="card"><h3>Days</h3><div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>Plan</th><th>Time</th><th>Grammar</th><th>Reading</th><th>Writing</th><th>Status</th><th>Grade</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
 <div class="card"><h3>Accuracy by topic (all time)</h3>${tps.map(([n,p,c])=>`<p style="margin:10px 0 4px">${n} <b>${p==null?'no answers yet':p+'%'}</b> <span class="muted">${c?'('+c+' answers)':''}</span></p><div class="bar"><i style="width:${p||0}%"></i></div>`).join('')}</div>
 <div class="card"><h3>Sunday tests</h3>${D.tests.length?`<table><tr><th>Date</th><th>Grade</th><th>Time</th></tr>${D.tests.slice().reverse().map(t=>`<tr><td>${t.date}</td><td><b>${t.pct}/100</b> ${mark(t.pct)}</td><td>${t.min} min</td></tr>`).join('')}</table>`:'<p class="muted">No tests yet. The first one is on Sunday.</p>'}</div>
 <div class="row"><button class="sec" id="cp">Copy report as text</button><span id="cpm" class="muted"></span></div><details style="margin-top:28px"><summary class="muted">Reset all progress</summary><p class="muted">Deletes rating, mistakes, sessions and tests on every device. Cannot be undone.</p><button class="sec" id="rs1">Reset…</button> <button class="pri" id="rs2" hidden>Yes, delete everything</button></details>`;
@@ -625,7 +788,7 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
 
 const hot=window.claude?.hot;
 function boot(d){if(!(d&&d.run)&&D.run&&D.run.date===iso())d={run:D.run};else if(D.run&&D.run.date!==iso()){reportPartial(D.run,'Занятие так и осталось незаконченным.');delete D.run;save()}
- if(d&&d.run){RUN=d.run;RUN.items.forEach(it=>{if(it.g)it.g=G.find(x=>x.id===it.g.id)})}drawTop();renderItem();reportHistory();flushReports()}
+ if(d&&d.run){RUN=d.run;RUN.items.forEach(it=>{if(it.g)it.g=ALL.find(x=>x.id===it.g.id)||it.g})}drawTop();renderItem();reportHistory();flushReports()}
 hot?.snapshot?.(()=>({run:RUN&&JSON.parse(JSON.stringify(RUN))}));
 async function start(d){
  if(SYNC_ON){const st=await pullState();if(st&&Number(st.u||0)>Number(D.u||0))applyRemote(st);READY=true;
