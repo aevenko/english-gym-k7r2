@@ -310,6 +310,57 @@ const X=[
 ];
 X.forEach((g,i)=>{g.id='x'+(i+1);g.s='Fix';g.q='Find the ONE mistake and type the whole sentence correctly.<br>'+g.q});
 const ALL=[...G,...P,...X];
+// ---------- more BUILD IT and FIX IT (added for the triple-volume sessions) ----------
+P.push(
+{t:'voice',q:PV+'"The principal opens the school doors at 7:30."',a:['The school doors are opened by the principal at 7:30.','The school doors are opened at 7:30 by the principal.'],e:'Plural new subject (doors) → are + past participle.'},
+{t:'voice',q:PV+'"A famous architect designed the library."',a:['The library was designed by a famous architect.'],e:'Past simple → was + past participle.'},
+{t:'voice',q:PV+'"The students are writing the essays."',a:['The essays are being written by the students.'],e:'Present progressive → are BEING + past participle (written).'},
+{t:'voice',q:PV+'"The volunteers have planted fifty trees."',a:['Fifty trees have been planted by the volunteers.'],e:'Present perfect → have BEEN + past participle.'},
+{t:'voice',q:PV+'"The jury will choose the best poem."',a:['The best poem will be chosen by the jury.'],e:'Future simple → will be + past participle (chosen).'},
+{t:'voice',q:PV+'"The mechanic was fixing our car."',a:['Our car was being fixed by the mechanic.'],e:'Past progressive → was BEING + past participle.'},
+{t:'voice',q:PV+'"Someone had stolen the bike."',a:['The bike had been stolen by someone.','The bike had been stolen.'],e:'Past perfect → had BEEN + past participle (stolen). "by someone" can be left out.'},
+{t:'voice',q:PA+'"The book was written by a teenager."',a:['A teenager wrote the book.'],e:'"was written" = past simple passive → wrote.'},
+{t:'voice',q:PA+'"The roads are being cleared by the snowplows."',a:['The snowplows are clearing the roads.'],e:'"are being cleared" = present progressive → are clearing.'},
+{t:'voice',q:PA+'"The prize will have been given by the mayor."',a:['The mayor will have given the prize.'],e:'"will have been given" = future perfect → will have given.'},
+{t:'tense',q:'Type the verb in the PAST PERFECT PROGRESSIVE.<br>Kirill ___ (study) for two hours before he took a break.',a:['had been studying'],e:'Duration up to a past moment → had been + -ing.'},
+{t:'tense',q:'Type the verb in the FUTURE PERFECT.<br>By 10 p.m., the movie ___ (end).',a:['will have ended'],e:'Finished before a future time → will have + past participle.'},
+{t:'tense',q:'Choose the right tense and type the verb.<br>I ___ (know) Max since kindergarten.',a:['have known'],e:'"since" + still true → present perfect (know is not used in -ing form).'},
+{t:'tense',q:'Choose the right tense and type the verb.<br>Water ___ (boil) at 100 degrees.',a:['boils'],e:'A general fact → present simple.'},
+{t:'tense',q:'Choose the right tense and type the verb.<br>When the lights went out, we ___ (watch) a movie.',a:['were watching'],e:'In progress when something happened → past progressive.'},
+{t:'tense',q:'Choose the right tense and type the verb.<br>Tomorrow at noon, the team ___ (travel) to Ottawa.',a:['will be travelling','will be traveling'],e:'In progress at a future moment → will be + -ing.'},
+{t:'tense',q:'Choose the right tense and type the verb.<br>Liza ___ (just / finish) her drawing. Look!',a:['has just finished'],e:'Just finished, result now → present perfect.'},
+{t:'fn',q:'Type the DIRECT OBJECT (one word).<br>"After school, Liza fed the cat in the kitchen."',a:['cat'],e:'Fed WHAT? the cat. "school" and "kitchen" are objects of prepositions.'},
+{t:'fn',q:'Type the OBJECT COMPLEMENT (one word).<br>"The team made Kirill captain this season."',a:['captain'],e:'Made WHOM? Kirill (DO). "captain" renames Kirill → object complement.'},
+{t:'fn',q:'Type the APPOSITIVE (one word).<br>"Mr. Lavoie, the science teacher, loves experiments."',a:['teacher'],e:'"the science teacher" renames Mr. Lavoie, between commas.'},
+{t:'fn',q:'Type the INDIRECT OBJECT (one word).<br>"Kirill showed his brother the winning move."',a:['brother'],e:'Showed WHAT? the move (DO). TO WHOM? his brother.'},
+{t:'fn',q:'Type the SUBJECT (one word).<br>"Under the bed were three lost socks."',a:['socks'],e:'Inverted sentence: WHAT were under the bed? socks.'},
+{t:'cmp',q:'Type the COMPOUND OBJECT OF THE PREPOSITION (joined by "and").<br>"We talked about chess and hockey."',a:['chess and hockey'],e:'"about" + chess and hockey → two objects of the preposition.'},
+{t:'cmp',q:'Join the two sentences with a COMPOUND DIRECT OBJECT.<br>"Dad fixed the sink. Dad fixed the door."',a:['Dad fixed the sink and the door.'],e:'Same subject and verb → join the objects with "and".'},
+{t:'cmp',q:'Choose and type: was or were?<br>"Either the twins or their sister ___ late."',a:['was'],e:'"Either…or": agree with the closer subject (sister → was).'},
+{t:'vt',q:'Type the LINKING verb (one word).<br>"The players grew tired in the third period."',a:['grew'],e:'"grew" links players to "tired" (it means "became").'},
+{t:'vt',q:'Type the EVALUATION action verb (one word).<br>"The judges declared the match a draw."',a:['declared'],e:'"declared" + direct object (the match) + object complement (a draw).'}
+);
+P.forEach((g,i)=>{g.id='p'+(i+1);g.s='Build'});
+X.push(...[
+{t:'tense',q:'"I have saw that movie twice."',a:['I have seen that movie twice.'],e:'Present perfect = have + PAST PARTICIPLE (seen).'},
+{t:'tense',q:'"She was study when I called."',a:['She was studying when I called.'],e:'Past progressive = was + -ing.'},
+{t:'tense',q:'"By the time we arrived, they eat all the pizza."',a:['By the time we arrived, they had eaten all the pizza.'],e:'Before another past action → past perfect.'},
+{t:'tense',q:'"Last week I am going to the dentist."',a:['Last week I went to the dentist.'],e:'Finished time (last week) → past simple.'},
+{t:'tense',q:'"He will be finish the project by Monday."',a:['He will have finished the project by Monday.','He will finish the project by Monday.'],e:'"by Monday" → future perfect (will have finished).'},
+{t:'voice',q:'"The museum is visit by thousands of people."',a:['The museum is visited by thousands of people.'],e:'Passive = be + past participle (visited).'},
+{t:'voice',q:'"The new rules was explained yesterday."',a:['The new rules were explained yesterday.'],e:'"rules" is plural → were.'},
+{t:'voice',q:'"The road has being repaired."',a:['The road has been repaired.'],e:'Present perfect passive = has BEEN + past participle.'},
+{t:'voice',q:'"The pictures were took by Liza."',a:['The pictures were taken by Liza.'],e:'Past participle of take = taken.'},
+{t:'fn',q:'"Mom made dinner for Max and I."',a:['Mom made dinner for Max and me.'],e:'Object of a preposition (for) → object pronoun (me).'},
+{t:'fn',q:'"Her and her friends went skating."',a:['She and her friends went skating.'],e:'Subject → subject pronoun (she).'},
+{t:'cmp',q:'"The bread and the cheese is on the table."',a:['The bread and the cheese are on the table.'],e:'Compound subject with "and" = plural → are.'},
+{t:'cmp',q:'"Kirill reads and write every evening."',a:['Kirill reads and writes every evening.'],e:'Both verbs agree with Kirill: reads and writes.'},
+{t:'vt',q:'"The music sounds beautifully."',a:['The music sounds beautiful.'],e:'"sounds" is a linking verb → adjective (beautiful).'},
+{t:'vt',q:'"They considered him as the best player."',a:['They considered him the best player.'],e:'Evaluation verb: considered + DO + object complement, without "as".'}
+].map(g=>(g.q='Find the ONE mistake and type the whole sentence correctly.<br>'+g.q,g)));
+X.forEach((g,i)=>{g.id='x'+(i+1);g.s='Fix'});
+ALL.length=0;ALL.push(...G,...P,...X);
+
 
 
 // ---------- READINGS ----------
@@ -537,7 +588,7 @@ function reportDone(kind,rec,start,err,wtxt){
  if(ses)L.push('Сделано за день: 100%');
  L.push((ses?'Оценка за занятие: ':'Оценка за тест: ')+gr+'/100 ('+mark(gr)+')',
   '  Грамматика: '+g[0]+' из '+g[1]+' ('+Math.round(100*g[0]/Math.max(1,g[1]))+'%)',
-  '  Чтение: '+r[0]+' из 4'+(ses?', цитата из текста '+(rec.q?'верная':'неверная'):''),
+  '  Чтение: '+r[0]+' из '+(r[1]||4)+(ses?', цитата из текста '+(rec.q?'верная':'неверная'):''),
   '  Письмо: '+Math.round(100*(rec.wf||0))+'% требований выполнено с первой попытки');
  L.push('Ошибки сегодня по темам: '+errLine(err),...weekLines(),'Рейтинг: '+D.rating+' (на старте 1000)','','Точность по темам за всё время:',...topicLines());
  if(wtxt&&wtxt.trim())L.push('','Текст, который написал Кирилл:',wtxt.trim());
@@ -568,8 +619,8 @@ addEventListener('online',flushReports);
 const WT={l:3,g:1,r:8,w:10,v:0};// approx. minutes per step: the full session = about 40 min
 const wt=x=>x.k==='g'&&x.g&&x.g.s?1.5:WT[x.k]||0;
 function runPct(){if(!RUN)return 0;const t=RUN.items.reduce((a,x)=>a+wt(x),0),d=RUN.items.slice(0,RUN.i).reduce((a,x)=>a+wt(x),0);return Math.min(100,Math.round(100*d/Math.max(1,t)))}
-function gradeOf(x){if(!x)return null;if(x.grade!=null)return x.grade;if(x.pct!=null)return x.pct;const g=x.g||[0,0],r=x.r||[0,0];return Math.round(50*g[0]/Math.max(1,g[1])+30*r[0]/4+20*(x.wf??(x.w?1:0)))}
-function parts(s){if(!s.r&&s.pct!=null)return 'Grammar '+s.pct+'%';const g=s.g||[0,0],r=s.r||[0,0];return `Grammar ${Math.round(100*g[0]/Math.max(1,g[1]))}% · Reading ${Math.round(100*r[0]/4)}% · Writing ${Math.round(100*(s.wf??(s.w?1:0)))}%`}
+function gradeOf(x){if(!x)return null;if(x.grade!=null)return x.grade;if(x.pct!=null)return x.pct;const g=x.g||[0,0],r=x.r||[0,0];return Math.round(50*g[0]/Math.max(1,g[1])+30*r[0]/(r[1]||4)+20*(x.wf??(x.w?1:0)))}
+function parts(s){if(!s.r&&s.pct!=null)return 'Grammar '+s.pct+'%';const g=s.g||[0,0],r=s.r||[0,0];return `Grammar ${Math.round(100*g[0]/Math.max(1,g[1]))}% · Reading ${Math.round(100*r[0]/(r[1]||4))}% · Writing ${Math.round(100*(s.wf??(s.w?1:0)))}%`}
 function mark(p){return p>=90?'Excellent':p>=80?'Very good':p>=70?'Good':p>=60?'Pass':'Not passed (below 60)'}
 function weekProg(){const m=monday(),e=new Date(m);e.setDate(m.getDate()+6);const a=iso(m),b=iso(e),N=[0,1,2,3,4,5,6].filter(i=>{const d=new Date(m);d.setDate(m.getDate()+i);return iso(d)>=START&&isPrac(d)}).length;
  const ses=D.sessions.filter(s=>s.date>=a&&s.date<=b).length,tst=D.tests.some(t=>t.date>=a&&t.date<=b);
@@ -627,8 +678,8 @@ function pickGrammar(n,exclude,src){
  return sh(out.slice(0,n))}
 function dueReview(){const now=D.n;return Object.entries(D.box).filter(([id,b])=>b.lvl>0&&b.due<=now).map(([id])=>ALL.find(g=>g.id===id)).filter(Boolean).slice(0,6)}
 function startSession(){
- const rev=dueReview(),ex=rev.map(g=>g.id);const gr=pickGrammar(12,ex),bd=pickGrammar(8,ex,P),fx=pickGrammar(5,ex,X);const k=SES_R[D.n%SES_R.length];
- const items=[{k:'l',t:lesTopic()},...rev.map(g=>({k:'g',g,rev:1})),...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:k},{k:'w',wi:k}];
+ const rev=dueReview(),ex=rev.map(g=>g.id);const gr=pickGrammar(18,ex),bd=pickGrammar(12,ex,P),fx=pickGrammar(6,ex,X);const L=SES_R.length,k=SES_R[(2*D.n)%L],kb=SES_R[(2*D.n+1)%L];
+ const items=[{k:'l',t:lesTopic()},...rev.map(g=>({k:'g',g,rev:1})),...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:kb},{k:'r',ri:k},{k:'w',wi:k}];
  RUN={kind:'ses',items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rev.length?'Review':'Grammar',rev:rev.length};
  keepRun();openRun()}
 function startTest(){
@@ -685,7 +736,7 @@ function check(it){
   const nq=norm(qt),inText=words(qt)>=5&&norm(r.text).includes(nq),hasKey=r.quote.keys.some(k=>nq.includes(norm(k))),one=sents(qt).length<=1;
   const qok=inText&&hasKey&&one;s+=qok;
   $('rf3').innerHTML=`<div class="fb ${qok?'ok':'no'}">${qok?'Strong evidence! +15':!inText?'This is not copied exactly from the text. Copy it word for word.':!one?'Only ONE sentence, please.':'This sentence is from the text, but it does not prove the point. Look again.'}</div>`;
-  RUN.r=[s,4];RUN.q=qok;D.rating+=s*6+(qok?9:0);D.rating-=(4-s)*3;save();
+  RUN.rs=RUN.rs||[];RUN.rs.push(s);RUN.r=[RUN.rs.reduce((a,b)=>a+b,0),4*RUN.rs.length];RUN.q=(RUN.q!==false||RUN.rs.length===1)&&qok;D.rating+=s*6+(qok?9:0);D.rating-=(4-s)*3;save();
   it.done=1;$('chk').textContent='Next →'}
  else{const t=$('wtxt').value;const c=W[it.wi].ck(t);const all=c.every(x=>x[1]);
   $('fb').innerHTML=`<ul class="checks">${c.map(([l,ok])=>`<li class="${ok?'y':'n'}">${ok?'✓':'✗'} ${esc(l)}</li>`).join('')}</ul>`+(all?'<div class="fb ok">All instructions followed. +10</div>':'<div class="fb no">Fix what is marked ✗ and check again.</div>');
@@ -703,8 +754,8 @@ function grade(g,ok,rev){
 function next(){RUN.i++;keepRun();renderItem();window.scrollTo({top:$('v-today').offsetTop-10})}
 function finish(){
  const min=Math.max(1,Math.round((Date.now()-RUN.start)/60000));
- let gr;if(RUN.kind==='ses'){gr=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/4+20*(RUN.wf||0));D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,wf:RUN.wf||0,v:!!RUN.v,grade:gr,rating:D.rating,txt:RUN.wtxt||''})}
- else{const pct=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/4+20*(RUN.wf||0));gr=pct;D.tests.push({date:iso(),min,pct,g:RUN.g,r:RUN.r,wf:RUN.wf||0,rating:D.rating});if(pct>=80)D.rating+=20}
+ let gr;if(RUN.kind==='ses'){gr=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,wf:RUN.wf||0,v:!!RUN.v,grade:gr,rating:D.rating,txt:RUN.wtxt||''})}
+ else{const pct=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));gr=pct;D.tests.push({date:iso(),min,pct,g:RUN.g,r:RUN.r,wf:RUN.wf||0,rating:D.rating});if(pct>=80)D.rating+=20}
  const k=RUN.kind,st=RUN.start,er=RUN.err,wt=RUN.wtxt||'';RUN=null;keepRun();
  reportDone(k,k==='test'?D.tests.at(-1):D.sessions.at(-1),st,er,wt);drawTop();
  $('v-today').innerHTML=`<div class="card"><h2>${k==='test'?'Test finished':'Session finished'} ✓</h2><p>${k==='test'?'Test grade':'Today\'s grade'}</p><div class="grade">${gr}<span style="font-size:28px">/100</span></div><p><b>${mark(gr)}</b> · ${k==='test'?'':'100% of today\'s work done · '}${min} minutes · rating now <b>${D.rating}</b></p>${`<p class="muted">${parts(k==='test'?D.tests.at(-1):D.sessions.at(-1))} (grammar 50%, reading 30%, writing 20% of the grade). Writing: your first try counts.</p>`}<p class="muted">${REPORT_ON?'Your result has been sent to Dad.':''}</p><div class="row"><button class="sec" id="toRep">See the report</button></div></div>`+homeCards();
@@ -766,7 +817,7 @@ function rules(){
 function report(){
  const m=monday();const rows=[];
  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();const s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k);
-  rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?t.pct+'%':'',s?s.r[0]+'/4'+(s.q?' ✓ quote':''):'',s?(s.w?'✓':'✗'):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gradeOf(s||t)+'/100':''])}
+  rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?t.pct+'%':'',s?s.r[0]+'/'+(s.r[1]||4)+(s.q?' ✓ quote':''):'',s?(s.w?'✓':'✗'):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gradeOf(s||t)+'/100':''])}
  const planned=rows.filter(r=>r[1]!=='Rest'&&r[0].slice(4)<=iso().slice(5)&&r[0].slice(4)>=D.since.slice(5)).length,done=rows.filter(r=>r[6]==='done').length;
  const tps=Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return[TOP[t],h[1]?Math.round(100*h[0]/h[1]):null,h[1]]});
  const wk=rows.filter(r=>r[6]==='done').reduce((a,r)=>a+(parseInt(r[2])||0),0);
