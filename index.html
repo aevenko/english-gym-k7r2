@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kirill's English Gym</title>
+<meta name="claude:search" content="A personal English practice site for a secondary student: daily 40-minute sessions with grammar drills, short reading passages with evidence questions, and writing challenges that check whether instructions were followed. It tracks a chess-style rating, streaks and mistakes that come back for review, and has a Sunday test and a weekly report for a parent. Bold blue and coral, game-like.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1424);--ink:light-dark(#121620,#eef1f7);--mut:light-dark(#5b6475,#9aa4b8);--blue:light-dark(#1f4fd1,#2f5fe6);--blue2:light-dark(#e8eefc,#16213c);--coral:#ff5a36;--ok:light-dark(#0f8a4a,#38c27a);--bad:light-dark(#c9302c,#ff6b66);--card:light-dark(#f5f7fb,#141d31);--line:light-dark(#dde3ee,#26324d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 18px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+.pri{background:var(--coral);color:#fff}.sec{background:var(--blue2);color:var(--ink)}
+.muted{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+header h1{font-size:24px;margin:0}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35);padding:8px 14px;min-height:40px}
+nav button[aria-current=true]{background:#fff;color:var(--blue);border-color:#fff}
+</style>
+<header><div class="wrap"><h1>Kirill's English Gym</h1>
+<nav><button data-v="today" aria-current="true">Today</button><button data-v="rules">Rules</button><button data-v="report">Report</button></nav></div></header>
+
+<style>
+.hero{background:var(--blue);color:#fff;padding:8px 0 34px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:720px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:Archivo;font-size:clamp(56px,11vw,96px);font-weight:800;line-height:1}
+.hero p{margin:.3em 0;color:#dfe6ff}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.day{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 4px;text-align:center;font-size:13px}
+.day b{display:block;font-size:15px}
+.day.done{background:#fff;color:var(--blue)}.day.miss{background:rgba(255,90,54,.35)}.day.today{outline:3px solid var(--coral)}
+.board{background:#fff;color:var(--ink);border-radius:18px;padding:18px;color-scheme:light}
+.board h2{font-size:22px;color:#121620}
+.board p{color:#5b6475}
+</style>
+<section class="hero" id="v-today-hero"><div class="wrap">
+<div><p>Rating</p><div class="big" id="rating">1000</div><div class="rank" id="rank"></div><p id="streak">Streak: 0 days</p>
+<div class="week" id="week"></div><div class="prog" id="wkprog"></div></div>
+<div class="board" id="todayBox"><h2>Loading…</h2></div>
+</div></section>
+
+<style>
+main{padding:26px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.steps span{padding:6px 12px;border-radius:99px;background:var(--blue2);font-size:14px;font-weight:600}
+.steps span.on{background:var(--blue);color:#fff}
+.q{font-size:21px;font-weight:600;margin:.2em 0 .8em}
+.opts{display:grid;gap:8px}
+.opts button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:600}
+.opts button.sel{border-color:var(--blue)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+input[type=text],textarea{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px}
+textarea{min-height:150px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600}
+.fb.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+.fb small{display:block;color:var(--ink);font-weight:400;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.bar{height:10px;background:var(--blue2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--coral)}
+.passage{white-space:pre-line;font-size:18px;line-height:1.65;background:var(--bg);border-left:5px solid var(--blue);padding:14px 16px;border-radius:0 12px 12px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);margin-bottom:4px}
+.checks li{margin:4px 0}.checks .y{color:var(--ok)}.checks .n{color:var(--bad)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.rule h3{font-size:20px}.rule ul{padding-left:20px;margin:.4em 0}
+.timer{font-family:Archivo;font-weight:800;color:var(--blue)}
+.ill{margin:6px 0 16px}.ill svg{display:block;width:100%;height:auto;border-radius:14px}.ill figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.prog{margin:14px 0 0}.prog .bar{background:rgba(255,255,255,.25);height:12px}.prog .bar i{background:#fff}.pbar{height:12px;margin:6px 0 14px}.grade{font-family:Archivo;font-weight:800;font-size:64px;line-height:1;color:var(--coral)}
+.rank{display:flex;align-items:center;gap:12px;margin:6px 0 2px}.rank b{font-size:44px;line-height:1}.rank .bar{flex:1;max-width:240px;background:rgba(255,255,255,.25)}
+</style>
+<main><div class="wrap">
+<div id="v-today"></div>
+<div id="v-rules" hidden></div>
+<div id="v-report" hidden></div>
+</div></main>
+
+<script>
+{
+const KEY='kirill-english-v1';
+const PRACTICE=[1,2,5,6];// Mon Tue Fri Sat (no Wed, no Thu)
+const EXTRA=['2026-12-17','2026-12-23'];// one-off extra practice days: Thu Dec 17 (first week); Wed Dec 23 (makes up for Christmas)
+const SKIP=['2026-12-25','2026-12-31'];// one-off days off: Christmas, New Year's Eve
+const START='2026-12-16';// program start: days before this are not counted
+// Reports to Dad: after each session and test the site quietly sends a short report to Dad's email (Anton's own Google script)
+const REPORT_URL='https://script.google.com/macros/s/AKfycbwJ2QmG0sRTL_6-vbsmPAkATuduAXtjOurVt3a9wdM6zIUHK-C_LiVLHwYherkqk4vcMQ/exec';
+const REPORT_KEY='521e6138901248bfd82ec3da';
+const REPORT_ON=!window.claude;// the preview on claude.ai sends nothing
+const SYNC_ON=REPORT_ON&&/^https?:$/.test(location.protocol);// online site: progress is kept in Dad's Google script, so it is the same on every device
+function isPrac(d){const k=iso(d);if(SKIP.includes(k))return false;return EXTRA.includes(k)||PRACTICE.includes(d.getDay())}
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// ---------- GRAMMAR BANK (built around the teacher's feedback, Dec 2026) ----------
+const TOP={fn:'Noun functions',cmp:'Compounds',voice:'Active and passive voice',vt:'Voice and verb types',tense:'Verb tenses'};
+const PRIOR={fn:.05,voice:.2,cmp:.3,vt:.55,tense:.85};
+const FN=['Subject','Direct object','Indirect object','Object of a preposition','Appositive','Subject complement','Object complement'];
+const FX={'Subject':'Step 3: WHO or WHAT + verb? That noun is the subject.',
+'Direct object':'Step 4: action verb + WHAT? or WHOM? That noun is the direct object.',
+'Indirect object':'Step 5: TO or FOR WHOM is the direct object given? With NO preposition, sitting between the verb and the direct object, it is the indirect object.',
+'Object of a preposition':'Step 1: it is inside a prepositional phrase (during, of, from, to, in, after, before…). Nouns inside brackets are objects of a preposition, nothing else.',
+'Appositive':'Step 6: a noun right next to another noun, often between commas, that renames it is an appositive.',
+'Subject complement':'Step 4: after a LINKING verb (be, seem, become, remain, appear) a noun that renames the SUBJECT is a subject complement.',
+'Object complement':'Step 5: after verbs like elect, name, make, call, consider, declare + direct object, a noun that renames the DIRECT OBJECT is an object complement.'};
+const fn=(s,w,c,x)=>({t:'fn',q:`"${s}"<br>What role does <b>${w}</b> play?`,o:[c,...FN.filter(f=>f!==c)],e:FX[c]+(x?' '+x:'')});
+const G=[
+fn('During the chess tournament, Kirill gave his coach a copy of the game.','tournament','Object of a preposition'),
+fn('During the chess tournament, Kirill gave his coach a copy of the game.','Kirill','Subject'),
+fn('During the chess tournament, Kirill gave his coach a copy of the game.','coach','Indirect object','Gave WHAT? a copy (direct object). Gave it TO WHOM? his coach.'),
+fn('During the chess tournament, Kirill gave his coach a copy of the game.','copy','Direct object'),
+fn('During the chess tournament, Kirill gave his coach a copy of the game.','game','Object of a preposition','"of the game" is a prepositional phrase.'),
+fn('Ms. Roy, our new coach, seems a patient teacher.','Ms. Roy','Subject'),
+fn('Ms. Roy, our new coach, seems a patient teacher.','coach','Appositive'),
+fn('Ms. Roy, our new coach, seems a patient teacher.','teacher','Subject complement','"Seems" is a linking verb, and teacher renames Ms. Roy.'),
+fn('The club elected Priya president after the meeting.','club','Subject'),
+fn('The club elected Priya president after the meeting.','Priya','Direct object','Elected WHOM? Priya.'),
+fn('The club elected Priya president after the meeting.','president','Object complement','"President" renames Priya, the direct object.'),
+fn('The club elected Priya president after the meeting.','meeting','Object of a preposition'),
+fn('The referee showed the players the yellow card.','players','Indirect object','Showed WHAT? the card. Showed it TO WHOM? the players.'),
+fn('The referee showed the players the yellow card.','card','Direct object'),
+fn('Our neighbours, the Martins, sent us photos from their trip.','neighbours','Subject'),
+fn('Our neighbours, the Martins, sent us photos from their trip.','Martins','Appositive'),
+fn('Our neighbours, the Martins, sent us photos from their trip.','photos','Direct object'),
+fn('Our neighbours, the Martins, sent us photos from their trip.','trip','Object of a preposition'),
+fn('My brother became the captain of the hockey team.','captain','Subject complement','"Became" is a linking verb: captain renames my brother.'),
+fn('My brother became the captain of the hockey team.','team','Object of a preposition'),
+fn('The judges considered Leo\'s move a brilliant sacrifice.','move','Direct object'),
+fn('The judges considered Leo\'s move a brilliant sacrifice.','sacrifice','Object complement','"Sacrifice" renames the move (the direct object).'),
+fn('In the morning, Dad made the kids pancakes.','morning','Object of a preposition'),
+fn('In the morning, Dad made the kids pancakes.','kids','Indirect object','Made WHAT? pancakes. FOR WHOM? the kids.'),
+fn('In the morning, Dad made the kids pancakes.','pancakes','Direct object'),
+fn('The winner of the race was Sofia, a student from Laval.','winner','Subject'),
+fn('The winner of the race was Sofia, a student from Laval.','Sofia','Subject complement','"Was" is a linking verb: Sofia renames the winner.'),
+fn('The winner of the race was Sofia, a student from Laval.','student','Appositive','"a student from Laval" renames Sofia.'),
+fn('The winner of the race was Sofia, a student from Laval.','Laval','Object of a preposition'),
+fn('The students named their robot Max.','robot','Direct object'),
+fn('The students named their robot Max.','Max','Object complement'),
+fn('Before the game, the coach told the team a funny story.','team','Indirect object'),
+fn('Before the game, the coach told the team a funny story.','story','Direct object'),
+fn('Before the game, the coach told the team a funny story.','game','Object of a preposition'),
+fn('The teacher sent a message to the parents.','message','Direct object'),
+fn('The teacher sent a message to the parents.','parents','Object of a preposition','Careful: "to the parents" HAS a preposition, so it is NOT an indirect object. Compare: "The teacher sent the parents a message."'),
+fn('The teacher sent the parents a message.','parents','Indirect object','No preposition, between the verb and the direct object: indirect object.')
+];
+const CX='Compound = two or more words with the SAME function, joined by and/or. First find the function with the 6 steps, then check if there are two of them.';
+const cm=(q,o,x)=>({t:'cmp',q,o,e:(x?x+' ':'')+CX});
+G.push(
+cm('"Maxim and Liza built a snow fort."<br>Which compound is in this sentence?',['compound subject','compound verb','compound direct object','compound indirect object']),
+cm('"The players stretched and warmed up before the game."<br>Which compound is in this sentence?',['compound verb','compound subject','compound direct object','compound object of a preposition']),
+cm('"Kirill packed his chessboard and his clock."<br>Which compound is in this sentence?',['compound direct object','compound subject','compound indirect object','compound object complement'],'Packed WHAT? his chessboard AND his clock.'),
+cm('"Grandma sent Kirill and Maxim birthday cards."<br>Which compound is in this sentence?',['compound indirect object','compound direct object','compound subject','compound appositive'],'Sent WHAT? cards (direct object). TO WHOM? Kirill and Maxim.'),
+cm('"We walked to the park and the library."<br>Which compound is in this sentence?',['compound object of a preposition','compound direct object','compound subject complement','compound verb']),
+cm('"My best friends are Leo and Sam."<br>Which compound is in this sentence?',['compound subject complement','compound direct object','compound subject','compound appositive'],'"Are" is a linking verb.'),
+cm('"The club named Priya captain and treasurer."<br>Which compound is in this sentence?',['compound object complement','compound direct object','compound subject complement','compound indirect object'],'Both nouns rename Priya, the direct object.'),
+cm('"Ms. Lee, a teacher and a coach, organized the trip."<br>Which compound is in this sentence?',['compound appositive','compound subject','compound subject complement','compound direct object']),
+cm('"My cousins, Anna and Mark, live in Toronto."<br>Which compound is in this sentence?',['compound appositive','compound subject','compound subject complement','compound object of a preposition'],'Anna and Mark rename "my cousins", between commas.'),
+cm('"Leo and Sam gave their parents and grandparents cards and flowers."<br>Which compounds are in this sentence?',['compound subject, compound indirect object, compound direct object','compound subject, compound direct object, compound object complement','compound verb, compound indirect object, compound direct object','compound subject, compound object of a preposition, compound direct object']),
+cm('"The coach and the captain considered the plan smart and simple."<br>Which compounds are in this sentence?',['compound subject, compound object complement','compound subject, compound direct object','compound verb, compound object complement','compound subject, compound subject complement'],'"Smart and simple" describe the plan (the direct object) after "considered".'),
+cm('Which sentence contains a compound DIRECT OBJECT?',['She bought a scarf and a hat.','She and her sister bought a scarf.','She bought and wrapped a scarf.','She gave her mom and dad a scarf.']),
+cm('Which sentence contains a compound INDIRECT OBJECT?',['The coach showed Leo and Sam the new plan.','The coach and Leo showed the plan.','The coach showed the plan and the video.','The coach showed the plan to Leo and Sam.'],'In the last sentence "to Leo and Sam" has a preposition: that is a compound object of a preposition.')
+);
+const VX='Keep the SAME tense. Passive = "be" in the tense of the original verb + past participle: eats → is eaten; ate → was eaten; will eat → will be eaten; is eating → is being eaten; was eating → was being eaten; has eaten → has been eaten; had eaten → had been eaten; will have eaten → will have been eaten.';
+const vo=(q,o,x)=>({t:'voice',q,o,e:(x?x+' ':'')+VX});
+const TA='Change the voice. Keep the same tense.<br>';
+G.push(
+vo(TA+'"The coach trains the players."',['The players are trained by the coach.','The players were trained by the coach.','The players are being trained by the coach.','The coach is trained by the players.'],'Present simple → is/are + past participle.'),
+vo(TA+'"The storm damaged the roof."',['The roof was damaged by the storm.','The roof is damaged by the storm.','The roof has been damaged by the storm.','The roof was damaging the storm.'],'Past simple → was/were + past participle.'),
+vo(TA+'"Our class will visit the museum."',['The museum will be visited by our class.','The museum is visited by our class.','The museum will have been visited by our class.','The museum will visit our class.'],'Future simple → will be + past participle.'),
+vo(TA+'"Kirill is analyzing the game."',['The game is being analyzed by Kirill.','The game is analyzed by Kirill.','The game was being analyzed by Kirill.','The game has been analyzed by Kirill.'],'Present progressive → is/are BEING + past participle.'),
+vo(TA+'"The workers were repairing the bridge."',['The bridge was being repaired by the workers.','The bridge was repaired by the workers.','The bridge is being repaired by the workers.','The bridge had been repaired by the workers.'],'Past progressive → was/were BEING + past participle.'),
+vo(TA+'"Mom has baked three pies."',['Three pies have been baked by Mom.','Three pies were baked by Mom.','Three pies have been baking by Mom.','Three pies had been baked by Mom.'],'Present perfect → has/have BEEN + past participle.'),
+vo(TA+'"The team had won the cup before the coach arrived."',['The cup had been won by the team before the coach arrived.','The cup was won by the team before the coach arrived.','The cup has been won by the team before the coach arrived.','The team had been won by the cup before the coach arrived.'],'Past perfect → had BEEN + past participle.'),
+vo(TA+'"By June, the students will have finished the novel."',['By June, the novel will have been finished by the students.','By June, the novel will be finished by the students.','By June, the novel had been finished by the students.','By June, the novel will have finished the students.'],'Future perfect → will have BEEN + past participle.'),
+vo(TA+'"The cookies are eaten by the kids."',['The kids eat the cookies.','The kids are eating the cookies.','The kids ate the cookies.','The cookies eat the kids.'],'"are eaten" is present simple passive → present simple active.'),
+vo(TA+'"The tree was being decorated by the children."',['The children were decorating the tree.','The children decorated the tree.','The children are decorating the tree.','The children had decorated the tree.'],'"was being decorated" is past PROGRESSIVE → were decorating.'),
+vo(TA+'"The letters have been delivered by the mail carrier."',['The mail carrier has delivered the letters.','The mail carrier has been delivering the letters.','The mail carrier delivered the letters.','The mail carrier had delivered the letters.'],'"have been delivered" is present PERFECT (not progressive) → has delivered.'),
+vo(TA+'"The rules will be explained by the teacher."',['The teacher will explain the rules.','The teacher will be explaining the rules.','The teacher explains the rules.','The teacher will have explained the rules.'],'"will be explained" is future SIMPLE passive → will explain.'),
+vo(TA+'"The match had been played by the juniors."',['The juniors had played the match.','The juniors played the match.','The juniors have played the match.','The juniors had been playing the match.'],'"had been played" is past PERFECT → had played.'),
+vo('Which sentence is in the PASSIVE voice?',['The puzzle was solved by Maxim.','Maxim was solving the puzzle.','Maxim solved the puzzle.','Maxim has solved the puzzle.'],'Trap: "was solving" has "was", but the subject Maxim is DOING the action, so it is active.'),
+vo('In a passive sentence, which form of the main verb is always used?',['the past participle (written, eaten, played)','the -ing form (writing)','the base form (write)','the past simple (wrote)'])
+);
+const VTO=['Active voice; MV','Active voice; LV','Active voice; EAV','Active voice; HV + MV','Active voice; HV + LV','Active voice; HV + EAV','Passive voice; Passive verb'];
+const VTX='MV = main action verb. LV = linking verb (be, seem, become, remain, appear). HV = helping verb (will, is, has, can…) before the main verb. EAV = evaluation action verb: it takes a direct object AND an object complement (consider, find, call, name, elect, make, declare). Passive = be + past participle, the subject receives the action.';
+const vt=(s,c,x)=>({t:'vt',q:`"${s}"<br>Select the voice and the verb type.`,o:[c,...VTO.filter(v=>v!==c)],e:(x?x+' ':'')+VTX});
+G.push(
+vt('Our coach will call the game a success.','Active voice; HV + EAV','"will" is a helping verb; "call" takes a direct object (the game) and an object complement (a success).'),
+vt('The trophy was given to the winner.','Passive voice; Passive verb'),
+vt('Kirill seems confident today.','Active voice; LV'),
+vt('The students are reading a novel.','Active voice; HV + MV'),
+vt('The judges declared Emma the champion.','Active voice; EAV'),
+vt('My sister will become a teacher.','Active voice; HV + LV'),
+vt('Dad fixed the printer.','Active voice; MV'),
+vt('The new rules have been announced by the principal.','Passive voice; Passive verb'),
+vt('The class considered the movie boring.','Active voice; EAV','"Considered" + direct object (the movie) + object complement (boring).')
+);
+const tn=(q,a,e)=>({t:'tense',q,a,e});
+G.push(
+{t:'tense',q:'"Next summer, my family will rent a cabin." Which tense is this?',o:['future simple','future progressive','future perfect','present progressive'],e:'will + base verb = future simple. Future PROGRESSIVE needs will BE + -ing (will be renting).'},
+{t:'tense',q:'"This time tomorrow, we will be skiing in Tremblant." Which tense is this?',o:['future progressive','future simple','future perfect','present progressive'],e:'will be + -ing = future progressive.'},
+tn('Listen! Someone ___ (knock) at the door.',['is knocking'],'Action happening right now → present progressive (am/is/are + -ing).'),
+tn('I ___ (finish) my homework, so I can play now.',['have finished'],'Past action with a result NOW → present perfect (have/has + past participle).'),
+tn('When Dad called, I ___ (read) A Monster Calls.',['was reading'],'Action in progress when another action interrupted it → past progressive.'),
+tn('By the time we arrived, the movie ___ (start).',['had started','had already started'],'Action finished BEFORE another past action → past perfect (had + past participle).'),
+tn('This time tomorrow, I ___ (fly) to Toronto.',['will be flying'],'Action in progress at a moment in the future → future progressive.'),
+tn('By June, Kirill ___ (finish) secondaire 2.',['will have finished'],'Action completed BEFORE a future moment → future perfect (will have + past participle).'),
+tn('They ___ (wait) for the bus for 20 minutes when it finally came.',['had been waiting'],'Duration up to a moment in the past → past perfect progressive.'),
+tn('While I ___ (walk) home, it started to rain.',['was walking'],'"While" + longer action in progress → past progressive.'),
+tn('By 2030, scientists ___ (discover) many new planets.',['will have discovered'],'"By + future time" → future perfect.'),
+{t:'tense',q:'"She had been reading for an hour." Which tense is this?',o:['past perfect progressive','past perfect','past progressive','present perfect progressive'],e:'had + been + -ing = past perfect progressive.'},
+{t:'tense',q:'Which sentence is correct?',o:['I saw him yesterday.','I have seen him yesterday.','I have saw him yesterday.','I was see him yesterday.'],e:'With a finished time word (yesterday, last week, in 2020) use the past simple, never the present perfect.'}
+);
+{const c={};G.forEach(g=>{c[g.t]=(c[g.t]||0)+1;g.id=g.t+c[g.t]})}
+
+// ---------- READINGS ----------
+const R=[
+{title:'The Last Round',text:`Leo had never been this nervous before a game. It was the last round of the tournament, and a draw would be enough to win first place. His opponent, a tall girl named Priya, was already sitting at the board when he arrived. She did not look up.
+For the first hour, the game was quiet. Leo played carefully and avoided every risk. Then, on move twenty-three, Priya sacrificed her knight. Leo stared at the board. Taking the knight looked safe, but something felt wrong. His coach always said, "When a strong player gives you a gift, check the wrapping."
+Leo spent fifteen minutes on that one move. Finally, he decided not to take the knight. Instead, he moved his king to a safer square. Priya frowned for the first time. Ten moves later, she offered a draw, and Leo accepted with a shaking hand.
+He did not win the game, but he won the tournament. On the way home, he kept thinking about the knight. Patience, he realized, had been his best move.`,
+qs:[{q:'Why did Leo play carefully at the start?',o:['A draw was enough for him to win first place.','He did not know the rules well.','His coach told him to attack early.','Priya was a beginner.']},
+{q:'What does the coach mean by "check the wrapping"?',o:['Look closely for a hidden trap.','Open presents slowly.','Always accept a sacrifice.','Check the clock before moving.']},
+{q:'What is the main message of the story?',o:['Patience can be worth more than an easy win.','Tall players are hard to beat.','You should always offer a draw.','Tournaments are not important.']}],
+quote:{q:'Copy ONE sentence from the text that proves Leo was still not calm at the end of the game.',keys:['shaking']}},
+{title:'Why Teenagers Feel Tired',text:`Many parents think teenagers stay up late because they are lazy or addicted to their phones. Science tells a more complicated story. During puberty, the brain starts to release melatonin, the hormone that makes us sleepy, up to two hours later than it did in childhood. As a result, a thirteen-year-old may not feel tired until eleven o'clock at night, even if he goes to bed at nine.
+Experts recommend that teenagers sleep between eight and ten hours a night. However, most schools start early, so many students get only six or seven hours. This missing sleep adds up. Tired students have more trouble remembering what they learned, and they are more likely to feel irritable or anxious.
+Screens make the problem worse. The blue light from phones and computers tells the brain that it is still daytime. For this reason, doctors suggest turning off devices at least thirty minutes before bed. Small habits, such as keeping the same bedtime on weekends, can also help the body's clock stay on schedule.`,
+qs:[{q:'According to the text, why might a 13-year-old not feel sleepy at 9 p.m.?',o:['The brain releases melatonin later during puberty.','Teenagers are lazy.','School starts too late.','They drink too much water.']},
+{q:'In the text, "irritable" most likely means…',o:['easily annoyed','very sleepy','well organized','extremely hungry']},
+{q:'What is the main purpose of the last paragraph?',o:['To give practical advice for better sleep.','To prove that phones are useless.','To describe how melatonin is made.','To complain about schools.']}],
+quote:{q:'Copy ONE sentence from the text that shows how missing sleep affects learning.',keys:['trouble remembering']}},
+{title:'Saturday Soup',text:`Every Saturday, Mila's grandmother made the same soup. It had carrots, potatoes, and too much dill, and Mila had stopped pretending to like it when she was eight.
+This year, her grandmother moved into a small apartment across the city. The doctor said she should not live alone in the big house anymore. On the first Saturday, Mila's mother asked her to bring a container of soup to the new apartment. Mila sighed loudly, but she went.
+The apartment smelled like fresh paint, not dill. Her grandmother was sitting by the window, holding a cookbook she did not open. "I could not find the big pot," she said quietly. "Everything is still in boxes."
+Mila looked at the boxes, then at the container in her hands. She found a small pot, heated the soup, and served two bowls. They ate without talking. Halfway through, Mila realized she was not pretending. The soup tasted exactly like Saturday, and for the first time, she understood that this was the point.`,
+qs:[{q:'Why had the grandmother not made soup that Saturday?',o:['She could not find her big pot because everything was in boxes.','She was too busy reading her cookbook.','She did not like soup anymore.','The doctor told her not to cook.']},
+{q:'How does Mila feel about bringing the soup at the beginning?',o:['Reluctant and a little annoyed.','Excited and proud.','Afraid of her grandmother.','Completely indifferent.']},
+{q:'What does "this was the point" suggest?',o:['The soup mattered because it was a tradition that connected them.','The soup finally had the right amount of dill.','Mila wanted to become a chef.','Her grandmother should buy a new pot.']}],
+quote:{q:'Copy ONE sentence from the text that shows Mila\'s feelings about the soup changed.',keys:['not pretending']}},
+{title:'The Problem-Solving Octopus',text:`An octopus has no bones, three hearts, and blue blood. It is also one of the smartest animals in the ocean. Scientists have watched octopuses open jars, escape from tanks, and even use coconut shells as portable shelters.
+What makes octopus intelligence so unusual is where it is located. About two-thirds of an octopus's neurons are not in its brain but in its eight arms. This means each arm can explore, taste, and react on its own while the brain focuses on the bigger plan. In a sense, an octopus thinks with its whole body.
+Octopuses also learn quickly. In one experiment, an octopus watched another octopus choose a ball of a certain colour and then copied the choice. However, octopuses live only one or two years, and most never meet their parents. Everything they know, they must figure out alone. For researchers, this raises a fascinating question: how did such a short-lived, solitary animal become so clever?`,
+qs:[{q:'Where are most of an octopus\'s neurons?',o:['In its eight arms.','In its brain.','In its three hearts.','In its blue blood.']},
+{q:'In the text, "solitary" means…',o:['living alone','very small','living in salt water','very fast']},
+{q:'Why do researchers find octopus intelligence a "fascinating question"?',o:['Octopuses are clever even though they live short lives and nobody teaches them.','Octopuses are the largest animals in the ocean.','Octopuses have no neurons at all.','Octopuses can live for a hundred years.']}],
+quote:{q:'Copy ONE sentence from the text that gives an example of an octopus using a tool or object.',keys:['coconut']}},
+// ---------- SUNDAY TEST TEXTS (never used in daily sessions: a new text every week) ----------
+{title:'The Bridge That Danced',text:`In July 1940, a new bridge opened across the Tacoma Narrows in Washington State. It was long, narrow and elegant, and it was cheaper to build than older designs. From the very first weeks, however, drivers noticed something strange. On windy days, the road moved up and down like a wave. Workers who built it gave it a nickname: "Galloping Gertie."
+Some people even drove across just for the thrill of the ride. Engineers were worried, though, and they tried to calm the bridge with extra cables. Nothing worked for long.
+On November 7, 1940, only four months after the opening, a strong wind began to blow. This time the bridge did not only move up and down. It started to twist. The twisting grew bigger and bigger until a large part of the road broke and fell into the water below. No person died, but a dog that had been left in a car was lost.
+The collapse changed engineering forever. Today, big bridges are tested with models in wind tunnels before they are built. Engineers learned that a structure can be strong and still fail if nobody understands how it moves.`,
+qs:[{q:'Why was the first Tacoma Narrows bridge built the way it was?',o:['It was elegant and cheaper to build than older designs.','The engineers wanted people to enjoy a thrilling ride.','It had to be finished before the winter wind.','Older bridges were not allowed in Washington State.']},
+{q:'In the text, "collapse" means…',o:['a sudden fall or breakdown','a long and careful test','a new kind of cable','a nickname for a bridge']},
+{q:'What is the most important lesson from the text?',o:['Engineers must understand how a structure moves, not only how strong it is.','Narrow bridges should never be built.','Wind is only dangerous in November.','Bridges should not have nicknames.']}],
+quote:{q:'Copy ONE sentence from the text that shows the movement became worse on the last day.',keys:['bigger']}},
+{title:'Roads Made of Ice',text:`In the far north of Canada, many communities and mines have no road that works all year. In summer, the land is covered with lakes, rivers and soft wet ground called muskeg. Trucks cannot cross it. For a few weeks every winter, however, something surprising happens: the frozen lakes become highways.
+Crews start by measuring the ice. They often pump water on top of it so that it freezes thicker and faster. Only when the ice is thick enough are heavy trucks allowed to drive. Even then, they must go slowly. A fast truck pushes a wave through the water under the ice, and that wave can crack the surface ahead of it.
+Drivers spend long hours alone in the dark and the cold. They carry extra food, fuel and warm clothes in case of trouble. For the towns at the end of the road, these trucks bring the fuel and building materials they need for the whole year.
+Warmer winters are now making the ice season shorter. Some communities are asking for permanent roads, but building them across the muskeg is very expensive.`,
+qs:[{q:'Why must trucks drive slowly on an ice road?',o:['A fast truck creates a wave under the ice that can crack it.','The drivers are usually tired.','Fast trucks use too much fuel.','The law in the north does not allow fast driving anywhere.']},
+{q:'What is "muskeg"?',o:['soft wet ground that trucks cannot cross in summer','a kind of thick ice','a truck that carries fuel','a town at the end of the road']},
+{q:'Why are some communities asking for permanent roads?',o:['Warmer winters make the ice season shorter.','Ice roads are too beautiful to use.','Trucks are not allowed on lakes anymore.','Permanent roads across muskeg are cheap.']}],
+quote:{q:'Copy ONE sentence from the text that explains how crews make the ice thicker.',keys:['pump']}},
+{title:'The Substitute',text:`Sam had been on the team for two seasons, and he had played exactly four minutes. He was the backup goalie, the one who opened the door for the others and carried the water bottles. He told himself he did not mind.
+Then, in the semi-final, the starting goalie twisted his ankle in the second period. The coach looked down the bench. "Sam. You're in."
+His legs felt like wet paper as he skated to the net. The first shot hit him in the chest before he even saw it. The crowd cheered as if he had planned it. The second shot he did see, and he kicked it away with his left pad.
+At practice, Sam had always stayed late. While the others went home, he had asked the coach to shoot pucks at him, again and again, until his arms hurt. Nobody had noticed. Now, with every save, those lonely evenings were paying him back.
+The team won 3 to 2. In the locker room, the captain threw him the game puck. Sam held it for a long time without saying a word.`,
+qs:[{q:'Why was Sam able to play well in the semi-final?',o:['He had practised for many extra hours that nobody saw.','The other team was very weak.','The coach told him where the shots would go.','He had played many games before.']},
+{q:'"His legs felt like wet paper" tells us that Sam was…',o:['very nervous','very tired from running','wet from the ice','injured like the other goalie']},
+{q:'What is the main message of the story?',o:['Hard work done in secret can pay off when the moment comes.','Backup players should complain more.','Goalies do not need to practise.','The captain always decides who plays.']}],
+quote:{q:'Copy ONE sentence from the text that shows Sam was proud or moved at the end.',keys:['long time']}},
+{title:'The Mistake Notebook',text:`When Mei started high school, her math marks fell from the eighties to the sixties. She did her homework every night, so she could not understand why. Her older cousin, a university student, asked to see her old tests. "You make the same three mistakes again and again," he said. "You don't need more homework. You need a mistake notebook."
+The idea was simple. Every time Mei got a question wrong, she copied it into a notebook. Next to it, she wrote the correct answer and one sentence about why she had made the mistake. Then, a few days later, she tried the question again without looking.
+At first, Mei hated it. Writing down her mistakes felt like collecting proof that she was bad at math. After three weeks, though, the notebook was getting thinner, not thicker. The same mistakes were not coming back.
+Scientists who study learning call this "retrieval practice": trying to remember an answer is more powerful than reading it again. By the end of the year, Mei was back in the eighties. She still keeps the notebook, but now she calls it her "trophy book."`,
+qs:[{q:'Why were Mei\'s marks low at the start?',o:['She kept making the same few mistakes.','She did not do her homework.','Her teacher was too strict.','She was absent from many classes.']},
+{q:'What is "retrieval practice"?',o:['trying to remember an answer instead of just reading it again','writing your homework twice','asking a cousin for help','reading a textbook very slowly']},
+{q:'Why does Mei now call the notebook her "trophy book"?',o:['It shows the mistakes she has beaten.','She won a prize for it.','It is made of gold paper.','Her cousin gave it to her as a gift.']}],
+quote:{q:'Copy ONE sentence from the text that shows the method was working.',keys:['thinner']}}
+];
+
+
+// ---------- ILLUSTRATIONS (inline SVG, one per reading) ----------
+const IMG=[
+{cap:'Move 23: Priya\'s knight is offered. Gift or trap? Leo spends 15 minutes on this one move.',svg:`<svg viewBox="0 0 640 280" role="img" aria-label="Chess board with a black knight in the middle and a chess clock"><rect width="640" height="280" fill="#1f4fd1"/><circle cx="560" cy="40" r="120" fill="#2f5fe6"/><defs><pattern id="ck" width="55" height="55" patternUnits="userSpaceOnUse"><rect width="55" height="55" fill="#eef2fd"/><rect width="27.5" height="27.5" fill="#8fa8ee"/><rect x="27.5" y="27.5" width="27.5" height="27.5" fill="#8fa8ee"/></pattern></defs><g transform="translate(48 30)"><rect x="-8" y="-8" width="236" height="236" rx="10" fill="#0d1a4a"/><rect width="220" height="220" fill="url(#ck)"/><circle cx="123.75" cy="96.25" r="22" fill="#ff5a36" opacity=".45"/><text x="123.75" y="113" font-size="44" text-anchor="middle" fill="#121620">♞</text><text x="41.25" y="207" font-size="26" text-anchor="middle" fill="#121620">♔</text><text x="178.75" y="42" font-size="26" text-anchor="middle" fill="#121620">♚</text><text x="151.25" y="152" font-size="24" text-anchor="middle" fill="#121620">♙</text></g><g transform="translate(350 70)"><rect y="30" width="230" height="130" rx="18" fill="#0d1a4a"/><rect x="40" y="14" width="40" height="22" rx="6" fill="#ff5a36"/><rect x="150" y="20" width="40" height="16" rx="6" fill="#8fa8ee"/><circle cx="62" cy="95" r="44" fill="#fff"/><circle cx="168" cy="95" r="44" fill="#fff"/><path d="M62 95 L62 62 M62 95 L82 106" stroke="#121620" stroke-width="5" stroke-linecap="round"/><path d="M168 95 L168 58 M168 95 L140 104" stroke="#121620" stroke-width="5" stroke-linecap="round"/><text x="62" y="160" font-size="14" fill="#dfe6ff" text-anchor="middle" font-family="Archivo,sans-serif">LEO 0:12</text><text x="168" y="160" font-size="14" fill="#dfe6ff" text-anchor="middle" font-family="Archivo,sans-serif">PRIYA 0:27</text></g></svg>`},
+{cap:'Hours of sleep: what experts recommend for teenagers compared with what many students actually get.',svg:`<svg viewBox="0 0 640 280" role="img" aria-label="Bar chart: recommended 8 to 10 hours of sleep versus 6 to 7 hours actually slept, with a night sky and a glowing phone"><defs><linearGradient id="nt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#1f4fd1"/></linearGradient></defs><rect width="640" height="280" fill="url(#nt)"/><circle cx="560" cy="60" r="30" fill="#f4f1e6"/><circle cx="574" cy="50" r="28" fill="#13205a"/><g fill="#fff" opacity=".8"><circle cx="420" cy="40" r="2"/><circle cx="480" cy="90" r="1.6"/><circle cx="610" cy="130" r="2"/><circle cx="380" cy="110" r="1.5"/></g><g font-family="Archivo,sans-serif" fill="#fff"><text x="40" y="44" font-size="20" font-weight="800">Hours of sleep per night</text><text x="40" y="104" font-size="15">Recommended</text><rect x="160" y="86" width="184" height="26" rx="6" fill="#8fa8ee" opacity=".55"/><rect x="344" y="86" width="46" height="26" rx="6" fill="#8fa8ee"/><text x="400" y="105" font-size="15" font-weight="700">8–10 h</text><text x="40" y="154" font-size="15">Many students</text><rect x="160" y="136" width="138" height="26" rx="6" fill="#ff5a36" opacity=".6"/><rect x="298" y="136" width="23" height="26" rx="6" fill="#ff5a36"/><text x="331" y="155" font-size="15" font-weight="700">6–7 h</text><g transform="translate(40 190)" opacity=".75" font-size="12"><text x="120" text-anchor="middle">0</text><text x="189" text-anchor="middle">3</text><text x="258" text-anchor="middle">6</text><text x="327" text-anchor="middle">9</text><text x="396" text-anchor="middle">12 h</text></g></g><g transform="translate(500 150)"><rect width="70" height="118" rx="12" fill="#0d1a4a" stroke="#8fd0ff" stroke-width="3"/><rect x="8" y="14" width="54" height="88" rx="4" fill="#4fb6ff"/><circle cx="35" cy="58" r="42" fill="#4fb6ff" opacity=".18"/><text x="35" y="66" text-anchor="middle" font-size="18" font-weight="800" fill="#0b1440" font-family="Archivo,sans-serif">23:00</text></g></svg>`},
+{cap:'The new apartment: boxes everywhere, one small pot, two bowls.',svg:`<svg viewBox="0 0 640 280" role="img" aria-label="Kitchen table with two bowls of soup and steam, a window, and moving boxes"><rect width="640" height="280" fill="#ffe3d9"/><rect x="420" y="20" width="190" height="104" rx="8" fill="#1f4fd1"/><rect x="432" y="32" width="77" height="80" fill="#8fa8ee"/><rect x="521" y="32" width="77" height="80" fill="#8fa8ee"/><circle cx="566" cy="62" r="14" fill="#fff" opacity=".8"/><g fill="#c98a5a" stroke="#8a5a36" stroke-width="2"><rect x="40" y="120" width="110" height="80"/><rect x="60" y="62" width="90" height="58"/><rect x="160" y="140" width="80" height="60"/></g><g stroke="#8a5a36" stroke-width="3"><path d="M40 150h110M60 90h90M160 168h80"/></g><text x="95" y="182" font-size="13" text-anchor="middle" fill="#5a3a20" font-family="Archivo,sans-serif" font-weight="800">KITCHEN</text><rect x="0" y="200" width="640" height="80" fill="#ff5a36"/><g transform="translate(300 150)"><path d="M0 50 Q60 110 120 50 Z" fill="#fff"/><ellipse cx="60" cy="50" rx="60" ry="10" fill="#f2b33d"/><circle cx="40" cy="50" r="5" fill="#ff7a2f"/><circle cx="70" cy="47" r="4" fill="#5aa64a"/></g><g transform="translate(450 165)"><path d="M0 40 Q45 88 90 40 Z" fill="#fff"/><ellipse cx="45" cy="40" rx="45" ry="8" fill="#f2b33d"/></g><g stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"><path d="M340 186 q-10 -15 0 -30 q10 -15 0 -30"/><path d="M380 186 q10 -15 0 -30 q-10 -15 0 -30"/><path d="M495 196 q-8 -12 0 -24 q8 -12 0 -24"/></g></svg>`},
+{cap:'About two-thirds of an octopus\'s neurons are in its arms, not its brain.',svg:`<svg viewBox="0 0 640 280" role="img" aria-label="Octopus opening a jar, with a pie chart showing that two-thirds of its neurons are in its arms"><defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f8fd1"/><stop offset="1" stop-color="#0b2a6b"/></linearGradient></defs><rect width="640" height="280" fill="url(#sea)"/><g fill="#fff" opacity=".25"><circle cx="80" cy="60" r="6"/><circle cx="96" cy="34" r="4"/><circle cx="300" cy="40" r="5"/></g><g transform="translate(150 70)" stroke="#ff5a36" stroke-width="16" fill="none" stroke-linecap="round"><path d="M-10 90 q-40 40 -80 30"/><path d="M0 100 q-20 60 -60 80"/><path d="M20 108 q0 60 -20 90"/><path d="M40 110 q20 50 10 90"/><path d="M60 108 q40 50 50 80"/><path d="M80 100 q50 40 80 40"/><path d="M90 90 q50 0 110 -20"/></g><ellipse cx="190" cy="120" rx="62" ry="70" fill="#ff5a36"/><circle cx="170" cy="120" r="12" fill="#fff"/><circle cx="214" cy="120" r="12" fill="#fff"/><circle cx="172" cy="122" r="6" fill="#121620"/><circle cx="216" cy="122" r="6" fill="#121620"/><g transform="translate(330 120)"><rect width="56" height="78" rx="10" fill="#bfe6ff" opacity=".7" stroke="#fff" stroke-width="3"/><rect x="-4" y="-14" width="64" height="16" rx="4" fill="#f2b33d"/><circle cx="28" cy="48" r="9" fill="#f2b33d"/></g><g transform="translate(510 140)" font-family="Archivo,sans-serif"><circle r="62" fill="#8fa8ee"/><path d="M0 0 L0 -62 A62 62 0 1 1 -53.7 31 Z" fill="#ff5a36"/><text x="0" y="96" fill="#fff" font-size="15" text-anchor="middle" font-weight="800">Neurons</text><text x="14" y="16" fill="#fff" font-size="16" text-anchor="middle" font-weight="800">arms</text><text x="-36" y="-12" fill="#0b2a6b" font-size="14" text-anchor="middle" font-weight="800">brain</text></g></svg>`}
+];
+const RANKS=[[0,'♟','Pawn'],[1050,'♞','Knight'],[1150,'♝','Bishop'],[1300,'♜','Rook'],[1500,'♛','Queen'],[1750,'♚','King']];
+function rank(r){let i=0;RANKS.forEach((x,k)=>{if(r>=x[0])i=k});return{cur:RANKS[i],next:RANKS[i+1]}}
+
+// ---------- WRITING CHALLENGES (follow the instructions exactly) ----------
+const W=[
+{q:'Write EXACTLY 3 sentences about a chess game you played. Use the word "while" in one sentence and the word "had" in another.',ck:t=>[['Exactly 3 sentences',sents(t).length===3],['Uses "while"',/\bwhile\b/i.test(t)],['Uses "had"',/\bhad\b/i.test(t)]]},
+{q:'In 40 to 60 words, explain ONE piece of sleep advice from the text and say whether you follow it. Use the words "because" and "however".',ck:t=>[['40 to 60 words ('+words(t)+')',words(t)>=40&&words(t)<=60],['Uses "because"',/\bbecause\b/i.test(t)],['Uses "however"',/\bhowever\b/i.test(t)]]},
+{q:'Write EXACTLY 4 sentences about a family tradition. Every sentence must start with a DIFFERENT word, and you must use the present perfect at least once (have/has + past participle).',ck:t=>{const s=sents(t),f=s.map(x=>x.split(/\s+/)[0].toLowerCase());return[['Exactly 4 sentences',s.length===4],['4 different first words',new Set(f).size===s.length&&s.length>0],['Has "have" or "has"',/\b(have|has|'ve)\b/i.test(t)]]}},
+{q:'In 50 to 70 words, answer: is the octopus smarter than a dog? Include ONE quotation (at least 4 words) copied exactly from the octopus text, in "quotation marks".',ck:t=>{const m=[...t.matchAll(/["“]([^"”]{5,})["”]/g)].map(x=>x[1]);const ok=m.some(x=>words(x)>=4&&norm(R[3].text).includes(norm(x)));return[['50 to 70 words ('+words(t)+')',words(t)>=50&&words(t)<=70],['Exact quotation from the text in "…"',ok]]}},
+// Sunday test writing (one per test text)
+{q:'In 50 to 70 words, explain why the Tacoma Narrows bridge failed. Use the word "because" and at least one PASSIVE verb (for example "was built", "were tested").',ck:t=>[['50 to 70 words ('+words(t)+')',words(t)>=50&&words(t)<=70],['Uses "because"',/\bbecause\b/i.test(t)],['Has a passive verb (was/were/is/are/been + past participle)',/\b(was|were|is|are|been|be)\s+(\w+ed|built|made|done|taken|given|known|seen|broken|written|chosen|found|told|held|kept|left|lost|paid|sent|shown|thrown|worn)\b/i.test(t)]]},
+{q:'Write EXACTLY 4 sentences: would you like to drive a truck on an ice road? Use the word "although" once and the FUTURE (will + verb) at least once.',ck:t=>[['Exactly 4 sentences',sents(t).length===4],['Uses "although"',/\balthough\b/i.test(t)],['Uses the future (will)',/\b(will|'ll)\b/i.test(t)]]},
+{q:'In 50 to 70 words, explain what helped Sam succeed. Include ONE quotation (at least 4 words) copied exactly from the text, in "quotation marks".',ck:t=>{const m=[...t.matchAll(/["“]([^"”]{5,})["”]/g)].map(x=>x[1]);const ok=m.some(x=>words(x)>=4&&norm(R[6].text).includes(norm(x)));return[['50 to 70 words ('+words(t)+')',words(t)>=50&&words(t)<=70],['Exact quotation from the text in "…"',ok]]}},
+{q:'Write EXACTLY 4 sentences about how YOU could use a mistake notebook in English. Use "while" once and the present perfect at least once (have/has + past participle).',ck:t=>[['Exactly 4 sentences',sents(t).length===4],['Uses "while"',/\bwhile\b/i.test(t)],['Has "have" or "has"',/\b(have|has|'ve)\b/i.test(t)]]}
+];
+
+// ---------- helpers ----------
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function sents(t){return t.trim().split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>/[a-z]/i.test(s))}
+function words(t){return (t.trim().match(/[A-Za-z0-9'’-]+/g)||[]).length}
+function norm(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/[“”"]/g,'').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()}
+function expand(s){return norm(s).replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/n't/g,' not').replace(/'ve/g,' have').replace(/'ll/g,' will').replace(/'d/g,' had').replace(/\s+/g,' ').trim()}
+const iso=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function monday(d){d=new Date(d||new Date());const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);d.setHours(12,0,0,0);return d}
+
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+D=Object.assign({rating:1000,sessions:[],tests:[],box:{},hist:{},n:0},D||{});
+let READY=false,PULLED=false,pushT=null;
+const save=()=>{if(READY)D.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}if(READY&&PULLED)schedPush()};
+function schedPush(){clearTimeout(pushT);pushT=setTimeout(pushState,1500)}
+const normD=x=>Object.assign({rating:1000,sessions:[],tests:[],box:{},hist:{},n:0},x||{});
+function applyRemote(st){D=normD(st);try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+async function pushState(){pushT=null;if(!SYNC_ON||!PULLED)return;const body=JSON.stringify({key:REPORT_KEY,action:'save',state:D});
+ try{const r=await fetch(REPORT_URL,{method:'POST',keepalive:body.length<60000,headers:{'Content-Type':'text/plain'},body});const j=await r.json();
+  if(j&&j.older&&j.state&&!RUN){applyRemote(j.state);drawTop();renderItem()}}catch(e){}}
+async function pullState(){if(!SYNC_ON)return undefined;const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+ try{const r=await fetch(REPORT_URL+'?a=load&key='+REPORT_KEY,{signal:c.signal,cache:'no-store'});const j=await r.json();if(!j||!j.ok)return undefined;PULLED=true;return j.state||null}catch(e){return undefined}finally{clearTimeout(t)}}
+async function resync(){if(!SYNC_ON||!READY)return;const st=await pullState();if(st===undefined)return;
+ if(st&&Number(st.u||0)>Number(D.u||0)){if(!RUN){applyRemote(st);drawTop();renderItem()}}else if(!st||Number(D.u||0)>Number(st.u||0))pushState()}
+if(!D.since){D.since=iso();save()}
+let RUN=null;// current session or test
+const keepRun=()=>{if(RUN){RUN.date=RUN.date||iso();D.run=JSON.parse(JSON.stringify(RUN))}else delete D.run;save()};
+
+// ---------- reports to Dad (email, in the background) ----------
+const RU_DN=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const ruD=k=>k.slice(8,10)+'.'+k.slice(5,7);
+const ruDate=k=>RU_DN[new Date(k+'T12:00:00').getDay()]+', '+ruD(k)+'.'+k.slice(0,4);
+function pctOf(run){const t=run.items.reduce((a,x)=>a+WT[x.k],0),d=run.items.slice(0,run.i).reduce((a,x)=>a+WT[x.k],0);return Math.min(100,Math.round(100*d/Math.max(1,t)))}
+function errLine(err){const e=Object.entries(err||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);return e.length?e.map(([t,n])=>(TOP[t]||t)+': '+n).join(', '):'нет'}
+function weekLines(){const m=monday(),miss=[];
+ for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();if(k<START||k>=iso())continue;
+  if((w===0||isPrac(d))&&!D.sessions.some(x=>x.date===k)&&!D.tests.some(x=>x.date===k))miss.push(RU_DN[w]+' '+ruD(k))}
+ const wp=weekProg();
+ return ['Неделя: занятий '+wp.ses+' из '+wp.need+', воскресный тест '+(wp.tst?'сдан':'ещё не сдан')+', программа недели выполнена на '+wp.pct+'%','Пропущено на этой неделе: '+(miss.length?miss.join(', '):'нет')]}
+function topicLines(){return Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return '  '+TOP[t]+': '+(h[1]?Math.round(100*h[0]/h[1])+'% ('+h[1]+' ответов)':'пока нет ответов')})}
+function queueReport(id,subject,lines){if(!REPORT_ON)return;D.outbox=D.outbox||[];if(D.outbox.some(r=>r.id===id))return;
+ D.outbox.push({id,subject,text:lines.join('\n')});if(D.outbox.length>40)D.outbox=D.outbox.slice(-40);save();flushReports()}
+let flushing=false;
+async function flushReports(){if(!REPORT_ON||flushing||!(D.outbox&&D.outbox.length))return;flushing=true;
+ try{while(D.outbox.length){const r=D.outbox[0];
+  try{await fetch(REPORT_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:REPORT_KEY,id:r.id,subject:r.subject,text:r.text})})}catch(e){break}// offline: try again later
+  D.outbox.shift();save()}}finally{flushing=false}}
+function reportDone(kind,rec,start,err,wtxt){
+ const k=rec.date,gr=gradeOf(rec),ses=kind==='ses',g=rec.g||[0,0],r=rec.r||[0,0];
+ const L=[ses?'Кирилл закончил занятие по английскому.':'Кирилл сдал воскресный тест по английскому.','',
+  'Дата: '+ruDate(k),'Время: '+hm(start)+' - '+hm(Date.now())+' ('+rec.min+' мин)'];
+ if(ses)L.push('Сделано за день: 100%');
+ L.push((ses?'Оценка за занятие: ':'Оценка за тест: ')+gr+'/100 ('+mark(gr)+')',
+  '  Грамматика: '+g[0]+' из '+g[1]+' ('+Math.round(100*g[0]/Math.max(1,g[1]))+'%)',
+  '  Чтение: '+r[0]+' из 4'+(ses?', цитата из текста '+(rec.q?'верная':'неверная'):''),
+  '  Письмо: '+Math.round(100*(rec.wf||0))+'% требований выполнено с первой попытки');
+ if(ses)L.push('  Vocabulary.com 10 минут: '+(rec.v?'да':'нет'));
+ L.push('Ошибки сегодня по темам: '+errLine(err),...weekLines(),'Рейтинг: '+D.rating+' (на старте 1000)','','Точность по темам за всё время:',...topicLines());
+ if(wtxt&&wtxt.trim())L.push('','Текст, который написал Кирилл:',wtxt.trim());
+ L.push('','Kirill\'s English Gym, отчёт отправлен автоматически.');
+ queueReport((ses?'done-':'test-')+k+'-'+start,'Kirill English Gym: '+(ses?'занятие '+ruD(k)+' сделано':'тест '+ruD(k)+' сдан')+', оценка '+gr+'/100',L)}
+function reportPartial(run,why){if(!run||run.partSent)return;run.partSent=1;
+ const k=run.date||iso(),p=pctOf(run),g=run.g||[0,0],ses=run.kind==='ses';
+ const L=[(ses?'Кирилл начал занятие, но пока не закончил его.':'Кирилл начал воскресный тест, но пока не закончил его.')+' '+why,'',
+  'Дата: '+ruDate(k),'Начало: '+hm(run.start),'Сделано: '+p+'%','Грамматика на этот момент: '+g[0]+' из '+g[1],'Ошибки по темам: '+errLine(run.err),...weekLines(),'',
+  'Если Кирилл вернётся и закончит, придёт ещё одно письмо с оценкой.','','Kirill\'s English Gym, отчёт отправлен автоматически.'];
+ queueReport('part-'+k+'-'+run.start,'Kirill English Gym: '+(ses?'занятие ':'тест ')+ruD(k)+' не закончено, сделано '+p+'%',L)}
+function reportHistory(){if(!REPORT_ON||D.histSent||(SYNC_ON&&!PULLED))return;D.histSent=iso();
+ const L=['Отчёты о занятиях Кирилла теперь будут приходить автоматически. Вот всё, что сайт уже сохранил с начала программы.',''];
+ const d=new Date(START+'T12:00:00'),today=iso();let plan=0,done=0,mins=0;
+ while(iso(d)<=today){const k=iso(d),w=d.getDay(),s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k),pl=w===0||isPrac(d);
+  if(s){done++;mins+=s.min;L.push(ruDate(k)+': занятие сделано, '+s.min+' мин, сделано 100%, оценка '+gradeOf(s)+'/100 ('+parts(s)+')')}
+  if(t){done++;mins+=t.min;L.push(ruDate(k)+': тест сдан, '+t.min+' мин, оценка '+t.pct+'/100')}
+  if(pl){plan++;if(!s&&!t)L.push(ruDate(k)+': '+(k===today?'запланировано на сегодня, пока не сделано':(w===0?'тест не сдан':'занятие пропущено')))}
+  else if(!s&&!t)L.push(ruDate(k)+': выходной');
+  d.setDate(d.getDate()+1)}
+ if(D.run&&D.run.date===today)L.push('Сейчас начато и не закончено: сделано '+pctOf(D.run)+'%');
+ L.push('','Итого: выполнено '+done+' из '+plan+' запланированных дней, '+mins+' мин',...weekLines(),'Рейтинг: '+D.rating+' (на старте 1000)','','Точность по темам за всё время:',...topicLines(),'','Kirill\'s English Gym, отчёт отправлен автоматически.');
+ queueReport('hist-'+today,'Kirill English Gym: история занятий с '+ruD(START)+' по '+ruD(today),L)}
+addEventListener('pagehide',()=>{if(RUN){reportPartial(RUN,'Сайт закрыли посреди работы.');keepRun()}});
+addEventListener('online',flushReports);
+
+// ---------- progress and grades ----------
+const WT={l:3,g:1,r:8,w:7,v:10};// approx. minutes per step: the full session = about 40 min
+function runPct(){if(!RUN)return 0;const t=RUN.items.reduce((a,x)=>a+WT[x.k],0),d=RUN.items.slice(0,RUN.i).reduce((a,x)=>a+WT[x.k],0);return Math.min(100,Math.round(100*d/Math.max(1,t)))}
+function gradeOf(x){if(!x)return null;if(x.grade!=null)return x.grade;if(x.pct!=null)return x.pct;const g=x.g||[0,0],r=x.r||[0,0];return Math.round(50*g[0]/Math.max(1,g[1])+30*r[0]/4+20*(x.wf??(x.w?1:0)))}
+function parts(s){if(!s.r&&s.pct!=null)return 'Grammar '+s.pct+'%';const g=s.g||[0,0],r=s.r||[0,0];return `Grammar ${Math.round(100*g[0]/Math.max(1,g[1]))}% · Reading ${Math.round(100*r[0]/4)}% · Writing ${Math.round(100*(s.wf??(s.w?1:0)))}%`}
+function mark(p){return p>=90?'Excellent':p>=80?'Very good':p>=70?'Good':p>=60?'Pass':'Not passed (below 60)'}
+function weekProg(){const m=monday(),e=new Date(m);e.setDate(m.getDate()+6);const a=iso(m),b=iso(e),N=[0,1,2,3,4,5,6].filter(i=>{const d=new Date(m);d.setDate(m.getDate()+i);return iso(d)>=START&&isPrac(d)}).length;
+ const ses=D.sessions.filter(s=>s.date>=a&&s.date<=b).length,tst=D.tests.some(t=>t.date>=a&&t.date<=b);
+ let ps=0,pt=0;if(RUN&&RUN.kind==='ses'&&ses<N)ps=runPct()/100;if(RUN&&RUN.kind==='test'&&!tst)pt=runPct()/100;
+ const done=Math.min(N,ses+ps)+(tst?1:pt);return{pct:Math.round(100*done/(N+1)),ses:Math.min(ses,N),need:N,tst}}
+function streak(){let s=0,d=new Date();d.setHours(12);
+ const done=new Set(D.sessions.map(x=>x.date).concat(D.tests.map(x=>x.date)));
+ for(let i=0;i<60;i++){const k=iso(d),w=d.getDay();if(done.has(k))s++;else if(isPrac(d)||w===0){if(i>0)break}d.setDate(d.getDate()-1)}return s}
+
+// ---------- TODAY ----------
+function drawTop(){
+ $('rating').textContent=D.rating;{const k=rank(D.rating),c=k.cur,n=k.next;const pct=n?Math.round(100*(D.rating-c[0])/(n[0]-c[0])):100;$('rank').innerHTML=`<b>${c[1]}</b><div style="flex:1"><div style="font-weight:700">${c[2]}${n?` · next: ${n[2]} at ${n[0]}`:' · top rank'}</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}$('streak').textContent='Streak: '+streak()+' days in a row · Goal on Sunday test: 80%';
+ const m=monday(),today=iso();let h='';
+ for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();
+  const s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k);
+  const lab=w===0?'Test':isPrac(d)?'40 min':'Rest';
+  const cls=(s||t?'done':(k<today&&k>=D.since&&k>=START&&(isPrac(d)||w===0)?'miss':''))+(k===today?' today':'');
+  h+=`<div class="day ${cls}"><b>${DN[w]}</b>${s||t?'✓ '+gradeOf(s||t):lab}</div>`}
+ $('week').innerHTML=h;
+ {const wp=weekProg();$('wkprog').innerHTML=`<p style="margin:0 0 4px"><b>Week program: ${wp.pct}% done</b> · sessions ${wp.ses} of ${wp.need} · test ${wp.tst?'✓':'on Sunday'}</p><div class="bar"><i style="width:${wp.pct}%"></i></div>`}
+ const w=new Date().getDay(),ses=D.sessions.find(x=>x.date===today),tst=D.tests.find(x=>x.date===today);let b='';
+ if(RUN){const p=runPct();b=`<h2>${RUN.kind==='test'?'Sunday test':'Session'} in progress</h2><p>${RUN.kind==='test'?'Test':'Today\'s work'}: <b>${p}%</b> done. Keep going below.</p><div class="bar pbar"><i style="width:${p}%"></i></div>`}
+ else if(w===0&&!tst)b=`<h2>Sunday test with Dad</h2><p>16 grammar questions, a NEW reading text and a short writing task. About 30 minutes. Goal: 80/100 or more.</p><p class="muted">Grade: grammar 50%, reading 30%, writing 20%. No help, no notes: this is the real grade of the week.</p><div class="row"><button class="pri" id="goTest">Start the test</button></div>`;
+ else if(tst)b=`<h2>Test grade</h2><div class="grade">${tst.pct}<span style="font-size:28px">/100</span></div><p class="muted">${parts(tst)}</p><p><b>${mark(tst.pct)}</b> · ${tst.pct>=80?'Goal reached. Great week.':'Below 80. Mistakes from this test will come back next week.'}</p>`;
+ else if(ses){const gr=gradeOf(ses);b=`<h2>Today: 100% done ✓</h2><div class="bar pbar"><i style="width:100%"></i></div><p>Today's grade</p><div class="grade">${gr}<span style="font-size:28px">/100</span></div><p><b>${mark(gr)}</b> · ${ses.min} min</p><p class="muted">${parts(ses)}<br>Practice grade. The Sunday test is the main grade of the week.</p><p>Next: ${nextDay()}.</p>`}
+ else if(isPrac(new Date()))b=`<h2>Today: 40-minute session</h2><p>Mini-lesson · Review mistakes · Grammar · Reading · Writing challenge · 10 min vocabulary.com</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%, even if you are faster than 40 minutes.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start</button></div>`;
+ else b=`<h2>Rest day</h2><p>No session today. If you want, do 10 minutes on vocabulary.com for school.</p><div class="row"><button class="sec" id="goSes">Practice anyway</button></div>`;
+ $('todayBox').innerHTML=b;
+ $('goSes')?.addEventListener('click',startSession);$('goTest')?.addEventListener('click',startTest);
+}
+function nextDay(){const d=new Date();for(let i=1;i<8;i++){d.setDate(d.getDate()+1);const w=d.getDay();if(isPrac(d))return DN[w]+' (40 min)';if(w===0)return 'Sunday test'}return ''}
+
+// ---------- MINI-LESSONS (explicit teaching before practice: rule, worked example, self-check) ----------
+const LES={
+fn:{h:'Noun functions in 6 steps',b:`<ol><li><b>Brackets</b> around every prepositional phrase. Nouns inside = <b>object of a preposition</b>.</li><li><b>Verb</b>: action or linking (be, seem, become, remain, appear)?</li><li><b>Subject</b>: WHO or WHAT + verb?</li><li>Linking verb + noun that renames the subject = <b>subject complement</b>. Action verb + WHAT/WHOM? = <b>direct object</b>.</li><li>TO/FOR WHOM, no preposition, before the DO = <b>indirect object</b>. After consider/elect/name/make/call/declare, a noun that renames the DO = <b>object complement</b>.</li><li>A noun next to another noun that renames it (often between commas) = <b>appositive</b>.</li></ol>`,ex:`[After the final], <u>the club</u> (S) elected <u>Priya</u> (DO) <u>captain</u> (OC).<br>Step 1: "final" is in brackets → object of a preposition. Step 3: who elected? the club. Step 4: elected whom? Priya. Step 5: "captain" renames Priya after "elected".`,try:`"Our coach, Ms. Roy, gave the team a new plan." Find S, appositive, IO, DO.`,ans:`coach = S · Ms. Roy = appositive · team = IO · plan = DO`},
+cmp:{h:'Compounds',b:`<p>A compound = two or more words with the <b>same function</b>, joined by <b>and / or</b>. First find the function (6 steps), then check if there are two.</p>`,ex:`<b>Maxim and Liza</b> built a fort. → compound subject<br>Grandma sent <b>Kirill and Maxim</b> cards. → compound indirect object (sent cards TO WHOM?)<br>They named Priya <b>captain and treasurer</b>. → compound object complement`,try:`"We visited the museum and the zoo with Dad and Mom." Which two compounds?`,ans:`museum and zoo = compound direct object · Dad and Mom = compound object of a preposition`},
+voice:{h:'Active ↔ passive: same tense',b:`<p>Passive = <b>be</b> in the SAME tense + <b>past participle</b>. The object becomes the subject; the old subject goes after "by".</p><p>trains → is trained · trained → was trained · will train → will be trained · is training → is <b>being</b> trained · has trained → has <b>been</b> trained · had trained → had been trained</p>`,ex:`"Kirill is analyzing the game." Tense? present progressive (is + -ing). Passive keeps it: "The game <b>is being analyzed</b> by Kirill."`,try:`Make passive: "The workers have repaired the bridge."`,ans:`The bridge has been repaired by the workers. ("been" = perfect, "being" = progressive)`},
+vt:{h:'Voice and verb types',b:`<ul><li><b>MV</b> action verb: Dad <u>fixed</u> the printer.</li><li><b>LV</b> linking verb: Kirill <u>seems</u> calm.</li><li><b>HV</b> helping verb before the main verb: <u>will</u>, <u>is</u>, <u>has</u>, <u>can</u>.</li><li><b>EAV</b> verb + DO + object complement: consider, call, name, elect, make, declare.</li><li><b>Passive</b>: be + past participle, the subject receives the action.</li></ul>`,ex:`"The judges will declare Emma the winner." → will (HV) + declare (EAV: Emma = DO, winner = OC) → Active voice; HV + EAV`,try:`"My brother has become a good goalie." Voice and verb type?`,ans:`Active voice; HV + LV (has = helping verb, become = linking verb)`},
+tense:{h:'Verb tenses',b:`<table><tr><th></th><th>Simple</th><th>Progressive</th><th>Perfect</th></tr><tr><td><b>Past</b></td><td>played</td><td>was playing</td><td>had played</td></tr><tr><td><b>Present</b></td><td>plays</td><td>is playing</td><td>has played</td></tr><tr><td><b>Future</b></td><td>will play</td><td>will be playing</td><td>will have played</td></tr></table><p>Clue words: <b>yesterday / last week</b> → past simple · <b>while</b> → progressive · <b>by the time / by June</b> → perfect.</p>`,ex:`"By the time we arrived, the movie ___ (start)." Two past actions, the movie started FIRST → past perfect: <b>had started</b>.`,try:`"This time tomorrow, I ___ (fly) to Toronto."`,ans:`will be flying (in progress at a future moment → future progressive)`}};
+function lesTopic(){return Object.keys(TOP).map(t=>[t,topicAcc(t)]).sort((a,b)=>a[1]-b[1])[0][0]}
+function lCard(it){const L=LES[it.t];return `<div class="card rule"><span class="tag">Mini-lesson · 3 minutes · your weakest topic now</span><h3>${L.h}</h3>${L.b}<p><b>Worked example</b><br>${L.ex}</p><p><b>Your turn (in your head):</b> ${L.try}</p><details><summary style="cursor:pointer;font-weight:700;min-height:44px">Check yourself</summary><p>${L.ans}</p></details><div class="row"><button class="pri" id="chk">I understand, start practice →</button></div></div>`}
+
+// ---------- building a session ----------
+function topicAcc(t){const h=D.hist[t];return h&&h[1]>=6?h[0]/h[1]:PRIOR[t]??.5}
+function pickGrammar(n,exclude){
+ const ex=new Set(exclude);const pool=G.filter(g=>!ex.has(g.id)&&TOP[g.t]);
+ const score=g=>((D.box[g.id]?.ok||0)*.25)+Math.random()*.6;
+ const by={};pool.sort((a,b)=>score(a)-score(b)).forEach(g=>(by[g.t]=by[g.t]||[]).push(g));
+ const ks=Object.keys(TOP);const w=ks.map(k=>Math.max(.05,(1.1-topicAcc(k))**2));const sw=w.reduce((a,b)=>a+b,0);
+ const q=ks.map((k,i)=>Math.max(1,Math.round(n*w[i]/sw)));
+ while(q.reduce((a,b)=>a+b,0)>n){let i=-1;w.forEach((x,k)=>{if(q[k]>1&&(i<0||x<w[i]))i=k});if(i<0)break;q[i]--}
+ while(q.reduce((a,b)=>a+b,0)<n){const i=w.indexOf(Math.max(...w));q[i]++}
+ const out=[];ks.forEach((k,i)=>out.push(...(by[k]||[]).slice(0,q[i])));
+ const used=new Set(out.map(g=>g.id));for(const g of sh(pool)){if(out.length>=n)break;if(!used.has(g.id)){out.push(g);used.add(g.id)}}
+ return sh(out.slice(0,n))}
+function dueReview(){const now=D.n;return Object.entries(D.box).filter(([id,b])=>b.lvl>0&&b.due<=now).map(([id])=>G.find(g=>g.id===id)).filter(Boolean).slice(0,6)}
+function startSession(){
+ const rev=dueReview();const gr=pickGrammar(12,rev.map(g=>g.id));const k=D.n%4;
+ const items=[{k:'l',t:lesTopic()},...rev.map(g=>({k:'g',g,rev:1})),...gr.map(g=>({k:'g',g})),{k:'r',ri:k},{k:'w',wi:k},{k:'v'}];
+ RUN={kind:'ses',items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rev.length?'Review':'Grammar',rev:rev.length};
+ keepRun();openRun()}
+function startTest(){
+ const pref=sh(G.filter(g=>D.box[g.id]?.lvl>0)).slice(0,6);
+ const rest=pickGrammar(16-pref.length,pref.map(g=>g.id));
+ const tw=4+Math.floor(monday().getTime()/6048e5)%4;// a new, unseen text every week
+ RUN={kind:'test',items:[...sh([...pref,...rest]).map(g=>({k:'g',g})),{k:'r',ri:tw},{k:'w',wi:tw}],i:0,start:Date.now(),g:[0,0],r:[0,0],wf:0};keepRun();openRun()}
+
+// ---------- runner ----------
+function stageOf(it){return it.k==='l'?'Lesson':it.k==='r'?'Reading':it.k==='w'?'Writing':it.k==='v'?'Vocabulary':it.rev?'Review':'Grammar'}
+function openRun(){show('today');drawTop();renderItem();window.scrollTo({top:$('v-today').offsetTop-10,behavior:'smooth'})}
+function renderItem(){
+ const v=$('v-today');if(!RUN){v.innerHTML=homeCards();return}
+ const it=RUN.items[RUN.i];if(!it){finish();return}
+ const st=['Lesson','Review','Grammar','Reading','Writing','Vocabulary'].filter(s=>RUN.kind==='ses'&&(s!=='Review'||RUN.rev)&&(s!=='Lesson'||RUN.items.some(x=>x.k==='l')));
+ const cur=stageOf(it);const gi=RUN.items.filter(x=>x.k==='g').length;const pos=RUN.items.slice(0,RUN.i).filter(x=>x.k==='g').length;
+ let h=RUN.kind==='ses'?`<div class="steps">${st.map(s=>`<span class="${s===cur?'on':''}">${s}</span>`).join('')}</div>`:`<div class="steps">${['Grammar','Reading','Writing'].map(s=>`<span class="${s===cur?'on':''}">Test · ${s}</span>`).join('')}</div>`;
+ {const p=runPct();h+=`<div class="row" style="margin:0 0 4px"><b>${RUN.kind==='test'?'Test':'Today\'s work'}: ${p}% done</b></div><div class="bar pbar"><i style="width:${p}%"></i></div>`}
+ h+=`<div class="row" style="margin:0 0 10px"><span class="muted">Time: <span class="timer" id="tm">0</span> min</span>${it.k==='g'?`<span class="muted">Question ${pos+1} of ${gi}</span>`:''}</div>`;
+ if(it.k==='l')h+=lCard(it);else if(it.k==='g')h+=gCard(it);else if(it.k==='r')h+=rCard(it);else if(it.k==='v')h+=vCard();else h+=wCard(it);
+ v.innerHTML=h;bindItem(it);tick()}
+function gCard(it){const g=it.g;
+ return `<div class="card"><span class="tag">${TOP[g.t]}${it.rev?' · review of a past mistake':''}</span><div class="q">${g.q}</div>`+
+ (g.o?`<div class="opts" id="opts">${(it.order||(it.order=sh(g.o.map((_,i)=>i)))).map(i=>`<button data-i="${i}">${esc(g.o[i])}</button>`).join('')}</div>`
+ :`<input type="text" id="ans" autocomplete="off" spellcheck="false" placeholder="Type your answer">`)+
+ `<div id="fb"></div><div class="row"><button class="pri" id="chk">Check</button></div></div>`}
+function rCard(it){const r=R[it.ri];
+ return `<div class="card"><span class="tag">Reading · read carefully, then answer. Evidence matters.</span><h2>${r.title}</h2>${IMG[it.ri]?`<figure class="ill">${IMG[it.ri].svg}<figcaption>${esc(IMG[it.ri].cap)}</figcaption></figure>`:''}<div class="passage">${esc(r.text)}</div></div>`+
+ r.qs.map((q,n)=>`<div class="card"><div class="q">${n+1}. ${esc(q.q)}</div><div class="opts" data-q="${n}">${(it['o'+n]||(it['o'+n]=sh([0,1,2,3]))).map(i=>`<button data-i="${i}">${esc(q.o[i])}</button>`).join('')}</div><div id="rf${n}"></div></div>`).join('')+
+ `<div class="card"><div class="q">4. ${esc(r.quote.q)}</div><p class="muted">Copy it exactly from the text. One sentence, not the whole paragraph.</p><textarea id="quote" style="min-height:90px"></textarea><div id="rf3"></div></div><div class="row"><button class="pri" id="chk">Check my answers</button></div>`}
+function vCard(){return `<div class="card"><span class="tag">Last step · school homework</span><div class="q">10 minutes of practice on vocabulary.com</div><p>Open <a href="https://www.vocabulary.com" target="_blank" rel="noopener">vocabulary.com</a>, do your class list for 10 minutes, then come back.</p><label style="display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px"><input type="checkbox" id="vok" style="width:22px;height:22px"> I did 10 minutes on vocabulary.com</label><div class="row"><button class="pri" id="chk">Finish ✓</button></div></div>`}
+function wCard(it){const w=W[it.wi];
+ return `<div class="card"><span class="tag">Writing challenge · follow EVERY instruction exactly</span><div class="q">${esc(w.q)}</div><textarea id="wtxt"></textarea><div id="fb"></div><div class="row"><button class="pri" id="chk">Check</button></div></div>`}
+
+function bindItem(it){
+ if(it.k==='g'&&it.g.o){$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||it.done)return;$('opts').querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.pick=+b.dataset.i})}
+ if(it.k==='g'&&!it.g.o){const a=$('ans');a.focus();a.addEventListener('keydown',e=>{if(e.key==='Enter')$('chk').click()})}
+ if(it.k==='r')document.querySelectorAll('.opts[data-q]').forEach(o=>o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||it.done)return;o.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it['p'+o.dataset.q]=+b.dataset.i}));
+ if(it.k==='l'){$('chk').addEventListener('click',next);return}
+ if(it.k==='v'){$('chk').addEventListener('click',()=>{RUN.v=$('vok').checked;next()});return}
+ $('chk').addEventListener('click',()=>it.done?next():check(it));
+}
+function check(it){
+ if(it.k==='g'){const g=it.g;let ok;
+  if(g.o){if(it.pick==null)return;ok=it.pick===0;$('opts').querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===it.pick)b.classList.add('wrong')})}
+  else{const v=$('ans').value;if(!v.trim())return;ok=g.a.some(a=>expand(a)===expand(v));$('ans').disabled=true}
+  grade(g,ok,it.rev);RUN.g[1]++;if(ok)RUN.g[0]++;else{RUN.err=RUN.err||{};RUN.err[g.t]=(RUN.err[g.t]||0)+1}
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct! +8':'Not quite. −5'}${!ok&&!g.o?' · Answer: '+esc(g.a[0]):''}<small>${esc(g.e)}</small></div>`;
+  it.done=1;$('chk').textContent='Next →';$('chk').focus()}
+ else if(it.k==='r'){const r=R[it.ri];for(let n=0;n<3;n++)if(it['p'+n]==null){$('rf'+n).innerHTML='<div class="fb no">Choose an answer.</div>';return}
+  const qt=$('quote').value;if(!qt.trim()){$('rf3').innerHTML='<div class="fb no">Copy a sentence first.</div>';return}
+  let s=0;for(let n=0;n<3;n++){const ok=it['p'+n]===0;s+=ok;document.querySelector(`.opts[data-q="${n}"]`).querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===it['p'+n])b.classList.add('wrong')});$('rf'+n).innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</div>`}
+  const nq=norm(qt),inText=words(qt)>=5&&norm(r.text).includes(nq),hasKey=r.quote.keys.some(k=>nq.includes(norm(k))),one=sents(qt).length<=1;
+  const qok=inText&&hasKey&&one;s+=qok;
+  $('rf3').innerHTML=`<div class="fb ${qok?'ok':'no'}">${qok?'Strong evidence! +15':!inText?'This is not copied exactly from the text. Copy it word for word.':!one?'Only ONE sentence, please.':'This sentence is from the text, but it does not prove the point. Look again.'}</div>`;
+  RUN.r=[s,4];RUN.q=qok;D.rating+=s*6+(qok?9:0);D.rating-=(4-s)*3;save();
+  it.done=1;$('chk').textContent='Next →'}
+ else{const t=$('wtxt').value;const c=W[it.wi].ck(t);const all=c.every(x=>x[1]);
+  $('fb').innerHTML=`<ul class="checks">${c.map(([l,ok])=>`<li class="${ok?'y':'n'}">${ok?'✓':'✗'} ${esc(l)}</li>`).join('')}</ul>`+(all?'<div class="fb ok">All instructions followed. +10</div>':'<div class="fb no">Fix what is marked ✗ and check again.</div>');
+  if(!it.tries)RUN.wf=c.filter(x=>x[1]).length/c.length;// first try counts for the grade
+ it.tries=(it.tries||0)+1;
+  if(all){RUN.w=true;RUN.wtxt=t;D.rating+=10;save();it.done=1;$('chk').textContent='Next →'}
+  else if(it.tries>=3&&!$('skipW')){$('chk').insertAdjacentHTML('afterend','<button class="sec" id="skipW">Continue without the bonus</button>');$('skipW').onclick=()=>{RUN.wtxt=t;next()}}}
+ keepRun();drawTop()}
+function grade(g,ok,rev){
+ const h=D.hist[g.t]||(D.hist[g.t]=[0,0]);h[1]++;if(ok)h[0]++;
+ const b=D.box[g.id]||{lvl:0,ok:0};
+ if(ok){b.ok++;if(b.lvl>0){b.lvl++;b.due=D.n+2**b.lvl;if(b.lvl>3){delete D.box[g.id];D.rating+=8;save();return}}}
+ else{b.lvl=1;b.due=D.n+1}
+ if(b.lvl>0||b.ok)D.box[g.id]=b;D.rating+=ok?8:-5;save()}
+function next(){RUN.i++;keepRun();renderItem();window.scrollTo({top:$('v-today').offsetTop-10})}
+function finish(){
+ const min=Math.max(1,Math.round((Date.now()-RUN.start)/60000));
+ let gr;if(RUN.kind==='ses'){gr=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/4+20*(RUN.wf||0));D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,wf:RUN.wf||0,v:!!RUN.v,grade:gr,rating:D.rating,txt:RUN.wtxt||''})}
+ else{const pct=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/4+20*(RUN.wf||0));gr=pct;D.tests.push({date:iso(),min,pct,g:RUN.g,r:RUN.r,wf:RUN.wf||0,rating:D.rating});if(pct>=80)D.rating+=20}
+ const k=RUN.kind,st=RUN.start,er=RUN.err,wt=RUN.wtxt||'';RUN=null;keepRun();
+ reportDone(k,k==='test'?D.tests.at(-1):D.sessions.at(-1),st,er,wt);drawTop();
+ $('v-today').innerHTML=`<div class="card"><h2>${k==='test'?'Test finished':'Session finished'} ✓</h2><p>${k==='test'?'Test grade':'Today\'s grade'}</p><div class="grade">${gr}<span style="font-size:28px">/100</span></div><p><b>${mark(gr)}</b> · ${k==='test'?'':'100% of today\'s work done · '}${min} minutes · rating now <b>${D.rating}</b></p>${`<p class="muted">${parts(k==='test'?D.tests.at(-1):D.sessions.at(-1))} (grammar 50%, reading 30%, writing 20% of the grade). Writing: your first try counts.</p>`}<p class="muted">${REPORT_ON?'Your result has been sent to Dad.':''}</p><div class="row"><button class="sec" id="toRep">See the report</button></div></div>`+homeCards();
+ $('toRep').onclick=()=>show('report')}
+let tmT;function tick(){clearInterval(tmT);const f=()=>{const e=$('tm');if(e&&RUN)e.textContent=Math.floor((Date.now()-RUN.start)/60000)};f();tmT=setInterval(f,15000)}
+function homeCards(){const due=Object.values(D.box).filter(b=>b.lvl>0).length;
+ return `<div class="grid2"><div class="card"><h3>How it works</h3><p>Every mistake comes back in a later session until you get it right three times. Questions are mixed on purpose: in a test you have to recognise which rule you need.</p></div>
+ <div class="card"><h3>Mistakes waiting for review</h3><div class="big" style="font-size:48px;color:var(--coral)">${due}</div><p class="muted">They clear when you answer them correctly in later sessions.</p></div></div>`}
+
+// ---------- RULES ----------
+function rules(){
+ $('v-rules').innerHTML=`<h2 style="font-size:34px">Rules to know</h2><p class="muted">Ms. Ménard's advice: noun functions and compounds come back all year in secondaire 2. Master them first.</p>
+<p>Ranks: ${RANKS.map(r=>r[1]+" "+r[2]+" "+r[0]).join(" · ")}</p>
+<div class="grid2">
+<div class="card rule"><h3>Noun functions: step by step</h3>
+<p class="muted">Compare with the "6 steps to success" in your class notes. If your notes say it differently, follow your notes.</p><ol>
+<li><b>Brackets.</b> Put brackets around every prepositional phrase (during…, of…, from…, to…, after…). Nouns inside = <b>objects of a preposition</b>. Cross them out for the next steps.</li>
+<li><b>Verb.</b> Find the verb. Action or linking (be, seem, become, remain, appear)?</li>
+<li><b>Subject.</b> WHO or WHAT + verb?</li>
+<li><b>After the verb.</b> Linking verb → noun that renames the subject = <b>subject complement</b>. Action verb + WHAT/WHOM? = <b>direct object</b>.</li>
+<li><b>Extra objects.</b> To/for whom, with NO preposition, before the direct object = <b>indirect object</b>. After consider, elect, name, make, call, declare: noun that renames the direct object = <b>object complement</b>.</li>
+<li><b>Commas.</b> A noun right next to another noun that renames it = <b>appositive</b>.</li></ol>
+<p><b>Example:</b> [During the tournament], <u>Kirill</u> (S) gave his <u>coach</u> (IO) a <u>copy</u> (DO) [of the game].</p></div>
+<div class="card rule"><h3>Compounds</h3><p>Two or more words with the <b>same function</b>, joined by and/or.</p><ul>
+<li><b>Maxim and Liza</b> built a fort. → compound subject</li>
+<li>He <b>stretched and warmed up</b>. → compound verb</li>
+<li>He packed his <b>board and his clock</b>. → compound direct object</li>
+<li>Grandma sent <b>Kirill and Maxim</b> cards. → compound indirect object</li>
+<li>to the <b>park and the library</b> → compound object of a preposition</li>
+<li>My friends are <b>Leo and Sam</b>. → compound subject complement</li>
+<li>They named Priya <b>captain and treasurer</b>. → compound object complement</li>
+<li>Ms. Lee, <b>a teacher and a coach</b>, … → compound appositive</li></ul>
+<p><b>Trick:</b> find the function first (6 steps), then count.</p></div>
+<div class="card rule" style="grid-column:1/-1"><h3>Active ↔ passive: keep the same tense</h3>
+<div class="scroll"><table><tr><th>Tense</th><th>Active</th><th>Passive (be + past participle)</th></tr>
+<tr><td>Present simple</td><td>The coach trains the team.</td><td>The team <b>is trained</b> by the coach.</td></tr>
+<tr><td>Past simple</td><td>The coach trained the team.</td><td>The team <b>was trained</b>…</td></tr>
+<tr><td>Future simple</td><td>The coach will train the team.</td><td>The team <b>will be trained</b>…</td></tr>
+<tr><td>Present progressive</td><td>The coach is training the team.</td><td>The team <b>is being trained</b>…</td></tr>
+<tr><td>Past progressive</td><td>The coach was training the team.</td><td>The team <b>was being trained</b>…</td></tr>
+<tr><td>Present perfect</td><td>The coach has trained the team.</td><td>The team <b>has been trained</b>…</td></tr>
+<tr><td>Past perfect</td><td>The coach had trained the team.</td><td>The team <b>had been trained</b>…</td></tr>
+<tr><td>Future perfect</td><td>The coach will have trained the team.</td><td>The team <b>will have been trained</b>…</td></tr></table></div>
+<p><b>Check:</b> "been" = perfect, "being" = progressive. Passive → active: the "by…" noun becomes the subject.</p></div>
+<div class="card rule"><h3>Verb types</h3><ul>
+<li><b>MV</b> main action verb: Dad <u>fixed</u> the printer.</li>
+<li><b>LV</b> linking verb (be, seem, become, remain, appear): Kirill <u>seems</u> confident.</li>
+<li><b>HV</b> helping verb before the main verb: will, is, has, can.</li>
+<li><b>EAV</b> evaluation action verb + DO + object complement: consider, find, call, name, elect, make, declare.</li>
+<li><b>Passive verb</b>: be + past participle, the subject receives the action.</li></ul></div>
+<div class="card rule"><h3>Verb tenses</h3>
+<div class="scroll"><table><tr><th></th><th>Simple</th><th>Progressive</th><th>Perfect</th></tr>
+<tr><td><b>Past</b></td><td>played</td><td>was playing</td><td>had played</td></tr>
+<tr><td><b>Present</b></td><td>plays</td><td>is playing</td><td>has played</td></tr>
+<tr><td><b>Future</b></td><td>will play</td><td>will be playing</td><td>will have played</td></tr></table></div>
+<p>will + verb = future <b>simple</b>; will <b>be</b> + -ing = future progressive.</p></div></div>`}
+
+// ---------- REPORT ----------
+function report(){
+ const m=monday();const rows=[];
+ for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();const s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k);
+  rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?t.pct+'%':'',s?s.r[0]+'/4'+(s.q?' ✓ quote':''):'',s?(s.w?'✓':'✗'):'',s?(s.v?'✓':'✗'):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gradeOf(s||t)+'/100':''])}
+ const planned=rows.filter(r=>r[1]!=='Rest'&&r[0].slice(4)<=iso().slice(5)&&r[0].slice(4)>=D.since.slice(5)).length,done=rows.filter(r=>r[7]==='done').length;
+ const tps=Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return[TOP[t],h[1]?Math.round(100*h[0]/h[1]):null,h[1]]});
+ const wk=rows.filter(r=>r[7]==='done').reduce((a,r)=>a+(parseInt(r[2])||0),0);
+ $('v-report').innerHTML=`<h2 style="font-size:34px">Weekly report</h2><p class="muted">For Sunday with Dad. Progress is saved in this browser on this computer.</p>
+<div class="grid2"><div class="card"><p>This week</p><div class="big" style="font-size:52px">${done}/${Math.max(planned,done)}</div><p class="muted">sessions done · ${wk} minutes</p></div>
+<div class="card"><p>Rating</p><div class="big" style="font-size:52px">${D.rating}</div><p class="muted">started at 1000</p></div><div class="card"><p>Week program</p><div class="big" style="font-size:52px">${weekProg().pct}%</div><p class="muted">${weekProg().need} sessions + Sunday test = 100%</p></div></div>
+<div class="card"><h3>Days</h3><div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>Plan</th><th>Time</th><th>Grammar</th><th>Reading</th><th>Writing</th><th>Vocab</th><th>Status</th><th>Grade</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+<div class="card"><h3>Accuracy by topic (all time)</h3>${tps.map(([n,p,c])=>`<p style="margin:10px 0 4px">${n} <b>${p==null?'no answers yet':p+'%'}</b> <span class="muted">${c?'('+c+' answers)':''}</span></p><div class="bar"><i style="width:${p||0}%"></i></div>`).join('')}</div>
+<div class="card"><h3>Sunday tests</h3>${D.tests.length?`<table><tr><th>Date</th><th>Grade</th><th>Time</th></tr>${D.tests.slice().reverse().map(t=>`<tr><td>${t.date}</td><td><b>${t.pct}/100</b> ${mark(t.pct)}</td><td>${t.min} min</td></tr>`).join('')}</table>`:'<p class="muted">No tests yet. The first one is on Sunday.</p>'}</div>
+<div class="row"><button class="sec" id="cp">Copy report as text</button><span id="cpm" class="muted"></span></div><details style="margin-top:28px"><summary class="muted">Reset all progress</summary><p class="muted">Deletes rating, mistakes, sessions and tests on every device. Cannot be undone.</p><button class="sec" id="rs1">Reset…</button> <button class="pri" id="rs2" hidden>Yes, delete everything</button></details>`;
+ $('rs1').onclick=()=>{$('rs2').hidden=false};$('rs2').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}D={rating:1000,sessions:[],tests:[],box:{},hist:{},n:0,since:iso()};save();RUN=null;show('today');drawTop()};
+ $('cp').onclick=()=>{const t=`Kirill English Gym, week of ${iso(m)}\nSessions: ${done}/${Math.max(planned,done)}, ${wk} min, rating ${D.rating}\n`+rows.map(r=>r.filter(Boolean).join(' | ')).join('\n')+'\n'+tps.map(([n,p])=>n+': '+(p==null?'-':p+'%')).join('\n')+(D.tests.length?'\nLast test: '+D.tests.at(-1).pct+'%':'');
+  navigator.clipboard?.writeText(t).then(()=>$('cpm').textContent='Copied.',()=>$('cpm').textContent='Copy not allowed here.')}}
+
+// ---------- nav ----------
+function show(v){['today','rules','report'].forEach(x=>{$('v-'+x).hidden=x!==v});$('v-today-hero').hidden=v!=='today';
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v==='rules')rules();if(v==='report')report();if(v==='today')renderItem()}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+
+const hot=window.claude?.hot;
+function boot(d){if(!(d&&d.run)&&D.run&&D.run.date===iso())d={run:D.run};else if(D.run&&D.run.date!==iso()){reportPartial(D.run,'Занятие так и осталось незаконченным.');delete D.run;save()}
+ if(d&&d.run){RUN=d.run;RUN.items.forEach(it=>{if(it.g)it.g=G.find(x=>x.id===it.g.id)})}drawTop();renderItem();reportHistory();flushReports()}
+hot?.snapshot?.(()=>({run:RUN&&JSON.parse(JSON.stringify(RUN))}));
+async function start(d){
+ if(SYNC_ON){const st=await pullState();if(st&&Number(st.u||0)>Number(D.u||0))applyRemote(st);READY=true;
+  if(PULLED&&(!st||Number(D.u||0)>Number(st.u||0))&&(D.sessions.length||D.tests.length))pushState();
+  addEventListener('online',resync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resync();else if(pushT){clearTimeout(pushT);pushState()}});
+  addEventListener('pagehide',()=>{if(pushT){clearTimeout(pushT);pushState()}})}
+ else READY=true;
+ boot(d)}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
