@@ -573,7 +573,7 @@ function weekLines(){const m=monday(),miss=[];
   if((w===0||isPrac(d))&&!D.sessions.some(x=>x.date===k)&&!D.tests.some(x=>x.date===k))miss.push(RU_DN[w]+' '+ruD(k))}
  const wp=weekProg();
  return ['Неделя: занятий '+wp.ses+' из '+wp.need+', воскресный тест '+(wp.tst?'сдан':'ещё не сдан')+', программа недели выполнена на '+wp.pct+'%','Пропущено на этой неделе: '+(miss.length?miss.join(', '):'нет')]}
-function topicLines(){return Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return '  '+TOP[t]+': '+(h[1]?Math.round(100*h[0]/h[1])+'% ('+h[1]+' ответов)':'пока нет ответов')})}
+function topicLines(){return Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return '  '+TOP[t]+': '+(h[1]?Math.round(100*h[0]/h[1])+'% ('+h[0]+' из '+h[1]+' верно)':'пока нет ответов')})}
 function queueReport(id,subject,lines){if(!REPORT_ON)return;D.outbox=D.outbox||[];if(D.outbox.some(r=>r.id===id))return;
  D.outbox.push({id,subject,text:lines.join('\n')});if(D.outbox.length>40)D.outbox=D.outbox.slice(-40);save();flushReports()}
 let flushing=false;
@@ -819,17 +819,17 @@ function report(){
  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();const s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k);
   rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?t.pct+'%':'',s?s.r[0]+'/'+(s.r[1]||4)+(s.q?' ✓ quote':''):'',s?(s.w?'✓':'✗'):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gradeOf(s||t)+'/100':''])}
  const planned=rows.filter(r=>r[1]!=='Rest'&&r[0].slice(4)<=iso().slice(5)&&r[0].slice(4)>=D.since.slice(5)).length,done=rows.filter(r=>r[6]==='done').length;
- const tps=Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return[TOP[t],h[1]?Math.round(100*h[0]/h[1]):null,h[1]]});
+ const tps=Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return[TOP[t],h[1]?Math.round(100*h[0]/h[1]):null,h[1],h[0]]});
  const wk=rows.filter(r=>r[6]==='done').reduce((a,r)=>a+(parseInt(r[2])||0),0);
  $('v-report').innerHTML=`<h2 style="font-size:34px">Weekly report</h2><p class="muted">For Sunday with Dad. Progress is saved online and is the same on every device.</p>
 <div class="grid2"><div class="card"><p>This week</p><div class="big" style="font-size:52px">${done}/${Math.max(planned,done)}</div><p class="muted">sessions done · ${wk} minutes</p></div>
 <div class="card"><p>Rating</p><div class="big" style="font-size:52px">${D.rating}</div><p class="muted">started at 1000</p></div><div class="card"><p>Week program</p><div class="big" style="font-size:52px">${weekProg().pct}%</div><p class="muted">${weekProg().need} sessions + Sunday test = 100%</p></div></div>
 <div class="card"><h3>Days</h3><div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>Plan</th><th>Time</th><th>Grammar</th><th>Reading</th><th>Writing</th><th>Status</th><th>Grade</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
-<div class="card"><h3>Accuracy by topic (all time)</h3>${tps.map(([n,p,c])=>`<p style="margin:10px 0 4px">${n} <b>${p==null?'no answers yet':p+'%'}</b> <span class="muted">${c?'('+c+' answers)':''}</span></p><div class="bar"><i style="width:${p||0}%"></i></div>`).join('')}</div>
+<div class="card"><h3>Accuracy by topic (all time)</h3>${tps.map(([n,p,c,r])=>`<p style="margin:10px 0 4px">${n} <b>${p==null?'no answers yet':p+'%'}</b> <span class="muted">${c?'('+r+' of '+c+' correct)':''}</span></p><div class="bar"><i style="width:${p||0}%"></i></div>`).join('')}</div>
 <div class="card"><h3>Sunday tests</h3>${D.tests.length?`<table><tr><th>Date</th><th>Grade</th><th>Time</th></tr>${D.tests.slice().reverse().map(t=>`<tr><td>${t.date}</td><td><b>${t.pct}/100</b> ${mark(t.pct)}</td><td>${t.min} min</td></tr>`).join('')}</table>`:'<p class="muted">No tests yet. The first one is on Sunday.</p>'}</div>
 <div class="row"><button class="sec" id="cp">Copy report as text</button><span id="cpm" class="muted"></span></div><details style="margin-top:28px"><summary class="muted">Reset all progress</summary><p class="muted">Deletes rating, mistakes, sessions and tests on every device. Cannot be undone.</p><button class="sec" id="rs1">Reset…</button> <button class="pri" id="rs2" hidden>Yes, delete everything</button></details>`;
  $('rs1').onclick=()=>{$('rs2').hidden=false};$('rs2').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}D={rating:1000,sessions:[],tests:[],box:{},hist:{},n:0,since:iso()};save();RUN=null;show('today');drawTop()};
- $('cp').onclick=()=>{const t=`Kirill English Gym, week of ${iso(m)}\nSessions: ${done}/${Math.max(planned,done)}, ${wk} min, rating ${D.rating}\n`+rows.map(r=>r.filter(Boolean).join(' | ')).join('\n')+'\n'+tps.map(([n,p])=>n+': '+(p==null?'-':p+'%')).join('\n')+(D.tests.length?'\nLast test: '+D.tests.at(-1).pct+'%':'');
+ $('cp').onclick=()=>{const t=`Kirill English Gym, week of ${iso(m)}\nSessions: ${done}/${Math.max(planned,done)}, ${wk} min, rating ${D.rating}\n`+rows.map(r=>r.filter(Boolean).join(' | ')).join('\n')+'\n'+tps.map(([n,p,c,r])=>n+': '+(p==null?'-':p+'% ('+r+' of '+c+')')).join('\n')+(D.tests.length?'\nLast test: '+D.tests.at(-1).pct+'%':'');
   navigator.clipboard?.writeText(t).then(()=>$('cpm').textContent='Copied.',()=>$('cpm').textContent='Copy not allowed here.')}}
 
 // ---------- nav ----------
