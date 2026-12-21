@@ -545,18 +545,36 @@ function monday(d){d=new Date(d||new Date());const k=(d.getDay()+6)%7;d.setDate(
 
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=Object.assign({rating:1000,sessions:[],tests:[],box:{},hist:{},n:0},D||{});
-let READY=false,PULLED=false,pushT=null;
+let READY=false,PULLED=false,pushT=null,ACTIVE=false;// ACTIVE: Kirill worked in THIS tab (an old tab left open elsewhere must not send or overwrite anything)
 const save=()=>{if(READY)D.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}if(READY&&PULLED)schedPush()};
 function schedPush(){clearTimeout(pushT);pushT=setTimeout(pushState,1500)}
 const normD=x=>Object.assign({rating:1000,sessions:[],tests:[],box:{},hist:{},n:0},x||{});
-function applyRemote(st){D=normD(st);try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
-async function pushState(){pushT=null;if(!SYNC_ON||!PULLED)return;const body=JSON.stringify({key:REPORT_KEY,action:'save',state:D});
+// merge two copies of the progress: nothing finished on either device is ever lost
+function mergeD(loc,rem){const a=normD(loc),b=normD(rem),bNew=Number(b.u||0)>=Number(a.u||0),nw=bNew?b:a,old=bNew?a:b;
+ const out=JSON.parse(JSON.stringify(nw));let added=false;
+ const same=(x,y)=>x.date===y.date&&(x.start==null||y.start==null||x.start===y.start);
+ old.sessions.forEach(x=>{if(!out.sessions.some(y=>same(x,y))){out.sessions.push(x);added=true}});
+ old.tests.forEach(x=>{if(!out.tests.some(y=>same(x,y))){out.tests.push(x);added=true}});
+ out.sessions.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);out.tests.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
+ if(added){out.rating=Math.max(a.rating,b.rating);out.n=Math.max(a.n,b.n,out.sessions.length)}
+ if(old.run&&old.run.date===iso()&&(!out.run||old.run.start>out.run.start||(old.run.start===out.run.start&&(old.run.i||0)>(out.run.i||0))))out.run=old.run;// a run only ends by being finished (dropped below) or on the next day
+ if(out.run&&out.run.date&&out.run.date<iso()&&!(nw.run&&nw.run.start===out.run.start))delete out.run;
+ if(out.run){const r=out.run;if((r.kind==='test'?out.tests:out.sessions).some(x=>x.date===r.date&&(x.start==null||x.start===r.start)))delete out.run}
+ out.outbox=a.outbox||[];if(a.histSent||b.histSent)out.histSent=a.histSent||b.histSent;
+ return out}
+const remap=r=>{r.items.forEach(it=>{if(it.g)it.g=ALL.find(x=>x.id===it.g.id)||it.g});return r};
+function applyRemote(st,noStore){D=mergeD(D,st);if(!noStore)try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
+ if(RUN){if(!D.run||D.run.start!==RUN.start)RUN=D.run&&D.run.date===iso()?remap(D.run):null;else if((D.run.i||0)>RUN.i)RUN=remap(D.run)}}
+// before each save online: read the online copy and merge, so an old copy can never overwrite newer results
+async function pushState(fast){pushT=null;if(!SYNC_ON||!PULLED)return;
+ if(!fast){const st=await pullState();if(st===undefined)return;if(st){const before=JSON.stringify([D.sessions,D.tests,D.run&&D.run.i]);applyRemote(st);D.u=Math.max(Date.now(),Number(st.u||0)+1);try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}if(JSON.stringify([D.sessions,D.tests,D.run&&D.run.i])!==before){drawTop();renderItem()}}}
+ const body=JSON.stringify({key:REPORT_KEY,action:'save',state:D});
  try{const r=await fetch(REPORT_URL,{method:'POST',keepalive:body.length<60000,headers:{'Content-Type':'text/plain'},body});const j=await r.json();
-  if(j&&j.older&&j.state&&!RUN){applyRemote(j.state);drawTop();renderItem()}}catch(e){}}
+  if(j&&j.older&&j.state){applyRemote(j.state);drawTop();renderItem()}}catch(e){}}
 async function pullState(){if(!SYNC_ON)return undefined;const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
  try{const r=await fetch(REPORT_URL+'?a=load&key='+REPORT_KEY,{signal:c.signal,cache:'no-store'});const j=await r.json();if(!j||!j.ok)return undefined;PULLED=true;return j.state||null}catch(e){return undefined}finally{clearTimeout(t)}}
 async function resync(){if(!SYNC_ON||!READY)return;const st=await pullState();if(st===undefined)return;
- if(st&&Number(st.u||0)>Number(D.u||0)){if(!RUN){applyRemote(st);drawTop();renderItem()}}else if(!st||Number(D.u||0)>Number(st.u||0))pushState()}
+ if(st&&Number(st.u||0)>Number(D.u||0)){applyRemote(st);drawTop();renderItem()}else if(!st||Number(D.u||0)>Number(st.u||0))pushState()}
 if(!D.since){D.since=iso();save()}
 let RUN=null;// current session or test
 const keepRun=()=>{if(RUN){RUN.date=RUN.date||iso();D.run=JSON.parse(JSON.stringify(RUN))}else delete D.run;save()};
@@ -613,7 +631,7 @@ function reportHistory(){if(!REPORT_ON||D.histSent||(SYNC_ON&&!PULLED))return;D.
  if(D.run&&D.run.date===today)L.push('Сейчас начато и не закончено: сделано '+pctOf(D.run)+'%');
  L.push('','Итого: выполнено '+done+' из '+plan+' запланированных дней, '+mins+' мин',...weekLines(),'Рейтинг: '+D.rating+' (на старте 1000)','','Точность по темам за всё время:',...topicLines(),'','Kirill\'s English Gym, отчёт отправлен автоматически.');
  queueReport('hist-'+today,'Kirill English Gym: история занятий с '+ruD(START)+' по '+ruD(today),L)}
-addEventListener('pagehide',()=>{if(RUN){reportPartial(RUN,'Сайт закрыли посреди работы.');keepRun()}});
+addEventListener('pagehide',()=>{if(RUN&&ACTIVE){reportPartial(RUN,'Сайт закрыли посреди работы.');keepRun()}});
 addEventListener('online',flushReports);
 
 // ---------- progress and grades ----------
@@ -697,14 +715,14 @@ function reviewHit(src,ok){const b=D.box[src];if(!b||!b.lvl)return;
 function startSession(){
  const rv=reviewWarmup(),ex=rv.map(x=>x.g.id).concat(rv.map(x=>x.src));const gr=pickGrammar(18,ex),bd=pickGrammar(12,ex,P),fx=pickGrammar(6,ex,X);const L=SES_R.length,k=SES_R[(2*D.n)%L],kb=SES_R[(2*D.n+1)%L];
  const items=[...rv,{k:'l',t:lesTopic()},...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:kb},{k:'r',ri:k},{k:'w',wi:k}];
- RUN={kind:'ses',items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rv.length?'Review':'Lesson',rev:rv.length,rv:[0,0]};
+ ACTIVE=true;RUN={kind:'ses',items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rv.length?'Review':'Lesson',rev:rv.length,rv:[0,0]};
  keepRun();openRun()}
 function startTest(){
  const pref=sh(ALL.filter(g=>D.box[g.id]?.lvl>0)).slice(0,6);
  const rest=pickGrammar(16-pref.length,pref.map(g=>g.id));
  const tw=4+Math.floor(monday().getTime()/6048e5)%4;// a new, unseen text every week
  const tb=pickGrammar(4,[],P),tx=pickGrammar(2,[],X);
- RUN={kind:'test',items:[...sh([...pref,...rest]).map(g=>({k:'g',g})),...tb.map(g=>({k:'g',g})),...tx.map(g=>({k:'g',g})),{k:'r',ri:tw},{k:'w',wi:tw}],i:0,start:Date.now(),g:[0,0],r:[0,0],wf:0};keepRun();openRun()}
+ ACTIVE=true;RUN={kind:'test',items:[...sh([...pref,...rest]).map(g=>({k:'g',g})),...tb.map(g=>({k:'g',g})),...tx.map(g=>({k:'g',g})),{k:'r',ri:tw},{k:'w',wi:tw}],i:0,start:Date.now(),g:[0,0],r:[0,0],wf:0};keepRun();openRun()}
 
 // ---------- runner ----------
 function stageOf(it){return it.k==='l'?'Lesson':it.k==='r'?'Reading':it.k==='w'?'Writing':it.k==='v'?'Vocabulary':it.rev?'Review':it.g&&it.g.s==='Build'?'Build it':it.g&&it.g.s==='Fix'?'Fix it':'Grammar'}
@@ -740,7 +758,7 @@ function bindItem(it){
  if(it.k==='v'){$('chk').addEventListener('click',()=>{RUN.v=$('vok').checked;next()});return}
  $('chk').addEventListener('click',()=>it.done?next():check(it));
 }
-function check(it){
+function check(it){ACTIVE=true;
  if(it.k==='g'){const g=it.g;let ok;
   if(g.o){if(it.pick==null)return;ok=it.pick===0;$('opts').querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===it.pick)b.classList.add('wrong')})}
   else{const v=$('ans').value;if(!v.trim())return;ok=g.a.some(a=>expand(a)===expand(v));$('ans').disabled=true}
@@ -768,11 +786,12 @@ function grade(g,ok,rev){
  if(ok){b.ok++;if(b.lvl>0){b.lvl++;b.due=D.n+2**b.lvl;if(b.lvl>3){delete D.box[g.id];D.rating+=8;save();return}}}
  else{b.lvl=1;b.due=D.n+1}
  if(b.lvl>0||b.ok)D.box[g.id]=b;D.rating+=ok?8:-5;save()}
-function next(){RUN.i++;keepRun();renderItem();window.scrollTo({top:$('v-today').offsetTop-10})}
+function next(){ACTIVE=true;RUN.i++;keepRun();renderItem();window.scrollTo({top:$('v-today').offsetTop-10})}
 function finish(){
+ if((RUN.kind==='test'?D.tests:D.sessions).some(x=>x.date===(RUN.date||iso())&&(x.start===RUN.start||(x.start==null&&RUN.kind==='test')))){RUN=null;keepRun();drawTop();renderItem();return}
  const min=Math.max(1,Math.round((Date.now()-RUN.start)/60000));
- let gr;if(RUN.kind==='ses'){gr=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,wf:RUN.wf||0,v:!!RUN.v,grade:gr,rating:D.rating,txt:RUN.wtxt||'',rv:RUN.rv||null})}
- else{const pct=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));gr=pct;D.tests.push({date:iso(),min,pct,g:RUN.g,r:RUN.r,wf:RUN.wf||0,rating:D.rating});if(pct>=80)D.rating+=20}
+ let gr;if(RUN.kind==='ses'){gr=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,wf:RUN.wf||0,v:!!RUN.v,grade:gr,rating:D.rating,txt:RUN.wtxt||'',rv:RUN.rv||null,start:RUN.start})}
+ else{const pct=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));gr=pct;D.tests.push({date:iso(),min,pct,g:RUN.g,r:RUN.r,wf:RUN.wf||0,rating:D.rating,start:RUN.start});if(pct>=80)D.rating+=20}
  const k=RUN.kind,st=RUN.start,er=RUN.err,wt=RUN.wtxt||'';RUN=null;keepRun();
  reportDone(k,k==='test'?D.tests.at(-1):D.sessions.at(-1),st,er,wt);drawTop();
  $('v-today').innerHTML=`<div class="card"><h2>${k==='test'?'Test finished':'Session finished'} ✓</h2><p>${k==='test'?'Test grade':'Today\'s grade'}</p><div class="grade">${gr}<span style="font-size:28px">/100</span></div><p><b>${mark(gr)}</b> · ${k==='test'?'':'100% of today\'s work done · '}${min} minutes · rating now <b>${D.rating}</b></p>${`<p class="muted">${parts(k==='test'?D.tests.at(-1):D.sessions.at(-1))} (grammar 50%, reading 30%, writing 20% of the grade). Writing: your first try counts.</p>`}<p class="muted">${REPORT_ON?'Your result has been sent to Dad.':''}</p><div class="row"><button class="sec" id="toRep">See the report</button></div></div>`+homeCards();
@@ -860,11 +879,17 @@ function boot(d){if(!(d&&d.run)&&D.run&&D.run.date===iso())d={run:D.run};else if
 hot?.snapshot?.(()=>({run:RUN&&JSON.parse(JSON.stringify(RUN))}));
 async function start(d){
  if(SYNC_ON){const st=await pullState();if(st&&Number(st.u||0)>Number(D.u||0))applyRemote(st);READY=true;
+  if(D.since==='2026-12-16'&&D.sessions.some(x=>x.date==='2026-12-19')){let fix=false;const t20=D.tests.filter(t=>t.date==='2026-12-20');
+   if(!t20.length){D.tests.push({date:'2026-12-20',min:15,pct:68,g:[11,22],r:[3,4],wf:1,rating:1164,start:1797814244284});D.rating=Math.max(D.rating,1164);fix=true}
+   else if(t20.length>1||t20[0].min!==15){D.tests=D.tests.filter(t=>t.date!=='2026-12-20');D.tests.push(Object.assign(t20[0],{min:15,start:1797814244284}));fix=true}
+   if(D.run&&D.run.kind==='test'&&D.run.date==='2026-12-20'){delete D.run;fix=true}
+   if(fix){D.tests.sort((x,y)=>x.date<y.date?-1:1);save()}}
   if(PULLED&&(!st||Number(D.u||0)>Number(st.u||0))&&(D.sessions.length||D.tests.length))pushState();
-  addEventListener('online',resync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resync();else if(pushT){clearTimeout(pushT);pushState()}});
-  addEventListener('pagehide',()=>{if(pushT){clearTimeout(pushT);pushState()}})}
+  addEventListener('online',resync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resync();else if(pushT&&ACTIVE){clearTimeout(pushT);pushState(true)}});
+  addEventListener('pagehide',()=>{if(pushT&&ACTIVE){clearTimeout(pushT);pushState(true)}})}
  else READY=true;
  boot(d)}
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);const prev=RUN&&RUN.start;applyRemote(o,true);if(!RUN||RUN.start!==prev){drawTop();renderItem()}}catch(err){}});
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
