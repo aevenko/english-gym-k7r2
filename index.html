@@ -590,6 +590,7 @@ function reportDone(kind,rec,start,err,wtxt){
   '  Грамматика: '+g[0]+' из '+g[1]+' ('+Math.round(100*g[0]/Math.max(1,g[1]))+'%)',
   '  Чтение: '+r[0]+' из '+(r[1]||4)+(ses?', цитата из текста '+(rec.q?'верная':'неверная'):''),
   '  Письмо: '+Math.round(100*(rec.wf||0))+'% требований выполнено с первой попытки');
+ if(ses&&rec.rv&&rec.rv[1])L.push('  Повтор прошлых ошибок (в начале занятия): '+rec.rv[0]+' из '+rec.rv[1]+' верно');
  L.push('Ошибки сегодня по темам: '+errLine(err),...weekLines(),'Рейтинг: '+D.rating+' (на старте 1000)','','Точность по темам за всё время:',...topicLines());
  if(wtxt&&wtxt.trim())L.push('','Текст, который написал Кирилл:',wtxt.trim());
  L.push('','Kirill\'s English Gym, отчёт отправлен автоматически.');
@@ -646,7 +647,7 @@ function drawTop(){
  else if(w===0&&!tst)b=`<h2>Sunday test with Dad</h2><p>16 grammar questions, a NEW reading text and a short writing task. About 30 minutes. Goal: 80/100 or more.</p><p class="muted">Grade: grammar 50%, reading 30%, writing 20%. No help, no notes: this is the real grade of the week.</p><div class="row"><button class="pri" id="goTest">Start the test</button></div>`;
  else if(tst)b=`<h2>Test grade</h2><div class="grade">${tst.pct}<span style="font-size:28px">/100</span></div><p class="muted">${parts(tst)}</p><p><b>${mark(tst.pct)}</b> · ${tst.pct>=80?'Goal reached. Great week.':'Below 80. Mistakes from this test will come back next week.'}</p>`;
  else if(ses){const gr=gradeOf(ses);b=`<h2>Today: 100% done ✓</h2><div class="bar pbar"><i style="width:100%"></i></div><p>Today's grade</p><div class="grade">${gr}<span style="font-size:28px">/100</span></div><p><b>${mark(gr)}</b> · ${ses.min} min</p><p class="muted">${parts(ses)}<br>Practice grade. The Sunday test is the main grade of the week.</p><p>Next: ${nextDay()}.</p>`}
- else if(isPrac(new Date()))b=`<h2>Today: 40-minute session</h2><p>Mini-lesson · Review mistakes · Grammar · Build it · Fix it · Reading · Writing (80 to 120 words)</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%, even if you are faster than 40 minutes.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start</button></div>`;
+ else if(isPrac(new Date()))b=`<h2>Today: 40-minute session</h2><p>Warm-up: 2-3 past mistakes · Mini-lesson · Grammar · Build it · Fix it · Reading · Writing (80 to 120 words)</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%, even if you are faster than 40 minutes.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start</button></div>`;
  else b=`<h2>Rest day</h2><p>No session today. Rest your brain, it learns while you rest.</p><div class="row"><button class="sec" id="goSes">Practice anyway</button></div>`;
  $('todayBox').innerHTML=b;
  $('goSes')?.addEventListener('click',startSession);$('goTest')?.addEventListener('click',startTest);
@@ -677,10 +678,26 @@ function pickGrammar(n,exclude,src){
  const used=new Set(out.map(g=>g.id));for(const g of sh(pool)){if(out.length>=n)break;if(!used.has(g.id)){out.push(g);used.add(g.id)}}
  return sh(out.slice(0,n))}
 function dueReview(){const now=D.n;return Object.entries(D.box).filter(([id,b])=>b.lvl>0&&b.due<=now).map(([id])=>ALL.find(g=>g.id===id)).filter(Boolean).slice(0,6)}
+// skill = topic + the exact rule tested (the right option, or Build it / Fix it), so a review can ask the same thing with a NEW sentence
+const skillOf=g=>g.t+'|'+(g.o?String(g.o[0]).toLowerCase():(g.s||'typed'));
+function reviewWarmup(){
+ const open=Object.entries(D.box).filter(([,b])=>b.lvl>0).map(([id,b])=>({g:ALL.find(x=>x.id===id),b})).filter(x=>x.g&&TOP[x.g.t]);
+ if(!open.length)return[];
+ // due mistakes first, then the weakest topics, then the oldest
+ open.sort((a,b)=>((a.b.due>D.n)-(b.b.due>D.n))||(topicAcc(a.g.t)-topicAcc(b.g.t))||(a.b.due-b.b.due));
+ const want=Math.min(3,Math.max(2,open.filter(x=>x.b.due<=D.n).length)),out=[],skills=new Set(),used=new Set(open.map(x=>x.g.id));
+ for(const {g} of open){if(out.length>=want)break;const sk=skillOf(g);if(skills.has(sk))continue;skills.add(sk);
+  const pick=f=>sh(ALL.filter(x=>f(x)&&!used.has(x.id))).sort((a,b)=>(D.box[a.id]?.ok||0)-(D.box[b.id]?.ok||0))[0];
+  const fresh=pick(x=>skillOf(x)===sk)||pick(x=>x.t===g.t&&(x.s||'')===(g.s||''))||pick(x=>x.t===g.t);
+  const v=fresh||g;used.add(v.id);out.push({k:'g',g:v,rev:1,src:g.id})}
+ return out}
+// a correct review answer moves the original mistake on: it comes back later, and leaves after 3 correct reviews
+function reviewHit(src,ok){const b=D.box[src];if(!b||!b.lvl)return;
+ if(ok){b.lvl++;b.due=D.n+2**b.lvl;if(b.lvl>3){delete D.box[src];D.rating+=8}}else{b.lvl=1;b.due=D.n+1}save()}
 function startSession(){
- const rev=dueReview(),ex=rev.map(g=>g.id);const gr=pickGrammar(18,ex),bd=pickGrammar(12,ex,P),fx=pickGrammar(6,ex,X);const L=SES_R.length,k=SES_R[(2*D.n)%L],kb=SES_R[(2*D.n+1)%L];
- const items=[{k:'l',t:lesTopic()},...rev.map(g=>({k:'g',g,rev:1})),...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:kb},{k:'r',ri:k},{k:'w',wi:k}];
- RUN={kind:'ses',items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rev.length?'Review':'Grammar',rev:rev.length};
+ const rv=reviewWarmup(),ex=rv.map(x=>x.g.id).concat(rv.map(x=>x.src));const gr=pickGrammar(18,ex),bd=pickGrammar(12,ex,P),fx=pickGrammar(6,ex,X);const L=SES_R.length,k=SES_R[(2*D.n)%L],kb=SES_R[(2*D.n+1)%L];
+ const items=[...rv,{k:'l',t:lesTopic()},...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:kb},{k:'r',ri:k},{k:'w',wi:k}];
+ RUN={kind:'ses',items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rv.length?'Review':'Lesson',rev:rv.length,rv:[0,0]};
  keepRun();openRun()}
 function startTest(){
  const pref=sh(ALL.filter(g=>D.box[g.id]?.lvl>0)).slice(0,6);
@@ -695,7 +712,7 @@ function openRun(){show('today');drawTop();renderItem();window.scrollTo({top:$('
 function renderItem(){
  const v=$('v-today');if(!RUN){v.innerHTML=homeCards();return}
  const it=RUN.items[RUN.i];if(!it){finish();return}
- const st=['Lesson','Review','Grammar','Build it','Fix it','Reading','Writing'].filter(s=>RUN.kind==='ses'&&(s!=='Review'||RUN.rev)&&(s!=='Lesson'||RUN.items.some(x=>x.k==='l')));
+ const st=['Review','Lesson','Grammar','Build it','Fix it','Reading','Writing'].filter(s=>RUN.kind==='ses'&&(s!=='Review'||RUN.rev)&&(s!=='Lesson'||RUN.items.some(x=>x.k==='l')));
  const cur=stageOf(it);const gi=RUN.items.filter(x=>x.k==='g').length;const pos=RUN.items.slice(0,RUN.i).filter(x=>x.k==='g').length;
  let h=RUN.kind==='ses'?`<div class="steps">${st.map(s=>`<span class="${s===cur?'on':''}">${s}</span>`).join('')}</div>`:`<div class="steps">${['Grammar','Reading','Writing'].map(s=>`<span class="${s===cur?'on':''}">Test · ${s}</span>`).join('')}</div>`;
  {const p=runPct();h+=`<div class="row" style="margin:0 0 4px"><b>${RUN.kind==='test'?'Test':'Today\'s work'}: ${p}% done</b></div><div class="bar pbar"><i style="width:${p}%"></i></div>`}
@@ -703,7 +720,7 @@ function renderItem(){
  if(it.k==='l')h+=lCard(it);else if(it.k==='g')h+=gCard(it);else if(it.k==='r')h+=rCard(it);else if(it.k==='v')h+=vCard();else h+=wCard(it);
  v.innerHTML=h;bindItem(it);tick()}
 function gCard(it){const g=it.g;
- return `<div class="card"><span class="tag">${g.s==='Build'?'Build it · type the answer yourself · ':g.s==='Fix'?'Fix it · correct the mistake · ':''}${TOP[g.t]}${it.rev?' · review of a past mistake':''}</span><div class="q">${g.q}</div>`+
+ return `<div class="card"><span class="tag">${g.s==='Build'?'Build it · type the answer yourself · ':g.s==='Fix'?'Fix it · correct the mistake · ':''}${TOP[g.t]}${it.rev?' · warm-up: you missed this kind of question before':''}</span><div class="q">${g.q}</div>`+
  (g.o?`<div class="opts" id="opts">${(it.order||(it.order=sh(g.o.map((_,i)=>i)))).map(i=>`<button data-i="${i}">${esc(g.o[i])}</button>`).join('')}</div>`
  :`<input type="text" id="ans" autocomplete="off" spellcheck="false" placeholder="Type your answer">`)+
  `<div id="fb"></div><div class="row"><button class="pri" id="chk">Check</button></div></div>`}
@@ -727,7 +744,7 @@ function check(it){
  if(it.k==='g'){const g=it.g;let ok;
   if(g.o){if(it.pick==null)return;ok=it.pick===0;$('opts').querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===it.pick)b.classList.add('wrong')})}
   else{const v=$('ans').value;if(!v.trim())return;ok=g.a.some(a=>expand(a)===expand(v));$('ans').disabled=true}
-  grade(g,ok,it.rev);RUN.g[1]++;if(ok)RUN.g[0]++;else{RUN.err=RUN.err||{};RUN.err[g.t]=(RUN.err[g.t]||0)+1}
+  grade(g,ok,it.rev);if(it.src&&it.src!==g.id)reviewHit(it.src,ok);if(it.rev&&RUN.rv){RUN.rv[1]++;if(ok)RUN.rv[0]++}RUN.g[1]++;if(ok)RUN.g[0]++;else{RUN.err=RUN.err||{};RUN.err[g.t]=(RUN.err[g.t]||0)+1}
   $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct! +8':'Not quite. −5'}${!ok&&!g.o?' · Answer: '+esc(g.a[0]):''}<small>${esc(g.e)}</small></div>`;
   it.done=1;$('chk').textContent='Next →';$('chk').focus()}
  else if(it.k==='r'){const r=R[it.ri];for(let n=0;n<3;n++)if(it['p'+n]==null){$('rf'+n).innerHTML='<div class="fb no">Choose an answer.</div>';return}
@@ -754,7 +771,7 @@ function grade(g,ok,rev){
 function next(){RUN.i++;keepRun();renderItem();window.scrollTo({top:$('v-today').offsetTop-10})}
 function finish(){
  const min=Math.max(1,Math.round((Date.now()-RUN.start)/60000));
- let gr;if(RUN.kind==='ses'){gr=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,wf:RUN.wf||0,v:!!RUN.v,grade:gr,rating:D.rating,txt:RUN.wtxt||''})}
+ let gr;if(RUN.kind==='ses'){gr=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,wf:RUN.wf||0,v:!!RUN.v,grade:gr,rating:D.rating,txt:RUN.wtxt||'',rv:RUN.rv||null})}
  else{const pct=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));gr=pct;D.tests.push({date:iso(),min,pct,g:RUN.g,r:RUN.r,wf:RUN.wf||0,rating:D.rating});if(pct>=80)D.rating+=20}
  const k=RUN.kind,st=RUN.start,er=RUN.err,wt=RUN.wtxt||'';RUN=null;keepRun();
  reportDone(k,k==='test'?D.tests.at(-1):D.sessions.at(-1),st,er,wt);drawTop();
