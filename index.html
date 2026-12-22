@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kirill's English Gym</title>
-<meta name="claude:search" content="A personal English practice site for a secondary student: daily 40-minute sessions with grammar drills, short reading passages with evidence questions, and writing challenges that check whether instructions were followed. It tracks a chess-style rating, streaks and mistakes that come back for review, and has a Sunday test and a weekly report for a parent. Bold blue and coral, game-like.">
+<meta name="claude:search" content="A personal English practice site for a secondary student: daily 40-minute sessions with grammar drills, short reading passages with evidence questions, and short paragraphs for a real reader, with teacher-style feedback and a second draft. It tracks a chess-style rating, streaks and mistakes that come back for review, and has a Sunday test and a weekly report for a parent. Bold blue and coral, game-like.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -442,19 +442,6 @@ const IMG=[
 const RANKS=[[0,'♟','Pawn'],[1050,'♞','Knight'],[1150,'♝','Bishop'],[1300,'♜','Rook'],[1500,'♛','Queen'],[1750,'♚','King']];
 function rank(r){let i=0;RANKS.forEach((x,k)=>{if(r>=x[0])i=k});return{cur:RANKS[i],next:RANKS[i+1]}}
 
-// ---------- WRITING CHALLENGES (follow the instructions exactly) ----------
-const W=[
-{q:'Write EXACTLY 3 sentences about a chess game you played. Use the word "while" in one sentence and the word "had" in another.',ck:t=>[['Exactly 3 sentences',sents(t).length===3],['Uses "while"',/\bwhile\b/i.test(t)],['Uses "had"',/\bhad\b/i.test(t)]]},
-{q:'In 40 to 60 words, explain ONE piece of sleep advice from the text and say whether you follow it. Use the words "because" and "however".',ck:t=>[['40 to 60 words ('+words(t)+')',words(t)>=40&&words(t)<=60],['Uses "because"',/\bbecause\b/i.test(t)],['Uses "however"',/\bhowever\b/i.test(t)]]},
-{q:'Write EXACTLY 4 sentences about a family tradition. Every sentence must start with a DIFFERENT word, and you must use the present perfect at least once (have/has + past participle).',ck:t=>{const s=sents(t),f=s.map(x=>x.split(/\s+/)[0].toLowerCase());return[['Exactly 4 sentences',s.length===4],['4 different first words',new Set(f).size===s.length&&s.length>0],['Has "have" or "has"',/\b(have|has|'ve)\b/i.test(t)]]}},
-{q:'In 50 to 70 words, answer: is the octopus smarter than a dog? Include ONE quotation (at least 4 words) copied exactly from the octopus text, in "quotation marks".',ck:t=>{const m=[...t.matchAll(/["“]([^"”]{5,})["”]/g)].map(x=>x[1]);const ok=m.some(x=>words(x)>=4&&norm(R[3].text).includes(norm(x)));return[['50 to 70 words ('+words(t)+')',words(t)>=50&&words(t)<=70],['Exact quotation from the text in "…"',ok]]}},
-// Sunday test writing (one per test text)
-{q:'In 50 to 70 words, explain why the Tacoma Narrows bridge failed. Use the word "because" and at least one PASSIVE verb (for example "was built", "were tested").',ck:t=>[['50 to 70 words ('+words(t)+')',words(t)>=50&&words(t)<=70],['Uses "because"',/\bbecause\b/i.test(t)],['Has a passive verb (was/were/is/are/been + past participle)',/\b(was|were|is|are|been|be)\s+(\w+ed|built|made|done|taken|given|known|seen|broken|written|chosen|found|told|held|kept|left|lost|paid|sent|shown|thrown|worn)\b/i.test(t)]]},
-{q:'Write EXACTLY 4 sentences: would you like to drive a truck on an ice road? Use the word "although" once and the FUTURE (will + verb) at least once.',ck:t=>[['Exactly 4 sentences',sents(t).length===4],['Uses "although"',/\balthough\b/i.test(t)],['Uses the future (will)',/\b(will|'ll)\b/i.test(t)]]},
-{q:'In 50 to 70 words, explain what helped Sam succeed. Include ONE quotation (at least 4 words) copied exactly from the text, in "quotation marks".',ck:t=>{const m=[...t.matchAll(/["“]([^"”]{5,})["”]/g)].map(x=>x[1]);const ok=m.some(x=>words(x)>=4&&norm(R[6].text).includes(norm(x)));return[['50 to 70 words ('+words(t)+')',words(t)>=50&&words(t)<=70],['Exact quotation from the text in "…"',ok]]}},
-{q:'Write EXACTLY 4 sentences about how YOU could use a mistake notebook in English. Use "while" once and the present perfect at least once (have/has + past participle).',ck:t=>[['Exactly 4 sentences',sents(t).length===4],['Uses "while"',/\bwhile\b/i.test(t)],['Has "have" or "has"',/\b(have|has|'ve)\b/i.test(t)]]}
-];
-
 // ---------- MORE DAILY READINGS (R[8] and after) ----------
 R.push(
 {title:'The Boy Who Harnessed the Wind',text:`In 2001, a terrible drought hit Malawi, a small country in southern Africa. Crops died, food became expensive, and many families could eat only once a day. William Kamkwamba was fourteen years old. His parents could no longer pay his school fees, so he had to leave school.
@@ -510,26 +497,62 @@ qs:[{q:'Why do the facts NOT support the pirate theory?',o:['Pirates would have 
 quote:{q:'Copy ONE sentence from the text that shows the crew left in a hurry without their belongings.',keys:['personal objects']}}
 );
 
-// ---------- LONGER WRITING: 80 to 120 words, use the grammar you practise ----------
-const PASSIVE=/\b(am|is|are|was|were|been|be|being)\s+(\w+ed|built|made|done|taken|given|known|seen|broken|written|chosen|found|told|held|kept|left|lost|paid|sent|shown|thrown|worn|won|eaten|drawn|sung|bought|caught|taught|brought|thought|forgotten|hidden|stolen|driven|ridden|spoken|frozen|grown|thrown|put|set|cut|hit|read)\b/i;
-const PERF=/\b(had|has|have|'ve|'d)\s+(never\s+|already\s+|just\s+)?(\w+ed|been|built|made|done|taken|given|known|seen|broken|written|chosen|found|told|held|kept|left|lost|paid|sent|shown|won|eaten|drawn|bought|caught|taught|brought|thought|forgotten|gone|come|become|begun|run|swum|flown|grown|ridden|spoken|read|put|set|had|got|gotten)\b/i;
-const PASTPERF=/\b(had|'d)\s+(never\s+|already\s+|just\s+)?(\w+ed|been|built|made|done|taken|given|known|seen|broken|written|chosen|found|told|held|kept|left|lost|paid|sent|shown|won|eaten|drawn|bought|caught|taught|brought|thought|forgotten|gone|come|become|begun|run|swum|flown|grown|ridden|spoken|read|put|set|had|got|gotten)\b/i;
-const CMPD=/\b[A-Z]?[a-z]+\s+and\s+[a-z]+\b/;
-const rng=(t,a,b)=>[a+' to '+b+' words ('+words(t)+')',words(t)>=a&&words(t)<=b];
-const quoteOk=(t,ri)=>{const m=[...t.matchAll(/["“]([^"”]{5,})["”]/g)].map(x=>x[1]);return m.some(x=>words(x)>=4&&norm(R[ri].text).includes(norm(x)))};
-// replaces the four short daily tasks with longer ones
-W[0]={q:'In 80 to 120 words, tell the story of a game you played (chess, hockey, anything) from beginning to end. Use "while" once, at least one PAST PERFECT verb (had + past participle, for example "had prepared") and one PASSIVE verb (for example "was played").',ck:t=>[rng(t,80,120),['Uses "while"',/\bwhile\b/i.test(t)],['Past perfect (had + past participle)',PASTPERF.test(t)],['Passive verb (was/were + past participle)',PASSIVE.test(t)]]};
-W[1]={q:'In 80 to 120 words, give a friend advice about sleep, using ideas from the text. Use "because" and "however", one PASSIVE verb (for example "is recommended") and one quotation of at least 4 words copied exactly from the text in "quotation marks".',ck:t=>[rng(t,80,120),['Uses "because"',/\bbecause\b/i.test(t)],['Uses "however"',/\bhowever\b/i.test(t)],['Passive verb',PASSIVE.test(t)],['Exact quotation from the text in "…"',quoteOk(t,1)]]};
-W[2]={q:'In 80 to 120 words, describe a tradition in your family and explain why it matters. Use the PRESENT PERFECT at least once (have/has + past participle), a compound subject or verb joined by "and", and the word "although".',ck:t=>[rng(t,80,120),['Present perfect (have/has + past participle)',/\b(has|have|'ve)\s+(never\s+|always\s+|already\s+|just\s+)?\w+/i.test(t)&&PERF.test(t)],['Two words joined by "and"',CMPD.test(t)],['Uses "although"',/\balthough\b/i.test(t)]]};
-W[3]={q:'In 80 to 120 words, answer: is the octopus smarter than a dog? Give two reasons. Include ONE quotation (at least 4 words) copied exactly from the text in "quotation marks", and use "first", "second" and "in conclusion".',ck:t=>[rng(t,80,120),['Exact quotation from the text in "…"',quoteOk(t,3)],['Uses "first"',/\bfirst\b/i.test(t)],['Uses "second"',/\bsecond\b/i.test(t)],['Uses "in conclusion"',/\bin conclusion\b/i.test(t)]]};
-W.push(
-{q:'In 80 to 120 words, explain what made William successful. Use one PASSIVE verb (for example "was built"), one PAST PERFECT verb (had + past participle) and one quotation of at least 4 words copied exactly from the text in "quotation marks".',ck:t=>[rng(t,80,120),['Passive verb',PASSIVE.test(t)],['Past perfect (had + past participle)',PASTPERF.test(t)],['Exact quotation from the text in "…"',quoteOk(t,8)]]},
-{q:'In 80 to 120 words, write about a time YOU had to be brave. Use "while" once, the PAST PERFECT once (had + past participle) and finish with one sentence about what you learned, starting with "I learned".',ck:t=>[rng(t,80,120),['Uses "while"',/\bwhile\b/i.test(t)],['Past perfect (had + past participle)',PASTPERF.test(t)],['A sentence starting with "I learned"',sents(t).some(s=>/^i learned\b/i.test(s))]]},
-{q:'In 80 to 120 words, explain to a younger child why cats purr. Use at least TWO PASSIVE verbs (for example "is made", "have been used") and the word "because".',ck:t=>{const n=(t.match(new RegExp(PASSIVE.source,'gi'))||[]).length;return[rng(t,80,120),['At least 2 passive verbs ('+n+')',n>=2],['Uses "because"',/\bbecause\b/i.test(t)]]}},
-{q:'In 80 to 120 words, write the same story from Mr. Petrov\'s point of view ("I…"). Use the PAST PERFECT at least twice (had + past participle) and a compound verb (two verbs joined by "and", for example "searched and waited").',ck:t=>{const n=(t.match(new RegExp(PASTPERF.source,'gi'))||[]).length;return[rng(t,80,120),['Past perfect at least twice ('+n+')',n>=2],['Two verbs joined by "and"',CMPD.test(t)],['Written with "I"',/\bI\b/.test(t)]]}},
-{q:'In 80 to 120 words, give your opinion: should cities burn garbage to make electricity? Use "however", "because", one PASSIVE verb and one quotation (at least 4 words) copied exactly from the text in "quotation marks".',ck:t=>[rng(t,80,120),['Uses "however"',/\bhowever\b/i.test(t)],['Uses "because"',/\bbecause\b/i.test(t)],['Passive verb',PASSIVE.test(t)],['Exact quotation from the text in "…"',quoteOk(t,12)]]},
-{q:'In 80 to 120 words, explain which theory about the Mary Celeste you find the most believable and why. Use the PAST PERFECT once, one PASSIVE verb and the words "if" and "would".',ck:t=>[rng(t,80,120),['Past perfect (had + past participle)',PASTPERF.test(t)],['Passive verb',PASSIVE.test(t)],['Uses "if"',/\bif\b/i.test(t)],['Uses "would"',/\bwould\b/i.test(t)]]}
-);
+// ---------- WRITING: a real paragraph for a real reader ----------
+// No "use this word / this tense" rules: they produced texts written for the checker. lo-hi = words,
+// facts = details from the text (at least 3 are expected), names = topic words that may be repeated.
+const W=[
+{to:'your chess coach',q:'Tell your coach about one game (chess, hockey, anything) that you still remember. Choose the moment when everything changed and make the reader see it.',tips:['What was the situation before that moment?','What happened, and what were you thinking?','Why do you still remember it?'],names:'game chess'},
+{to:'a friend who is always tired at school',q:'Your friend goes to bed at 1 a.m. and falls asleep in class. Use what you learned from the text to convince your friend to change ONE habit.',tips:['Which one habit should change?','What does the text say that proves it?','What will your friend probably answer, and what do you reply?'],names:'sleep tired night',facts:['clock|rhythm','melatonin|hormone','screen|phone|light','hour','school|class','weekend','brain|memory|learn']},
+{to:'a new classmate from another country',q:'Describe one tradition in your family so that a person who has never seen it can imagine it. Then explain why your family keeps it.',tips:['What exactly happens? Who does what?','What do you see, hear or smell?','What would be missing without it?'],names:'family tradition'},
+{to:'your science teacher',q:'Is the octopus smarter than a dog? Take a side and defend it. There is no right answer, only good or weak arguments.',tips:['What is your opinion, in one sentence?','Which facts from the text support it?','What could a dog lover say against you, and why are you still right?'],names:'octopus dog smart',facts:['jar|lid|open','maze','arm','brain|neuron','escape|tank','colour|color|camouflage|skin','learn|cop(y|ied)','shell|tool|coconut','parent|alone','year|live']},
+// Sunday test (one per test text)
+{lo:60,hi:110,to:'your teacher',q:'Why did the Tacoma Narrows bridge fall, and what can engineers learn from it? Explain it to somebody who has never heard of this bridge.',tips:['What happened?','Why did it happen?','What is the lesson?'],names:'bridge tacoma narrows',facts:['wind','twist|wave|move|bounc|danc','cable|cheap|elegant','collaps|fell|fall','test|model|tunnel','engineer|design','dog|car|driver','month|1940']},
+{lo:60,hi:110,to:'your teacher',q:'Would you accept a job as an ice road truck driver? Explain your decision honestly, using what you learned from the text.',tips:['Yes or no?','What attracts you or worries you the most?','What would have to change for you to change your mind?'],names:'ice road truck drive',facts:['crack|break|thin','slow|speed|km','seat ?belt|door|window','thick|metre|meter|centimet','cold|winter|temperature','communit|mine|food|fuel','danger|risk|safe','warm|climate|melt','money|pay|paid']},
+{lo:60,hi:110,to:'your teacher',q:'What really helped Sam succeed? Many people would say "luck". Do you agree?',tips:['What is your answer?','Which moments in the text prove it?','What does this say about people who wait for their chance?'],names:'sam team',facts:['bench|door|bottle','late|evening|hour','puck|net|pad','practi[sc]e|train','coach','watch|notic|stud','ready|prepar','goal|score|shot|pass','injur|hurt|replace','minute|season']},
+{lo:60,hi:110,to:'your teacher',q:'Would a mistake notebook work for YOU? Be honest: explain what would help and what would be difficult.',tips:['Which mistakes would you write in it?','What did it change for Mei?','What could make you stop using it, and what would you do about it?'],names:'mistake notebook'},
+{to:'a student who wants to quit a difficult project',q:'What made William succeed when everything was against him? Convince a student who is ready to give up that William\'s story is worth knowing.',tips:['What is the ONE quality that helped him most?','Which moments in the story prove it?','What can the student take from it?'],names:'william windmill',facts:['drought|crops|hungry|hunger|once a day','fee','library|book','bicycle|pipe|junkyard|metal|scrap','neighbo|laugh|crazy','bulb|light','pump|water|garden','cousin|friend','tower|blade|tree','language|english']},
+{to:'a younger student who is afraid of oral presentations',q:'Write about a time when YOU had to be brave. A younger student should finish reading and think: "I can do this too."',tips:['Where were you, and what were you afraid of?','What did you do in the hardest moment?','What do you know now that you did not know before?'],names:'brave afraid'},
+{to:'a seven-year-old child who loves cats',q:'Explain why cats purr. A small child must understand every sentence, but the facts must be true.',tips:['What surprising fact can you start with?','How is the sound made?','Why do cats do it when they are not happy?'],names:'cat purr',facts:['throat|voice box','muscle','vibrat','heal|bone|repair','hurt|sick|birth|injur','kitten|milk','lion|tiger|roar','breath|air']},
+{to:'Mr. Petrov\'s daughter, in a letter from him',q:'You are Mr. Petrov. Tell your daughter about the day the ring was found. Let her feel what you felt, without explaining everything.',tips:['What were you thinking when you knocked on the door?','What did you notice about Ethan?','What went through your mind when you saw the ring?'],names:'ring ethan',facts:['snow|winter|melt|shovel','tree|maple','mud|puddle|dirt','boot|sock|cold|finger','cap','hour','forty|42|wife|married|wedding','gold','door|knock']},
+{to:'the mayor of Brossard',q:'Should our city burn garbage to make electricity? Write to the mayor and defend your opinion.',tips:['What should the mayor do?','Which facts from the text support you?','What do people who disagree say, and what is your answer?'],names:'garbage electricity burn city mayor',facts:['landfill|bur(y|ied)','methane|gas','sweden','michel|quarry|park','pollut','recycl|reduc','heat','kilogram|seven hundred|700','climate|planet|warm']},
+{to:'readers of the school newspaper',q:'What happened on the Mary Celeste? Choose the theory you believe and lead the reader to it like a detective.',tips:['Which clue is the most important?','Which theory does it destroy?','What do you think happened, step by step?'],names:'ship mary celeste captain',facts:['lifeboat','barrel|alcohol|cargo','food|water','clothes|object|belonging','logbook|entry','pirate','wave','rope','explo|leak|smell']}
+];
+W.forEach(w=>{w.lo=w.lo||80;w.hi=w.hi||140});
+
+// ---------- how a paragraph is checked: what a teacher sees first ----------
+const STOP=new Set("the a an and or but so then than that this these those it its he she him her his hers they them their we us our you your i me my mine to of in on at for from with by as is are was were be been being am do does did done have has had not no nor will would can could should may might must if when while because although though however which who whom what where why how there here also very really just more most some any all each every one two into out up down about over after before again too only even still despite never always eventually later finally first second such own same other another".split(' '));
+const IRR={built:'build',made:'make',wrote:'write',written:'write',became:'become',went:'go',gone:'go',took:'take',taken:'take',found:'find',lost:'lose',thought:'think',felt:'feel',knew:'know',known:'know',won:'win',said:'say',told:'tell',gave:'give',given:'give',left:'leave',kept:'keep',saw:'see',seen:'see',came:'come',got:'get',fell:'fall',slept:'sleep',learnt:'learn'};
+function stem(w){w=w.toLowerCase().replace(/['’]s$/,'');if(IRR[w])return IRR[w];if(w.length>5)w=w.replace(/(ing|ed)$/,'');if(w.length>3)w=w.replace(/(?<!s)s$/,'');return w.replace(/e$/,'')}
+const content=t=>(t.match(/[A-Za-z][A-Za-z'’]*/g)||[]).filter(x=>!STOP.has(x.toLowerCase())&&x.length>2).map(stem);
+const PEOPLE=new Set(['william','kamkwamba','ethan','sam','mary','celest','tacoma','narrow','mei','nora','petrov','mila']);
+const sentsW=t=>t.replace(/\b(Mr|Mrs|Ms|Dr|St)\./g,'$1').trim().split(/(?<=[.!?]["”’']?)\s+|\n+/).map(x=>x.trim()).filter(x=>/[a-z]/i.test(x));
+const shortS=x=>{const a=x.split(/\s+/);return a.length>9?a.slice(0,9).join(' ')+'…':x};
+const SPELL={realy:'really',becuase:'because',becouse:'because',alot:'a lot',definately:'definitely',succesful:'successful',successfull:'successful',beleive:'believe',recieve:'receive',untill:'until',wich:'which',tommorow:'tomorrow',freind:'friend',thier:'their',im:"I'm",ive:"I've",dont:"don't",cant:"can't",didnt:"didn't",doesnt:"doesn't",isnt:"isn't",wasnt:"wasn't",wont:"won't",couldnt:"couldn't",wouldnt:"wouldn't",thats:"that's",begining:'beginning',diffrent:'different',intresting:'interesting',finaly:'finally',writting:'writing',probly:'probably',allways:'always',somthing:'something',enviroment:'environment',goverment:'government'};
+// returns [{n:name, w:weight, s:0..1, h:hint}]
+function review(t,w,ri){
+ const S=sentsW(t),n=words(t),src=R[ri]?norm(R[ri].text):'',C=[],names=new Set(content(w.names||''));
+ const add=(nm,wt,s,h)=>C.push({n:nm,w:wt,s,h:s<1?h:''});
+ if(w.facts){const low=t.toLowerCase(),k=w.facts.filter(f=>new RegExp('\\b('+f+')').test(low)).length;
+  add('Concrete details from the text',20,Math.min(1,k/3),'I found '+k+' concrete detail'+(k===1?'':'s')+' from the text. A teacher expects at least 3. Show what happened, do not only say that it was good, hard or important.')}
+ const cs=S.map(x=>new Set(content(x).filter(y=>!PEOPLE.has(y))));const dup=[];// people's names do not make two sentences similar
+ for(let a=0;a<S.length;a++)for(let b=a+1;b<S.length;b++){const A=cs[a],B=cs[b],m=Math.min(A.size,B.size);if(m<2)continue;const c=[...A].filter(x=>B.has(x)).length;if(c>=2&&c/m>=.66)dup.push([S[a],S[b]])}
+ add('Every sentence adds something new',20,dup.length===0?1:dup.length===1?.4:0,dup.length?'These two sentences say almost the same thing: “'+shortS(dup[0][0])+'” and “'+shortS(dup[0][1])+'” Keep the better one and use the space for a new idea.':'');
+ const fr=S.filter(x=>!/\?["”]?$/.test(x)&&(/^(which|and also)\b/i.test(x)||/^(because|although|while|whereas)\b/i.test(x)&&!x.includes(',')));
+ add('Complete sentences',15,fr.length===0?1:fr.length===1?.4:0,fr.length?'This is not a complete sentence: “'+shortS(fr[0])+'” Join it to the sentence before it, or give it its own subject.':'');
+ if(src){const q=S.filter(x=>/^["“].*["”][.!?]?$/.test(x)&&words(x)>=4&&src.includes(norm(x)));
+  const out=norm(t.replace(/["“][^"”]*["”]/g,' | ')).split(' ');let cp='';for(let a=0;a+8<=out.length&&!cp;a++){const g=out.slice(a,a+8).join(' ');if(src.includes(g))cp=g}
+  add('Your own words',10,q.length||cp?0:1,q.length?'The quotation stands alone. Bring it into your sentence and explain it, for example: The text says that he “…”, and this shows…':'These words are copied from the text: “'+cp+'…” Say it in your own words.')}
+ const f=S.map(x=>(x.match(/[A-Za-z']+/)||[''])[0].toLowerCase()),cnt={};f.forEach(x=>cnt[x]=(cnt[x]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]||['',0];
+ const row=f.findIndex((x,a)=>a>1&&x===f[a-1]&&x===f[a-2]),wc={};content(t).forEach(x=>{if(!names.has(x))wc[x]=(wc[x]||0)+1});const ow=Object.entries(wc).sort((a,b)=>b[1]-a[1])[0]||['',0];
+ const v1=row>0||(S.length>=5&&top[1]/S.length>.5),v2=ow[1]>=5;
+ add('Variety',10,v1&&v2?0:v1||v2?.5:1,v1?'Too many sentences start with “'+(row>0?f[row]:top[0])+'”. Change how some of them begin.':'You use the word “'+ow[0]+'…” '+ow[1]+' times. Find other ways to say it.');
+ const er=[];(t.match(/[A-Za-z'’]+/g)||[]).forEach(x=>{const l=x.toLowerCase();if(Object.hasOwn(SPELL,l))er.push(x+' → '+SPELL[l])});
+ if(/(^|[^A-Za-z.'’])i(?=[\s,'’])/.test(t))er.push('i → I');S.forEach(x=>{if(/^["“]?[a-z]/.test(x))er.push('capital letter: “'+shortS(x)+'”')});
+ if(/\b(shows?|proves?|thinks?|says?|knows?|means?)\s*,\s*that\b/i.test(t))er.push('no comma before “that”');if(!/[.!?]["”]?\s*$/.test(t))er.push('no period at the end');
+ const E=[...new Set(er)];add('Spelling and punctuation',15,E.length===0?1:E.length<=2?.5:0,'Check: '+E.slice(0,4).join('; ')+'.');
+ add('Length ('+n+' words)',10,n>=w.lo&&n<=w.hi?1:n>=w.lo*.8&&n<=w.hi*1.25?.5:0,'Aim for '+w.lo+' to '+w.hi+' words. '+(n<w.lo?'Do not fill it with empty words: add an example or a detail.':'Cut what the reader does not need.'));
+ return C}
+const reviewPct=C=>Math.round(100*C.reduce((a,x)=>a+x.w*x.s,0)/C.reduce((a,x)=>a+x.w,0));
 const SES_R=[0,1,2,3,8,9,10,11,12,13];// daily texts (4 to 7 are kept for Sunday tests)
 
 // ---------- helpers ----------
@@ -599,6 +622,7 @@ async function flushReports(){if(!REPORT_ON||flushing||!(D.outbox&&D.outbox.leng
  try{while(D.outbox.length){const r=D.outbox[0];
   try{await fetch(REPORT_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:REPORT_KEY,id:r.id,subject:r.subject,text:r.text})})}catch(e){break}// offline: try again later
   D.outbox.shift();save()}}finally{flushing=false}}
+const WRU={'Concrete details from the text':'мало конкретных фактов из текста','Every sentence adds something new':'одна мысль повторяется','Complete sentences':'неполные предложения','Your own words':'скопировано из текста или цитата не вплетена','Variety':'однообразные слова или начала предложений','Spelling and punctuation':'орфография и пунктуация','Length':'объём'};
 function reportDone(kind,rec,start,err,wtxt){
  const k=rec.date,gr=gradeOf(rec),ses=kind==='ses',g=rec.g||[0,0],r=rec.r||[0,0];
  const L=[ses?'Кирилл закончил занятие по английскому.':'Кирилл сдал воскресный тест по английскому.','',
@@ -607,10 +631,11 @@ function reportDone(kind,rec,start,err,wtxt){
  L.push((ses?'Оценка за занятие: ':'Оценка за тест: ')+gr+'/100 ('+mark(gr)+')',
   '  Грамматика: '+g[0]+' из '+g[1]+' ('+Math.round(100*g[0]/Math.max(1,g[1]))+'%)',
   '  Чтение: '+r[0]+' из '+(r[1]||4)+(ses?', цитата из текста '+(rec.q?'верная':'неверная'):''),
-  '  Письмо: '+Math.round(100*(rec.wf||0))+'% требований выполнено с первой попытки');
+  '  Письмо: '+Math.round(100*(rec.wf||0))+'% (среднее первого варианта и исправленного'+(rec.wp?': '+rec.wp[0]+' и '+rec.wp[1]+' из 100':'')+')');
+ if(rec.wn&&rec.wn.length)L.push('  Замечания к первому варианту: '+rec.wn.map(x=>WRU[x.replace(/ \(.*/,'')]||x).join(', '));
  if(ses&&rec.rv&&rec.rv[1])L.push('  Повтор прошлых ошибок (в начале занятия): '+rec.rv[0]+' из '+rec.rv[1]+' верно');
  L.push('Ошибки сегодня по темам: '+errLine(err),...weekLines(),'Рейтинг: '+D.rating+' (на старте 1000)','','Точность по темам за всё время:',...topicLines());
- if(wtxt&&wtxt.trim())L.push('','Текст, который написал Кирилл:',wtxt.trim());
+ if(wtxt&&wtxt.trim()){if(rec.wt1&&rec.wt1!==wtxt.trim())L.push('','Первый вариант текста:',rec.wt1,'','Исправленный вариант:',wtxt.trim());else L.push('','Текст, который написал Кирилл:',wtxt.trim())}
  L.push('','Kirill\'s English Gym, отчёт отправлен автоматически.');
  queueReport((ses?'done-':'test-')+k+'-'+start,'Kirill English Gym: '+(ses?'занятие '+ruD(k)+' сделано':'тест '+ruD(k)+' сдан')+', оценка '+gr+'/100',L)}
 function reportPartial(run,why){if(!run||run.partSent)return;run.partSent=1;
@@ -714,7 +739,7 @@ function reviewHit(src,ok){const b=D.box[src];if(!b||!b.lvl)return;
  if(ok){b.lvl++;b.due=D.n+2**b.lvl;if(b.lvl>3){delete D.box[src];D.rating+=8}}else{b.lvl=1;b.due=D.n+1}save()}
 function startSession(){
  const rv=reviewWarmup(),ex=rv.map(x=>x.g.id).concat(rv.map(x=>x.src));const gr=pickGrammar(18,ex),bd=pickGrammar(12,ex,P),fx=pickGrammar(6,ex,X);const L=SES_R.length,k=SES_R[(2*D.n)%L],kb=SES_R[(2*D.n+1)%L];
- const items=[...rv,{k:'l',t:lesTopic()},...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:kb},{k:'r',ri:k},{k:'w',wi:k}];
+ const items=[...rv,{k:'l',t:lesTopic()},...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:kb},{k:'r',ri:k},{k:'w',wi:Math.floor(2*D.n/L)%2?kb:k}];
  ACTIVE=true;RUN={kind:'ses',items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rv.length?'Review':'Lesson',rev:rv.length,rv:[0,0]};
  keepRun();openRun()}
 function startTest(){
@@ -747,8 +772,13 @@ function rCard(it){const r=R[it.ri];
  r.qs.map((q,n)=>`<div class="card"><div class="q">${n+1}. ${esc(q.q)}</div><div class="opts" data-q="${n}">${(it['o'+n]||(it['o'+n]=sh([0,1,2,3]))).map(i=>`<button data-i="${i}">${esc(q.o[i])}</button>`).join('')}</div><div id="rf${n}"></div></div>`).join('')+
  `<div class="card"><div class="q">4. ${esc(r.quote.q)}</div><p class="muted">Copy it exactly from the text. One sentence, not the whole paragraph.</p><textarea id="quote" style="min-height:90px"></textarea><div id="rf3"></div></div><div class="row"><button class="pri" id="chk">Check my answers</button></div>`}
 function vCard(){return `<div class="card"><span class="tag">Last step · school homework</span><div class="q">10 minutes of practice on vocabulary.com</div><p>Open <a href="https://www.vocabulary.com" target="_blank" rel="noopener">vocabulary.com</a>, do your class list for 10 minutes, then come back.</p><label style="display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px"><input type="checkbox" id="vok" style="width:22px;height:22px"> I did 10 minutes on vocabulary.com</label><div class="row"><button class="pri" id="chk">Finish ✓</button></div></div>`}
-function wCard(it){const w=W[it.wi];
- return `<div class="card"><span class="tag">Writing challenge · follow EVERY instruction exactly</span><div class="q">${esc(w.q)}</div><textarea id="wtxt"></textarea><div id="fb"></div><div class="row"><button class="pri" id="chk">Check</button></div></div>`}
+function wCard(it){const w=W[it.wi],r=R[it.wi];
+ return `<div class="card"><span class="tag">Writing · for ${esc(w.to)}</span><div class="q">${esc(w.q)}</div>
+<p><b>Think first (2 minutes):</b></p><ul style="padding-left:22px;margin:.3em 0 1em">${w.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+<p class="muted">One paragraph, ${w.lo} to ${w.hi} words. Write it as if you were handing it to your teacher: a clear idea, proof, and an ending that is not a cliché. You do not have to use any special words or tenses.</p>
+<details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Weak or strong? See an example</summary><p><b>Weak:</b> The trip was very good. It was good because we had fun. This shows that trips are good.</p><p><b>Strong:</b> We got lost twice, and my father refused to ask for help. By the time we found the lake, it was dark, so we ate cold sandwiches in the car and laughed until midnight. Nobody remembers the lake now, but everybody remembers the sandwiches.</p><p class="muted">The strong one gives details, every sentence moves forward, and the ending says something new.</p></details>
+${r&&w.facts?`<details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Read the text again: ${esc(r.title)}</summary><div class="passage">${esc(r.text)}</div></details>`:''}
+<textarea id="wtxt" style="min-height:240px">${esc(it.draft||'')}</textarea><p class="muted" id="wcnt"></p><p class="muted">Before you check: read it aloud once. If you hear the same idea twice, cut one.</p><div id="fb"></div><div class="row"><button class="pri" id="chk">${it.done?'Next →':'Check my paragraph'}</button></div></div>`}
 
 function bindItem(it){
  if(it.k==='g'&&it.g.o){$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||it.done)return;$('opts').querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.pick=+b.dataset.i})}
@@ -756,6 +786,7 @@ function bindItem(it){
  if(it.k==='r')document.querySelectorAll('.opts[data-q]').forEach(o=>o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||it.done)return;o.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it['p'+o.dataset.q]=+b.dataset.i}));
  if(it.k==='l'){$('chk').addEventListener('click',next);return}
  if(it.k==='v'){$('chk').addEventListener('click',()=>{RUN.v=$('vok').checked;next()});return}
+ if(it.k==='w'){const a=$('wtxt'),f=()=>{it.draft=a.value;$('wcnt').textContent=words(a.value)+' words'};a.addEventListener('input',f);f()}
  $('chk').addEventListener('click',()=>it.done?next():check(it));
 }
 function check(it){ACTIVE=true;
@@ -773,12 +804,16 @@ function check(it){ACTIVE=true;
   $('rf3').innerHTML=`<div class="fb ${qok?'ok':'no'}">${qok?'Strong evidence! +15':!inText?'This is not copied exactly from the text. Copy it word for word.':!one?'Only ONE sentence, please.':'This sentence is from the text, but it does not prove the point. Look again.'}</div>`;
   RUN.rs=RUN.rs||[];RUN.rs.push(s);RUN.r=[RUN.rs.reduce((a,b)=>a+b,0),4*RUN.rs.length];RUN.q=(RUN.q!==false||RUN.rs.length===1)&&qok;D.rating+=s*6+(qok?9:0);D.rating-=(4-s)*3;save();
   it.done=1;$('chk').textContent='Next →'}
- else{const t=$('wtxt').value;const c=W[it.wi].ck(t);const all=c.every(x=>x[1]);
-  $('fb').innerHTML=`<ul class="checks">${c.map(([l,ok])=>`<li class="${ok?'y':'n'}">${ok?'✓':'✗'} ${esc(l)}</li>`).join('')}</ul>`+(all?'<div class="fb ok">All instructions followed. +10</div>':'<div class="fb no">Fix what is marked ✗ and check again.</div>');
-  if(!it.tries)RUN.wf=c.filter(x=>x[1]).length/c.length;// first try counts for the grade
- it.tries=(it.tries||0)+1;
-  if(all){RUN.w=true;RUN.wtxt=t;D.rating+=10;save();it.done=1;$('chk').textContent='Next →'}
-  else if(it.tries>=3&&!$('skipW')){$('chk').insertAdjacentHTML('afterend','<button class="sec" id="skipW">Continue without the bonus</button>');$('skipW').onclick=()=>{RUN.wtxt=t;next()}}}
+ else{const t=$('wtxt').value.trim(),fb=$('fb');
+  if(words(t)<30){fb.innerHTML='<div class="fb no">This is too short to check. Write your whole paragraph first.</div>';return}
+  if(it.last&&norm(it.last)===norm(t)&&it.last===t){fb.innerHTML+=$('same')?'':'<p id="same"><b>Nothing has changed yet. Improve the paragraph, then check again.</b></p>';return}
+  const c=review(t,W[it.wi],it.wi),p=reviewPct(c);it.last=t;it.tries=(it.tries||0)+1;
+  if(it.tries===1){it.p1=p;RUN.wt1=t;RUN.wn=c.filter(x=>x.s<1).map(x=>x.n)}
+  RUN.wf=(it.p1+Math.max(p,it.p1))/200;RUN.wp=[it.p1,p];RUN.wtxt=t;// grade = average of the first version and the improved one
+  const good=p>=85;
+  fb.innerHTML=`<ul class="checks">${c.map(x=>`<li class="${x.s===1?'y':'n'}">${x.s===1?'✓':'✗'} <b>${esc(x.n)}</b>${x.h?'<br><span style="font-weight:400">'+esc(x.h)+'</span>':''}</li>`).join('')}</ul>`+(good?`<div class="fb ok">${p}/100. Solid paragraph. +10<small>This check sees the form, not the ideas. Dad reads the text itself.</small></div>`:`<div class="fb no">${p}/100. Now do what good writers do: improve it.<small>Your writing grade is the average of the first version and the improved one.</small></div>`);
+  if(good){RUN.w=true;D.rating+=10;save();it.done=1;$('chk').textContent='Next →';if($('skipW'))$('skipW').remove()}
+  else if(it.tries>=2&&!$('skipW')){$('chk').insertAdjacentHTML('afterend','<button class="sec" id="skipW">Hand it in as it is</button>');$('skipW').onclick=()=>next()}}
  keepRun();drawTop()}
 function grade(g,ok,rev){
  const h=D.hist[g.t]||(D.hist[g.t]=[0,0]);h[1]++;if(ok)h[0]++;
@@ -790,11 +825,11 @@ function next(){ACTIVE=true;RUN.i++;keepRun();renderItem();window.scrollTo({top:
 function finish(){
  if((RUN.kind==='test'?D.tests:D.sessions).some(x=>x.date===(RUN.date||iso())&&(x.start===RUN.start||(x.start==null&&RUN.kind==='test')))){RUN=null;keepRun();drawTop();renderItem();return}
  const min=Math.max(1,Math.round((Date.now()-RUN.start)/60000));
- let gr;if(RUN.kind==='ses'){gr=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,wf:RUN.wf||0,v:!!RUN.v,grade:gr,rating:D.rating,txt:RUN.wtxt||'',rv:RUN.rv||null,start:RUN.start})}
- else{const pct=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));gr=pct;D.tests.push({date:iso(),min,pct,g:RUN.g,r:RUN.r,wf:RUN.wf||0,rating:D.rating,start:RUN.start});if(pct>=80)D.rating+=20}
+ let gr;if(RUN.kind==='ses'){gr=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,wf:RUN.wf||0,v:!!RUN.v,grade:gr,rating:D.rating,txt:RUN.wtxt||'',wt1:RUN.wt1||'',wn:RUN.wn||[],wp:RUN.wp||null,rv:RUN.rv||null,start:RUN.start})}
+ else{const pct=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));gr=pct;D.tests.push({date:iso(),min,pct,g:RUN.g,r:RUN.r,wf:RUN.wf||0,wt1:RUN.wt1||'',wn:RUN.wn||[],wp:RUN.wp||null,rating:D.rating,start:RUN.start});if(pct>=80)D.rating+=20}
  const k=RUN.kind,st=RUN.start,er=RUN.err,wt=RUN.wtxt||'';RUN=null;keepRun();
  reportDone(k,k==='test'?D.tests.at(-1):D.sessions.at(-1),st,er,wt);drawTop();
- $('v-today').innerHTML=`<div class="card"><h2>${k==='test'?'Test finished':'Session finished'} ✓</h2><p>${k==='test'?'Test grade':'Today\'s grade'}</p><div class="grade">${gr}<span style="font-size:28px">/100</span></div><p><b>${mark(gr)}</b> · ${k==='test'?'':'100% of today\'s work done · '}${min} minutes · rating now <b>${D.rating}</b></p>${`<p class="muted">${parts(k==='test'?D.tests.at(-1):D.sessions.at(-1))} (grammar 50%, reading 30%, writing 20% of the grade). Writing: your first try counts.</p>`}<p class="muted">${REPORT_ON?'Your result has been sent to Dad.':''}</p><div class="row"><button class="sec" id="toRep">See the report</button></div></div>`+homeCards();
+ $('v-today').innerHTML=`<div class="card"><h2>${k==='test'?'Test finished':'Session finished'} ✓</h2><p>${k==='test'?'Test grade':'Today\'s grade'}</p><div class="grade">${gr}<span style="font-size:28px">/100</span></div><p><b>${mark(gr)}</b> · ${k==='test'?'':'100% of today\'s work done · '}${min} minutes · rating now <b>${D.rating}</b></p>${`<p class="muted">${parts(k==='test'?D.tests.at(-1):D.sessions.at(-1))} (grammar 50%, reading 30%, writing 20% of the grade). Writing: average of your first version and the improved one.</p>`}<p class="muted">${REPORT_ON?'Your result has been sent to Dad.':''}</p><div class="row"><button class="sec" id="toRep">See the report</button></div></div>`+homeCards();
  $('toRep').onclick=()=>show('report')}
 let tmT;function tick(){clearInterval(tmT);const f=()=>{const e=$('tm');if(e&&RUN)e.textContent=Math.floor((Date.now()-RUN.start)/60000)};f();tmT=setInterval(f,15000)}
 function homeCards(){const due=Object.values(D.box).filter(b=>b.lvl>0).length;
