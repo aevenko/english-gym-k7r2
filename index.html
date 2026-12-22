@@ -361,6 +361,750 @@ X.push(...[
 ].map(g=>(g.q='Find the ONE mistake and type the whole sentence correctly.<br>'+g.q,g)));
 X.forEach((g,i)=>{g.id='x'+(i+1);g.s='Fix'});
 ALL.length=0;ALL.push(...G,...P,...X);
+// ---------- BIG QUESTION BANK (added Dec 22, 2026): so that questions do not come back, except as a NEW sentence after a mistake ----------
+// IMPORTANT: ids are made from the position in each list. Never reorder or delete lines: only add new ones at the END of a list.
+{
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const addG=(id,o)=>{o.id=id;G.push(o)},addP=(id,o)=>{o.id=id;o.s='Build';P.push(o)},addX=(id,o)=>{o.id=id;o.s='Fix';o.q='Find the ONE mistake and type the whole sentence correctly.<br>"'+o.q+'"';X.push(o)};
+
+// ===== 1. ACTIVE AND PASSIVE: agent | plural? | base | he/she form | past | past participle | -ing | object | plural?
+const VT8=['ps','pa','fu','prp','pap','prf','paf','fuf'];
+const VN={ps:'Present simple → is/are + past participle.',pa:'Past simple → was/were + past participle.',fu:'Future simple → will be + past participle.',prp:'Present progressive → is/are BEING + past participle.',pap:'Past progressive → was/were BEING + past participle.',prf:'Present perfect → has/have BEEN + past participle.',paf:'Past perfect → had BEEN + past participle.',fuf:'Future perfect → will have BEEN + past participle.'};
+const VA={ps:'present simple',pa:'past simple',fu:'future simple (will + verb)',prp:'present progressive (is/are + -ing)',pap:'past progressive (was/were + -ing)',prf:'present perfect (has/have + past participle)',paf:'past perfect (had + past participle)',fuf:'future perfect (will have + past participle)'};
+const TR=`the chef|0|prepare|prepares|prepared|prepared|preparing|the meal|0
+the students|1|clean|clean|cleaned|cleaned|cleaning|the classroom|0
+my grandmother|0|bake|bakes|baked|baked|baking|the cookies|1
+the dog|0|bury|buries|buried|buried|burying|the bones|1
+the artist|0|paint|paints|painted|painted|painting|the mural|0
+the workers|1|build|build|built|built|building|the bridge|0
+the nurse|0|help|helps|helped|helped|helping|the patients|1
+the author|0|write|writes|wrote|written|writing|the novel|0
+the children|1|eat|eat|ate|eaten|eating|the cake|0
+the wind|0|break|breaks|broke|broken|breaking|the branches|1
+the teacher|0|explain|explains|explained|explained|explaining|the rule|0
+the fans|1|sing|sing|sang|sung|singing|the anthem|0
+Maxim|0|feed|feeds|fed|fed|feeding|the cat|0
+the company|0|sell|sells|sold|sold|selling|the tickets|1
+the gardener|0|water|waters|watered|watered|watering|the plants|1
+the mechanic|0|repair|repairs|repaired|repaired|repairing|the engine|0
+the scouts|1|choose|choose|chose|chosen|choosing|the campsite|0
+Liza|0|draw|draws|drew|drawn|drawing|the pictures|1
+the pilot|0|fly|flies|flew|flown|flying|the plane|0
+the farmers|1|grow|grow|grew|grown|growing|the corn|0
+the referee|0|stop|stops|stopped|stopped|stopping|the game|0
+the librarian|0|order|orders|ordered|ordered|ordering|the books|1
+the tourists|1|take|take|took|taken|taking|the photos|1
+the doctor|0|examine|examines|examined|examined|examining|the child|0
+the players|1|carry|carry|carried|carried|carrying|the equipment|0
+the queen|0|open|opens|opened|opened|opening|the museum|0
+my parents|1|pay|pay|paid|paid|paying|the bills|1
+the thief|0|steal|steals|stole|stolen|stealing|the jewels|1
+the class|0|plant|plants|planted|planted|planting|the trees|1
+the director|0|film|films|filmed|filmed|filming|the scene|0
+the volunteers|1|collect|collect|collected|collected|collecting|the toys|1
+the flood|0|damage|damages|damaged|damaged|damaging|the houses|1
+the captain|0|lead|leads|led|led|leading|the team|0
+the scientists|1|study|study|studied|studied|studying|the whales|1
+Kirill|0|win|wins|won|won|winning|the match|0
+the baker|0|deliver|delivers|delivered|delivered|delivering|the bread|0
+the engineers|1|design|design|designed|designed|designing|the robot|0
+the cat|0|catch|catches|caught|caught|catching|the mice|1
+the choir|0|perform|performs|performed|performed|performing|the songs|1
+the neighbours|1|find|find|found|found|finding|the keys|1
+the coach|0|teach|teaches|taught|taught|teaching|the drills|1
+the plumber|0|fix|fixes|fixed|fixed|fixing|the pipes|1
+my brother|0|hide|hides|hid|hidden|hiding|the presents|1
+the guides|1|show|show|showed|shown|showing|the cave|0
+the jury|0|give|gives|gave|given|giving|the prize|0`.split('\n').map(l=>{const a=l.split('|');return{ag:a[0],apl:+a[1],b:a[2],s3:a[3],pa:a[4],pp:a[5],ing:a[6],ob:a[7],opl:+a[8]}});
+const actV=(v,t)=>({ps:v.apl?v.b:v.s3,pa:v.pa,fu:'will '+v.b,prp:(v.apl?'are ':'is ')+v.ing,pap:(v.apl?'were ':'was ')+v.ing,prf:(v.apl?'have ':'has ')+v.pp,paf:'had '+v.pp,fuf:'will have '+v.pp}[t]);
+const pasV=(v,t)=>({ps:(v.opl?'are ':'is ')+v.pp,pa:(v.opl?'were ':'was ')+v.pp,fu:'will be '+v.pp,prp:(v.opl?'are being ':'is being ')+v.pp,pap:(v.opl?'were being ':'was being ')+v.pp,prf:(v.opl?'have been ':'has been ')+v.pp,paf:'had been '+v.pp,fuf:'will have been '+v.pp}[t]);
+const act=(v,t)=>cap(v.ag)+' '+actV(v,t)+' '+v.ob+'.',pas=(v,t)=>cap(v.ob)+' '+pasV(v,t)+' by '+v.ag+'.';
+TR.forEach((v,i)=>{const t1=VT8[i%8],t2=VT8[(i+3)%8],t3=VT8[(i+5)%8],t4=VT8[(i+6)%8],alt=(t,f)=>[1,2,4].map(k=>f(v,VT8[(VT8.indexOf(t)+k)%8]));
+ addP('nvp'+i,{t:'voice',q:PV+'"'+act(v,t1)+'"',a:[pas(v,t1)],e:VN[t1]});
+ addP('nva'+i,{t:'voice',q:PA+'"'+pas(v,t2)+'"',a:[act(v,t2)],e:'"'+pasV(v,t2)+'" is '+VA[t2].split(' (')[0]+' passive → active: '+actV(v,t2)+'.'});
+ addG('nvg'+i,{t:'voice',q:TA+'"'+act(v,t3)+'"',o:[pas(v,t3),...alt(t3,pas)],e:VN[t3]+' '+VX});
+ addG('nvh'+i,{t:'voice',q:TA+'"'+pas(v,t4)+'"',o:[act(v,t4),...alt(t4,act)],e:'"'+pasV(v,t4)+'" is '+VA[t4]+' in the passive. Keep the same tense in the active: '+actV(v,t4)+'.'});
+ // Fix it: wrong participle (irregular verbs), missing "be", or wrong agreement
+ if(v.pp!==v.pa){const t=i%2?'prf':'pa';addX('nvx'+i,{t:'voice',q:pas(v,t).replace(' '+v.pp+' by',' '+v.pa+' by'),a:[pas(v,t)],e:'The passive needs the past PARTICIPLE: '+v.b+' → '+v.pp+' (not '+v.pa+').'})}
+ else if(i%2)addX('nvx'+i,{t:'voice',q:pas(v,'fu').replace('will be ','will '),a:[pas(v,'fu')],e:'Future passive needs BE: will be + past participle.'});
+ else addX('nvx'+i,{t:'voice',q:pas(v,'pa').replace(v.opl?' were ':' was ',v.opl?' was ':' were '),a:[pas(v,'pa')],e:'"'+cap(v.ob)+'" is '+(v.opl?'plural → were.':'singular → was.')})});
+
+// ===== 2. VERB TENSES
+const TN={ps:'present simple',pa:'past simple',fu:'future simple',prp:'present progressive',pap:'past progressive',fup:'future progressive',prf:'present perfect',paf:'past perfect',fuf:'future perfect',prfp:'present perfect progressive',pafp:'past perfect progressive'};
+const TE={ps:'A habit or a fact → present simple.',pa:'A finished time in the past → past simple.',fu:'A prediction, a promise or a quick decision → future simple (will + verb).',prp:'Happening right now → present progressive (am/is/are + -ing).',pap:'In progress when something else happened, or at a past moment → past progressive (was/were + -ing).',fup:'In progress at a moment in the future → future progressive (will be + -ing).',prf:'Connected to now (since, for, just, already, never, yet, so far) → present perfect (has/have + past participle).',paf:'Finished BEFORE another past action → past perfect (had + past participle).',fuf:'"By + future time" → future perfect (will have + past participle).',prfp:'Started in the past and still going on (for, since) → present perfect progressive (has/have been + -ing).',pafp:'Going on for some time before a past moment → past perfect progressive (had been + -ing).'};
+// typed: tense | sentence | answer | other accepted answers
+`ps|My dad ___ (work) in Montréal.|works
+ps|The sun ___ (rise) in the east.|rises
+ps|Liza usually ___ (walk) to school.|walks
+ps|Cats ___ (sleep) about fifteen hours a day.|sleep
+ps|Our bus ___ (leave) at 7:15 every morning.|leaves
+ps|She never ___ (eat) breakfast.|eats
+ps|Ice ___ (melt) at zero degrees.|melts
+ps|Every summer, my cousins ___ (visit) us.|visit
+pa|Yesterday, Maxim ___ (lose) his mittens.|lost
+pa|Two days ago, we ___ (see) a fox in the yard.|saw
+pa|In 2020, my family ___ (move) to Brossard.|moved
+pa|Last night, the dog ___ (bark) for an hour.|barked
+pa|The Canadiens ___ (win) the game last Saturday.|won
+pa|I ___ (buy) this bike three years ago.|bought
+pa|Last winter, the lake ___ (freeze) in November.|froze
+pa|She ___ (write) the letter last Monday.|wrote
+pa|When I was six, I ___ (break) my arm.|broke
+fu|I think it ___ (snow) tomorrow.|will snow
+fu|Don't worry, I ___ (help) you with the boxes.|will help
+fu|Next year, Kirill ___ (be) in secondaire 3.|will be
+fu|The phone is ringing. I ___ (answer) it.|will answer
+fu|One day, people ___ (travel) to Mars.|will travel
+fu|I promise I ___ (call) you tonight.|will call
+fu|Maybe she ___ (come) to the party on Friday.|will come
+prp|Be quiet! The baby ___ (sleep).|is sleeping
+prp|Look! Those boys ___ (climb) the fence.|are climbing
+prp|Right now, Mom ___ (talk) on the phone.|is talking
+prp|Listen! Somebody ___ (play) the piano.|is playing
+prp|I can't come now. I ___ (do) my homework.|am doing
+prp|Hurry up! The bus ___ (come).|is coming
+prp|At the moment, we ___ (wait) for the coach.|are waiting
+prp|It ___ (rain) at the moment, so take an umbrella.|is raining
+prp|Today, the students ___ (write) a test, so the hall is silent.|are writing
+pap|I ___ (watch) TV when the lights went out.|was watching
+pap|While Dad ___ (cook), the phone rang.|was cooking
+pap|At eight o'clock last night, we ___ (eat) dinner.|were eating
+pap|The kids ___ (play) outside when it started to snow.|were playing
+pap|When the teacher came in, two boys ___ (fight).|were fighting
+pap|While we ___ (drive) to Québec City, we saw a moose.|were driving
+pap|She ___ (read) in bed when she heard a noise.|was reading
+pap|This time last year, I ___ (live) in another city.|was living
+pap|He fell while he ___ (run) down the stairs.|was running
+pap|What were you doing at noon? I ___ (shovel) snow.|was shovelling|was shoveling
+fup|At ten o'clock tomorrow, I ___ (write) my math exam.|will be writing
+fup|This time next week, we ___ (ski) in the mountains.|will be skiing
+fup|Don't call at seven. We ___ (eat) dinner then.|will be eating
+fup|Tomorrow at this time, she ___ (sit) on a plane.|will be sitting
+fup|At midnight tonight, most people ___ (sleep).|will be sleeping
+fup|Tomorrow from nine to eleven, the team ___ (practise) on the ice.|will be practising|will be practicing
+fup|This time tomorrow, Dad ___ (drive) to Toronto.|will be driving
+fup|Next Saturday at noon, we ___ (celebrate) Grandma's birthday.|will be celebrating
+prf|I ___ (already / see) that movie.|have already seen
+prf|She ___ (live) in Brossard since 2016.|has lived|has been living
+prf|We ___ (not / finish) our project yet.|have not finished|haven't finished
+prf|Kirill ___ (never / lose) to that player.|has never lost
+prf|My parents ___ (be) married for fifteen years.|have been
+prf|Look! Somebody ___ (break) the window.|has broken
+prf|I ___ (just / eat), so I am not hungry.|have just eaten
+prf|They ___ (know) each other since grade one.|have known
+prf|He ___ (visit) Paris three times so far.|has visited
+prf|The bus ___ (not / arrive) yet.|has not arrived|hasn't arrived
+prf|I ___ (have) this phone for two years.|have had
+paf|When we arrived at the rink, the game ___ (already / start).|had already started
+paf|I could not get in because I ___ (lose) my key.|had lost
+paf|By the time Mom came home, we ___ (clean) the kitchen.|had cleaned|had already cleaned
+paf|She was tired because she ___ (not / sleep) well.|had not slept|hadn't slept
+paf|After he ___ (finish) his homework, he went outside.|had finished
+paf|The teacher asked who ___ (break) the window.|had broken
+paf|When I opened the fridge, someone ___ (eat) all the cake.|had eaten|had already eaten
+paf|He told me that he ___ (never / fly) before.|had never flown
+paf|The streets were white because it ___ (snow) all night.|had snowed|had been snowing
+paf|Before the test began, we ___ (review) every rule.|had reviewed
+paf|By the time the firefighters arrived, the fire ___ (destroy) the barn.|had destroyed|had already destroyed
+fuf|By next summer, my sister ___ (graduate) from university.|will have graduated
+fuf|By 9 p.m., the kids ___ (go) to bed.|will have gone
+fuf|By the end of this month, we ___ (save) enough money.|will have saved
+fuf|By the time you arrive, I ___ (cook) dinner.|will have cooked
+fuf|By Friday, the teacher ___ (correct) all the tests.|will have corrected
+fuf|By 2040, engineers ___ (build) faster trains.|will have built
+fuf|By tomorrow morning, the snow ___ (melt).|will have melted
+fuf|By the end of the season, he ___ (play) forty games.|will have played
+fuf|By next week, they ___ (paint) the whole house.|will have painted
+prfp|It ___ (snow) since this morning.|has been snowing
+prfp|I ___ (wait) here for an hour! Where were you?|have been waiting
+prfp|She ___ (study) English for three years.|has been studying|has studied
+prfp|We ___ (play) chess since two o'clock.|have been playing
+prfp|He is tired because he ___ (run) for an hour.|has been running
+prfp|They ___ (build) that bridge for two years, and it is still not finished.|have been building
+prfp|My dad ___ (work) at the same company since 2016.|has been working|has worked
+prfp|The baby ___ (cry) for twenty minutes. Can you help?|has been crying
+pafp|We ___ (walk) for two hours when we finally saw the lake.|had been walking
+pafp|She was out of breath because she ___ (run).|had been running
+pafp|He ___ (wait) for forty minutes before the bus arrived.|had been waiting|had waited
+pafp|The ground was wet because it ___ (rain) all morning.|had been raining|had rained
+pafp|They ___ (play) for ten minutes when the lights went out.|had been playing
+pafp|Mom ___ (cook) all afternoon before the guests arrived.|had been cooking|had cooked
+pafp|His hands were dirty because he ___ (fix) his bike.|had been fixing
+pafp|The team ___ (train) for months before the tournament began.|had been training|had trained`.split('\n').forEach((l,i)=>{const a=l.split('|');addP('ntp'+i,{t:'tense',q:'Choose the right tense and type the verb.<br>'+a[1],a:a.slice(2),e:TE[a[0]]})});
+// multiple choice: name the tense of the verb in bold
+const TC={ps:['prp','pa','prf'],pa:['prf','paf','pap'],fu:['fup','fuf','ps'],prp:['ps','pap','prfp'],pap:['pa','prp','pafp'],fup:['fu','fuf','prp'],prf:['pa','paf','prfp'],paf:['prf','pa','pafp'],fuf:['fu','fup','prf'],prfp:['prf','prp','pafp'],pafp:['paf','pap','prfp']};
+const TF={ps:'verb alone (plays)',pa:'verb in the past (played)',fu:'will + verb',prp:'am/is/are + -ing',pap:'was/were + -ing',fup:'will be + -ing',prf:'has/have + past participle',paf:'had + past participle',fuf:'will have + past participle',prfp:'has/have been + -ing',pafp:'had been + -ing'};
+`ps|My uncle *drives* a truck.
+ps|The stores *close* at nine.
+ps|Water *freezes* at zero degrees.
+ps|She *plays* hockey on Sundays.
+ps|We *live* near the river.
+ps|The train *leaves* at noon every day.
+ps|He always *forgets* his keys.
+pa|The storm *damaged* three houses.
+pa|We *visited* Ottawa last spring.
+pa|She *found* a wallet on the bus.
+pa|The bell *rang* at eight.
+pa|They *sold* their old car.
+pa|I *forgot* my lunch yesterday.
+pa|He *taught* us a new opening.
+pa|The plane *landed* on time.
+fu|The class *will visit* the planetarium.
+fu|I *will send* you the photos.
+fu|It *will be* cold tonight.
+fu|They *will open* a new rink.
+fu|She *will join* the team in January.
+fu|We *will need* more chairs.
+fu|The show *will start* at seven.
+prp|The kids *are building* a snowman.
+prp|Dad *is fixing* the sink.
+prp|I *am learning* a new opening.
+prp|The birds *are flying* south.
+prp|She *is wearing* a red scarf.
+prp|We *are waiting* for the results.
+prp|It *is getting* dark.
+pap|The students *were writing* a test.
+pap|It *was snowing* at dawn.
+pap|I *was sleeping* at midnight.
+pap|They *were laughing* at the joke.
+pap|The dog *was digging* a hole.
+pap|We *were crossing* the bridge.
+pap|She *was talking* to the coach.
+fup|We *will be travelling* all day.
+fup|She *will be working* at noon.
+fup|The team *will be practising* at six.
+fup|I *will be waiting* at the door.
+fup|They *will be watching* the final.
+fup|He *will be sleeping* by then.
+fup|The band *will be playing* all evening.
+prf|I *have lost* my gloves.
+prf|She *has finished* the book.
+prf|They *have moved* to Laval.
+prf|We *have seen* this play twice.
+prf|He *has broken* the record.
+prf|The snow *has melted*.
+prf|You *have grown* a lot.
+prf|The guests *have arrived*.
+paf|The train *had left* before noon.
+paf|She *had forgotten* her password.
+paf|We *had eaten* before the show.
+paf|They *had met* once before.
+paf|He *had lost* the first game.
+paf|The rain *had stopped* by morning.
+paf|I *had seen* the film already.
+fuf|By noon, we *will have finished*.
+fuf|She *will have left* by then.
+fuf|They *will have built* the fort by Sunday.
+fuf|By May, he *will have read* ten books.
+fuf|The paint *will have dried* by tonight.
+fuf|By Monday, I *will have written* the essay.
+fuf|We *will have arrived* before dark.
+prfp|It *has been raining* all day.
+prfp|I *have been reading* since lunch.
+prfp|They *have been arguing* for an hour.
+prfp|She *has been practising* every day.
+prfp|We *have been waiting* since noon.
+prfp|He *has been coughing* all night.
+prfp|The kids *have been playing* outside all morning.
+pafp|She *had been crying* before we came.
+pafp|They *had been travelling* for days.
+pafp|I *had been sleeping* for an hour.
+pafp|The dog *had been barking* all night.
+pafp|We *had been skating* since noon.
+pafp|He *had been working* there for years.
+pafp|It *had been snowing* for hours.`.split('\n').forEach((l,i)=>{const a=l.split('|');addG('ntg'+i,{t:'tense',q:'"'+a[1].replace(/\*(.+?)\*/,'<b>$1</b>')+'"<br>Which tense is the verb in bold?',o:[TN[a[0]],...TC[a[0]].map(c=>TN[c])],e:cap(TF[a[0]])+' = '+TN[a[0]]+'.'})});
+// Fix it: wrong sentence | right sentence (| other accepted) || explanation
+`She don't like spinach.|She doesn't like spinach.||With he, she, it: doesn't + base verb.
+He go to school by bus every day.|He goes to school by bus every day.||Present simple with he, she, it: add -s or -es (goes).
+We was late for the game.|We were late for the game.||we, you, they → were.
+I have visited Ottawa last year.|I visited Ottawa last year.||Finished time (last year) → past simple, never present perfect.
+They are knowing the answer.|They know the answer.||"Know" is a state, not an action: no -ing form.
+Did you saw the goal?|Did you see the goal?||After did, use the base verb (see).
+She has went home.|She has gone home.||Present perfect = has + past PARTICIPLE (gone).
+I am here since noon.|I have been here since noon.||"since" + still true now → present perfect.
+When the phone rang, I am sleeping.|When the phone rang, I was sleeping.||In progress at a past moment → past progressive (was sleeping).
+Tomorrow we will going to the museum.|Tomorrow we will go to the museum.|Tomorrow we will be going to the museum.||After will, use the base verb (go).
+He was play hockey when he fell.|He was playing hockey when he fell.||Past progressive = was + -ing.
+By 2030, they will built a new school.|By 2030, they will have built a new school.|By 2030, they will build a new school.||"By + future time" → future perfect (will have built).
+She has been wait for an hour.|She has been waiting for an hour.||Present perfect progressive = has been + -ing.
+I didn't knew the answer.|I didn't know the answer.|I did not know the answer.||After didn't, use the base verb (know).
+The train leave at six every morning.|The train leaves at six every morning.||A habit with "the train" (it) → leaves.
+We have ate all the pizza.|We have eaten all the pizza.||Present perfect = have + past PARTICIPLE (eaten).
+Look! It snows.|Look! It is snowing.||"Look!" = right now → present progressive.
+He had already leave when I called.|He had already left when I called.||Past perfect = had + past participle (left).
+My brother have a new bike.|My brother has a new bike.||he, she, it → has.
+They was playing outside.|They were playing outside.||they → were.
+I will called you tomorrow.|I will call you tomorrow.||After will, use the base verb (call).
+She is play the piano right now.|She is playing the piano right now.||Present progressive = is + -ing.
+Last summer we go to Gaspé.|Last summer we went to Gaspé.||Finished time (last summer) → past simple (went).
+Have you ever saw a whale?|Have you ever seen a whale?||Present perfect = have + past PARTICIPLE (seen).
+He does his homework yesterday.|He did his homework yesterday.||Finished time (yesterday) → past simple (did).
+We had been wait for hours before the doors opened.|We had been waiting for hours before the doors opened.||Past perfect progressive = had been + -ing.
+This time tomorrow, I will be sit on the beach.|This time tomorrow, I will be sitting on the beach.||Future progressive = will be + -ing.
+She has lived here for 2019.|She has lived here since 2019.||"since" + a starting point (2019); "for" + a length of time (for five years).
+I have finish my book.|I have finished my book.||Present perfect = have + past participle (finished).
+It has been snow since Monday.|It has been snowing since Monday.||Present perfect progressive = has been + -ing.`.split('\n').forEach((l,i)=>{const [a,e]=l.split('||'),b=a.split('|');addX('ntx'+i,{t:'tense',q:b[0],a:b.slice(1),e})});
+
+// ===== 3. NOUN FUNCTIONS: [phrase|ROLE], the word asked is the LAST word of the phrase
+const RL={S:'Subject',DO:'Direct object',IO:'Indirect object',OP:'Object of a preposition',AP:'Appositive',SC:'Subject complement',OC:'Object complement'};
+const RT={S:'SUBJECT',DO:'DIRECT OBJECT',IO:'INDIRECT OBJECT',OP:'OBJECT OF THE PREPOSITION',AP:'APPOSITIVE',SC:'SUBJECT COMPLEMENT',OC:'OBJECT COMPLEMENT'},RP=['OC','AP','IO','SC','OP','DO','S'];
+`After [the game|OP], [the coach|S] gave [the goalie|IO] [a medal|DO].
+[My aunt|S], [a nurse|AP], works at [the hospital|OP].
+[The class|S] elected [Noah|DO] [treasurer|OC].
+[The winner|S] of [the contest|OP] was [a girl|SC] from [Sherbrooke|OP].
+[Grandpa|S] told [the children|IO] [a story|DO] about [the war|OP].
+In [the evening|OP], [the baker|S] sold [the tourists|IO] [fresh bread|DO].
+[Our neighbour|S], [a pilot|AP], showed [my brother|IO] [his uniform|DO].
+[The team|S] named [the new mascot|DO] [Blizzard|OC].
+[Montreal|S] is [a city|SC] on [an island|OP].
+[The librarian|S] handed [the student|IO] [a dictionary|DO].
+[The fans|S] considered [the referee|DO] [a hero|OC] after [the final|OP].
+[My sister|S] became [a doctor|SC] after [many years|OP] of [study|OP].
+During [the trip|OP], [the guide|S] offered [the visitors|IO] [water|DO].
+[The mayor|S] called [the firefighter|DO] [a legend|OC].
+[Our dog|S], [a beagle|AP], brought [Dad|IO] [his slippers|DO].
+[The museum|S] lent [the school|IO] [three paintings|DO] for [the exhibition|OP].
+[The captain|S] of [the ship|OP] remained [a mystery|SC].
+[The jury|S] declared [the young chef|DO] [the champion|OC].
+At [the airport|OP], [the officer|S] asked [the travellers|IO] [a question|DO].
+[The river|S] behind [our house|OP] is [a paradise|SC] for [ducks|OP].
+[The waiter|S] brought [the guests|IO] [the menu|DO].
+[My cousin|S], [a drummer|AP], plays in [a band|OP].
+[The voters|S] elected [the lawyer|DO] [mayor|OC].
+[The storm|S] left [the village|DO] without [electricity|OP].
+[The teacher|S] read [the class|IO] [a poem|DO] before [lunch|OP].
+[His first job|S] was [a disaster|SC].
+[The company|S] appointed [the engineer|DO] [director|OC].
+[The vet|S] gave [the kitten|IO] [an injection|DO].
+[The principal|S], [a former athlete|AP], opened [the ceremony|DO].
+On [Saturday|OP], [the farmers|S] sell [vegetables|DO] at [the market|OP].
+[The children|S] made [their grandmother|IO] [a card|DO].
+[The critics|S] called [the film|DO] [a masterpiece|OC].
+[The moon|S] is [a satellite|SC] of [the Earth|OP].
+[The mechanic|S] showed [the driver|IO] [the problem|DO] under [the hood|OP].
+[Her favourite sport|S], [volleyball|AP], requires [a net|DO].
+[The explorers|S] crossed [the desert|DO] in [twelve days|OP].
+[The club|S] made [the youngest member|DO] [secretary|OC].
+[The postman|S] delivered [the package|DO] to [the wrong address|OP].
+[The king|S] promised [the knight|IO] [a castle|DO].
+[That old barn|S] became [a theatre|SC] in [the nineties|OP].
+[The scientist|S] sent [the journal|IO] [her article|DO].
+[The students|S] voted [the science fair|DO] [the best event|OC] of [the year|OP].
+[My uncle|S], [a carpenter|AP], built [the neighbours|IO] [a fence|DO].
+[The detective|S] found [the key|DO] behind [the mirror|OP].
+[The trainer|S] taught [the dolphins|IO] [a trick|DO].
+[The first prize|S] was [a telescope|SC].
+[The parents|S] named [the baby|DO] [Elise|OC].
+Before [sunrise|OP], [the fishermen|S] left [the harbour|DO].
+[The singer|S] sang [the crowd|IO] [a lullaby|DO].
+[The tallest building|S] in [the town|OP] is [a church|SC].
+[The coach|S] considers [discipline|DO] [the secret|OC] of [success|OP].
+[The cashier|S] gave [the customer|IO] [the wrong change|DO].
+[Their leader|S], [a quiet woman|AP], solved [the conflict|DO].
+[The gardener|S] planted [tulips|DO] along [the path|OP].
+[The committee|S] declared [the old bridge|DO] [a monument|OC].
+[The magician|S] showed [the audience|IO] [an empty hat|DO].
+[The winner|S] remained [a modest person|SC] after [the victory|OP].
+[The tourists|S] photographed [the waterfall|DO] from [the bridge|OP].
+[My best friend|S], [a great swimmer|AP], won [two races|DO].
+[The bank|S] lent [the family|IO] [the money|DO] for [the house|OP].
+[The reporters|S] called [the rescue|DO] [a miracle|OC].
+[The owl|S] is [a hunter|SC] of [the night|OP].
+[The chef|S] cooked [the guests|IO] [a special dinner|DO].
+[The engineers|S] tested [the rocket|DO] in [the desert|OP].
+[The team|S] considers [the old arena|DO] [its home|OC].
+[The author|S], [a former teacher|AP], signed [my copy|DO].
+[The secretary|S] emailed [the parents|IO] [the schedule|DO].
+[The capital|S] of [Canada|OP] is [Ottawa|SC].
+[The crowd|S] made [the young singer|DO] [a star|OC].
+Under [the stairs|OP], [the cat|S] hid [her kittens|DO].`.split('\n').forEach((l,i)=>{const tags=[];const s=l.replace(/\[([^|\]]+)\|([A-Z]+)\]/g,(m,p,r)=>{tags.push({w:p.split(' ').pop(),r});return p});
+ const ord=[...tags].sort((a,b)=>RP.indexOf(a.r)-RP.indexOf(b.r));
+ ord.slice(0,3).forEach((x,k)=>{const o=fn(s,x.w,RL[x.r]);addG('nfg'+i+'_'+k,o)});
+ const uniq=tags.filter(x=>tags.filter(y=>y.r===x.r).length===1),x=uniq.find(u=>!ord.slice(0,3).includes(u))||uniq[i%uniq.length];
+ addP('nfp'+i,{t:'fn',q:'Type the '+RT[x.r]+' (one word).<br>"'+s+'"',a:[x.w],e:FX[RL[x.r]]})});
+// Fix it: pronouns need the right form for their function
+`The coach gave Leo and I new jerseys.|The coach gave Leo and me new jerseys.||Indirect object → object pronoun (me). Test it: "gave me new jerseys".
+Him and I built the fort.|He and I built the fort.||Subject → subject pronoun (he).
+The prize went to she and her brother.|The prize went to her and her brother.||Object of a preposition (to) → object pronoun (her).
+The teacher called Sam and I.|The teacher called Sam and me.||Direct object → object pronoun (me).
+Us students want a longer break.|We students want a longer break.||Subject → subject pronoun (we).
+Grandma sent my sister and I a parcel.|Grandma sent my sister and me a parcel.||Indirect object → object pronoun (me).
+This secret stays between he and me.|This secret stays between him and me.||Object of a preposition (between) → object pronoun (him).
+Me and my dad watched the final.|My dad and I watched the final.||Subject → subject pronoun (I), and put yourself last.
+Dad drove Maxim and she to the rink.|Dad drove Maxim and her to the rink.||Direct object → object pronoun (her).`.split('\n').forEach((l,i)=>{const [a,e]=l.split('||'),b=a.split('|');addX('nfx'+i,{t:'fn',q:b[0],a:b.slice(1),e})});
+
+// ===== 4. COMPOUNDS: sentence | type | the compound (for the typed ones)
+const CT=['compound subject','compound verb','compound direct object','compound indirect object','compound object of a preposition','compound subject complement','compound object complement','compound appositive'];
+const CK={S:0,V:1,DO:2,IO:3,OP:4,SC:5,OC:6,AP:7};
+`Rain and wind delayed the match.|S
+The puppy barked and jumped at the door.|V
+We ordered soup and salad.|DO
+The teacher gave Emma and Lucas extra time.|IO
+The trail goes through forests and fields.|OP
+His hobbies are chess and hockey.|SC
+The class elected Maya president and spokesperson.|OC
+Our guides, a biologist and a photographer, knew every bird.|AP
+Thunder and lightning scared the horses.|S
+The kids swam and played all afternoon.|V
+She plays the piano and the violin.|DO
+Dad bought my sister and me new skates.|IO
+He travelled with his uncle and his cousin.|OP
+The winners were a boy and his grandfather.|SC
+The coach named Zoe and Malik captains.|DO
+The neighbours call their dogs Salt and Pepper.|OC
+My teachers, Ms. Tremblay and Mr. Singh, organized the trip.|AP
+Mom and Dad painted the kitchen.|S
+The audience stood and applauded.|V
+The chef chopped onions and carrots.|DO
+The guide showed the boys and the girls the cave.|IO
+We skated on the river and the canal.|OP
+Her pets are a rabbit and a turtle.|SC
+The jury declared the film original and brave.|OC
+Two cities, Toronto and Vancouver, hosted the games.|AP
+Either the captain or the coach will speak.|S
+The dog chased the ball and brought it back.|V
+I need a pencil or a pen.|DO
+Grandma knitted Leo and Mia scarves.|IO
+The letter came from the school or the library.|OP
+The main problems were noise and traffic.|SC
+They painted the walls blue and white.|OC
+Her brothers, Sam and Eli, play hockey.|AP
+The wind and the waves destroyed the dock.|S
+He opened the box and smiled.|V
+The store sells books and games.|DO
+The museum offers students and seniors a discount.|IO
+She divided the cake between the twins and their friends.|OP
+My favourite seasons are fall and winter.|SC
+The fans consider the goalie fast and fearless.|OC`.split('\n').forEach((l,i)=>{const a=l.split('|'),c=CK[a[1]];addG('ncg'+i,cm('"'+a[0]+'"<br>Which compound is in this sentence?',[CT[c],CT[(c+1+i%3)%8],CT[(c+4)%8],CT[(c+6)%8]]))});
+`Snow and ice covered the road.|S|Snow and ice
+The crowd cheered and whistled.|V|cheered and whistled
+We packed sandwiches and apples.|DO|sandwiches and apples
+The coach gave Ben and Omar new sticks.|IO|Ben and Omar
+The path leads to a lake and a waterfall.|OP|a lake and a waterfall
+His heroes are his mother and his coach.|SC|his mother and his coach
+The students elected Jonah president and treasurer.|OC|president and treasurer
+My uncles, Paul and Victor, live in Gatineau.|AP|Paul and Victor
+Cats and dogs can become friends.|S|Cats and dogs
+The children sang and danced.|V|sang and danced
+She speaks French and Spanish.|DO|French and Spanish
+The waiter brought Mom and Dad coffee.|IO|Mom and Dad
+He hid behind the couch and the lamp.|OP|the couch and the lamp
+The prizes were a bike and a tablet.|SC|a bike and a tablet
+Bread and cheese were on the table.|S|Bread and cheese
+The dog sat and waited.|V|sat and waited
+I lost my hat and my gloves.|DO|my hat and my gloves
+The teacher sent Nina and Carl an email.|IO|Nina and Carl
+They walked along the beach and the pier.|OP|the beach and the pier
+Our captains, Lea and Hugo, chose the teams.|AP|Lea and Hugo`.split('\n').forEach((l,i)=>{const a=l.split('|'),bare=a[2].replace(/\b(a|an|the|my|his|her|their)\s+/gi,'');
+ addP('ncp'+i,{t:'cmp',q:'Type the '+CT[CK[a[1]]].toUpperCase()+' (the words joined by "and").<br>"'+a[0]+'"',a:[...new Set([a[2],bare])],e:CX})});
+`The coach and the players is ready.|The coach and the players are ready.||Compound subject with "and" = plural → are.
+My mother and my aunt works at the bank.|My mother and my aunt work at the bank.||Compound subject with "and" = plural → work.
+Either the teacher or the students has the key.|Either the teacher or the students have the key.||"Either…or": the verb agrees with the closer subject (students → have).
+Neither the cat nor the dogs likes the rain.|Neither the cat nor the dogs like the rain.||"Neither…nor": agree with the closer subject (dogs → like).
+Neither the dogs nor the cat like the rain.|Neither the dogs nor the cat likes the rain.||"Neither…nor": agree with the closer subject (cat → likes).
+Tom runs and swim every morning.|Tom runs and swims every morning.||In a compound verb, both verbs agree with the subject.
+The book and the pen was on the desk.|The book and the pen were on the desk.||Compound subject with "and" = plural → were.
+She gave the tickets to my brother and I.|She gave the tickets to my brother and me.||Compound object of a preposition → object pronoun (me).
+Him and his sister walk to school.|He and his sister walk to school.||Compound subject → subject pronoun (he).
+The teacher praised Anna and he.|The teacher praised Anna and him.||Compound direct object → object pronoun (him).
+Either my parents or my brother are driving.|Either my parents or my brother is driving.||"Either…or": agree with the closer subject (brother → is).
+Salt and pepper is on the table.|Salt and pepper are on the table.||Compound subject with "and" = plural → are.
+The twins and their cousin plays soccer.|The twins and their cousin play soccer.||Compound subject with "and" = plural → play.
+Mia sings, dances and act in the play.|Mia sings, dances and acts in the play.|Mia sings, dances, and acts in the play.||All the verbs of a compound verb agree with the subject.
+Dad washed the car and clean the garage.|Dad washed the car and cleaned the garage.||Both verbs of a compound verb stay in the same tense.`.split('\n').forEach((l,i)=>{const [a,e]=l.split('||'),b=a.split('|');addX('ncx'+i,{t:'cmp',q:b[0],a:b.slice(1),e})});
+
+// ===== 5. VOICE AND VERB TYPES: sentence | 0 MV, 1 LV, 2 EAV, 3 HV+MV, 4 HV+LV, 5 HV+EAV, 6 passive
+`The cat chased the mouse.|0
+Liza painted a rainbow.|0
+The bus arrived late.|0
+My brother plays the drums.|0
+The wind broke the window.|0
+We visited the aquarium.|0
+The baby sleeps in the afternoon.|0
+The sky became dark.|1
+Our coach is a former player.|1
+The children seemed tired.|1
+The answer appears correct.|1
+The door remained open.|1
+The milk smells strange.|1
+My grandfather was a sailor.|1
+The team elected Sara captain.|2
+The teacher called the project excellent.|2
+The judges named him the winner.|2
+We consider her our leader.|2
+The noise made the baby nervous.|2
+The court declared the man innocent.|2
+The coach found the plan too risky.|2
+The students have finished the test.|3
+It is snowing in Québec.|3
+We will visit our cousins.|3
+She can solve the puzzle.|3
+The dog was chasing a squirrel.|3
+They had left the building.|3
+I am reading a novel.|3
+The weather will be cold tomorrow.|4
+He has become a good goalie.|4
+The lake has remained frozen.|4
+She will seem taller on stage.|4
+They have been friends for years.|4
+The trip could be a disaster.|4
+The class will elect Omar president.|5
+The fans have called him a hero.|5
+The jury has declared her the winner.|5
+The coach will name Leo captain.|5
+People will consider this a mistake.|5
+The news has made everyone happy.|5
+The window was broken by the wind.|6
+The cake has been eaten.|6
+The road is being repaired.|6
+The winners will be announced on Friday.|6
+The letter was written in 1920.|6
+The thief had been caught by the police.|6
+The song is sung by a choir.|6
+The tests were corrected yesterday.|6`.split('\n').forEach((l,i)=>{const a=l.split('|');addG('nyg'+i,vt(a[0],VTO[+a[1]]))});
+`LINKING verb (one word)|The team became stronger.|became|"became" links the team to "stronger".
+LINKING verb (one word)|The room seems empty.|seems|"seems" links the room to "empty".
+LINKING verb (one word)|The water remained calm.|remained|"remained" links the water to "calm".
+LINKING verb (one word)|The cookies smell wonderful.|smell|"smell" links the cookies to "wonderful" (no action here).
+LINKING verb (one word)|The solution appeared simple.|appeared|"appeared" links the solution to "simple".
+HELPING verb (one word)|Maxim can skate backwards.|can|"can" helps the main verb "skate".
+HELPING verb (one word)|The store will open at nine.|will|"will" helps the main verb "open".
+HELPING verb (one word)|She has finished her drawing.|has|"has" helps the main verb "finished".
+HELPING verb (one word)|We must leave now.|must|"must" helps the main verb "leave".
+EVALUATION action verb (one word)|The class named the fish Bubbles.|named|"named" + direct object (the fish) + object complement (Bubbles).
+EVALUATION action verb (one word)|The coach called the game a lesson.|called|"called" + direct object (the game) + object complement (a lesson).
+EVALUATION action verb (one word)|The voters elected her mayor.|elected|"elected" + direct object (her) + object complement (mayor).
+whole PASSIVE verb (two words)|The goal was scored in the last minute.|was scored|be + past participle = passive verb.
+whole PASSIVE verb (two words)|The gifts were wrapped by Liza.|were wrapped|be + past participle = passive verb.
+whole PASSIVE verb (two words)|The rink is cleaned every morning.|is cleaned|be + past participle = passive verb.`.split('\n').forEach((l,i)=>{const a=l.split('|');addP('nyp'+i,{t:'vt',q:'Type the '+a[0]+'.<br>"'+a[1]+'"',a:[a[2]],e:a[3]})});
+`The cake smells wonderfully.|The cake smells wonderful.
+She seems happily today.|She seems happy today.
+The players remained calmly.|The players remained calm.
+He became angrily.|He became angry.
+The plan appears perfectly.|The plan appears perfect.
+The milk tastes badly.|The milk tastes bad.
+The music sounds loudly.|The music sounds loud.
+The sky grew darkly.|The sky grew dark.
+The story seems strangely.|The story seems strange.
+Your idea sounds greatly.|Your idea sounds great.
+The roses smell sweetly.|The roses smell sweet.
+The goalie felt nervously before the game.|The goalie felt nervous before the game.`.split('\n').forEach((l,i)=>{const b=l.split('|');addX('nyx'+i,{t:'vt',q:b[0],a:[b[1]],e:'After a LINKING verb, use an adjective, not an adverb.'})});
+`The team named Leo to captain.|The team named Leo captain.||Evaluation verb: named + direct object (Leo) + object complement (captain), no "to".
+The fans called him to a hero.|The fans called him a hero.||Evaluation verb: called + direct object (him) + object complement (a hero), no "to".
+The answer is seems correct.|The answer seems correct.||One linking verb is enough: "seems".
+The parents named the baby as Elise.|The parents named the baby Elise.||Evaluation verb: named + direct object (the baby) + object complement (Elise), without "as".`.split('\n').forEach((l,i)=>{const [a,e]=l.split('||'),b=a.split('|');addX('nyy'+i,{t:'vt',q:b[0],a:b.slice(1),e})});
+// ===== 6. SECOND SERIES (new lists, new ids). Same rule: only add lines at the END.
+TR.forEach((v,i)=>[VT8[(i+1)%8],VT8[(i+7)%8]].forEach((t,k)=>addG('nth'+i+'_'+k,{t:'tense',q:'"'+cap(v.ag)+' <b>'+actV(v,t)+'</b> '+v.ob+'."<br>Which tense is the verb in bold?',o:[TN[t],...TC[t].map(c=>TN[c])],e:cap(TF[t])+' = '+TN[t]+'.'})));
+`ps|My grandmother ___ (speak) three languages.|speaks
+ps|The museum ___ (open) at ten every day.|opens
+ps|Birds ___ (fly) south in the fall.|fly
+ps|He often ___ (forget) his lunch.|forgets
+ps|The Earth ___ (turn) around the Sun.|turns
+pa|We ___ (go) to the cottage last weekend.|went
+pa|She ___ (teach) me this trick a year ago.|taught
+pa|In 1997, a computer ___ (beat) the world chess champion.|beat
+pa|Yesterday evening, I ___ (fall) on the ice.|fell
+pa|He ___ (leave) the house an hour ago.|left
+pa|Last year, our team ___ (lose) only two games.|lost
+fu|I am sure you ___ (like) this book.|will like
+fu|Wait here. I ___ (get) the keys.|will get
+fu|In 2050, cars ___ (drive) themselves.|will drive
+fu|Perhaps we ___ (see) a whale tomorrow.|will see
+prp|Shh! The teacher ___ (explain) the rule.|is explaining
+prp|Look at Liza! She ___ (dance).|is dancing
+prp|Right now, the players ___ (warm) up on the ice.|are warming
+prp|I ___ (look) for my keys. Have you seen them?|am looking
+prp|Listen! The neighbours ___ (argue) again.|are arguing
+prp|The phone ___ (ring). Can you answer it?|is ringing
+pap|I ___ (walk) the dog when I met my teacher.|was walking
+pap|The sun ___ (shine) when we left the house.|was shining
+pap|While the others ___ (sleep), she packed her bag.|were sleeping
+pap|At six this morning, it ___ (snow) heavily.|was snowing
+pap|They ___ (wait) at the stop when the accident happened.|were waiting
+pap|He burned his hand while he ___ (make) pancakes.|was making
+fup|At this time on Friday, we ___ (fly) over the ocean.|will be flying
+fup|Tonight at nine, I ___ (watch) the final.|will be watching
+fup|Don't come at noon. The baby ___ (sleep) then.|will be sleeping
+fup|Next Monday at ten, the class ___ (visit) the museum.|will be visiting
+fup|This time next year, she ___ (study) in Ottawa.|will be studying
+prf|I ___ (never / eat) sushi.|have never eaten
+prf|She ___ (already / do) her homework.|has already done
+prf|We ___ (be) friends since kindergarten.|have been
+prf|He ___ (just / score) a goal!|has just scored
+prf|They ___ (not / call) yet.|have not called|haven't called
+prf|My brother ___ (grow) five centimetres since September.|has grown
+prf|I ___ (lose) my phone. Can you help me find it?|have lost
+paf|The grass was wet because it ___ (rain) during the night.|had rained
+paf|When she got to the stop, the bus ___ (already / leave).|had already left
+paf|He was sad because his team ___ (lose).|had lost
+paf|After we ___ (eat), we washed the dishes.|had eaten
+paf|I recognized him because I ___ (see) his picture.|had seen
+paf|The house was quiet because everyone ___ (go) to bed.|had gone
+paf|She did not know the film because she ___ (never / watch) it.|had never watched
+fuf|By the time we get there, the store ___ (close).|will have closed
+fuf|By next Friday, I ___ (read) the whole novel.|will have read
+fuf|By ten o'clock, the plane ___ (land).|will have landed
+fuf|By the end of the year, she ___ (learn) two hundred new words.|will have learned|will have learnt
+fuf|By tomorrow, they ___ (repair) the heating.|will have repaired
+fuf|By the age of twenty, he ___ (finish) college.|will have finished
+prfp|You ___ (play) that game for three hours. Stop!|have been playing
+prfp|She ___ (learn) the violin since she was six.|has been learning
+prfp|I ___ (look) for my keys all morning.|have been looking
+prfp|They ___ (talk) on the phone for an hour.|have been talking
+prfp|It ___ (rain) for days, and the river is high.|has been raining
+pafp|She ___ (cry) for an hour when her mother came home.|had been crying
+pafp|We ___ (drive) all night, so we were exhausted.|had been driving
+pafp|The boys were dirty because they ___ (play) in the mud.|had been playing
+pafp|He ___ (work) there for ten years when the factory closed.|had been working|had worked
+pafp|I ___ (try) to call you all day before you answered.|had been trying`.split('\n').forEach((l,i)=>{const a=l.split('|');addP('ntq'+i,{t:'tense',q:'Choose the right tense and type the verb.<br>'+a[1],a:a.slice(2),e:TE[a[0]]})});
+`She can sings very well.|She can sing very well.||After can, use the base verb (sing).
+Does he plays hockey?|Does he play hockey?||After does, use the base verb (play).
+We didn't saw the film.|We didn't see the film.|We did not see the film.||After didn't, use the base verb (see).
+He has broke his arm.|He has broken his arm.||Present perfect = has + past PARTICIPLE (broken).
+I have never went there.|I have never gone there.|I have never been there.||Present perfect = have + past PARTICIPLE (gone).
+They were sleep when we arrived.|They were sleeping when we arrived.||Past progressive = were + -ing.
+She will has finished by noon.|She will have finished by noon.||After will, the verb never changes: will have.
+Yesterday we have played outside.|Yesterday we played outside.||Finished time (yesterday) → past simple.
+I am waiting here since two o'clock.|I have been waiting here since two o'clock.|I have waited here since two o'clock.||"since" + still going on → present perfect (progressive).
+The film had start when we arrived.|The film had started when we arrived.||Past perfect = had + past participle (started).
+Listen! The birds sing.|Listen! The birds are singing.||"Listen!" = right now → present progressive.
+My sister study every evening.|My sister studies every evening.||A habit with she → studies.
+Tomorrow at noon, I will be write my exam.|Tomorrow at noon, I will be writing my exam.||Future progressive = will be + -ing.
+We have be here for an hour.|We have been here for an hour.||Present perfect of "be" = have been.
+Did she went to the party?|Did she go to the party?||After did, use the base verb (go).
+It was rain when I woke up.|It was raining when I woke up.||Past progressive = was + -ing.
+I seen that movie last week.|I saw that movie last week.||Past simple of see = saw ("seen" needs have).
+He don't have a bike.|He doesn't have a bike.|He does not have a bike.||With he, she, it: doesn't.
+They has finished the game.|They have finished the game.||they → have.
+She had been work there for years before she retired.|She had been working there for years before she retired.||Past perfect progressive = had been + -ing.`.split('\n').forEach((l,i)=>{const [a,e]=l.split('||'),b=a.split('|');addX('ntz'+i,{t:'tense',q:b[0],a:b.slice(1),e})});
+`The goalie stopped the puck.|0
+Snow covered the roofs.|0
+Maxim built a tower.|0
+The choir sang three songs.|0
+My aunt teaches biology.|0
+The plane landed safely.|0
+The lake looked calm.|1
+The road was icy.|1
+Her voice sounded tired.|1
+The puppies are hungry.|1
+The story seems true.|1
+The night became cold.|1
+The class voted Sam the funniest student.|2
+The teacher considers Liza a leader.|2
+The storm made the roads dangerous.|2
+The fans named the mascot Bolt.|2
+The judges declared the race a tie.|2
+We call our cat Pepper.|2
+The kids are building a fort.|3
+Dad has repaired the sink.|3
+We will order a pizza.|3
+The dog was barking at the mailman.|3
+She might win the race.|3
+They have visited the zoo.|3
+The soup will taste better tomorrow.|4
+She has been sick all week.|4
+The answer might be wrong.|4
+He will become a pilot.|4
+The roads will remain closed.|4
+They have seemed worried lately.|4
+The team will name Zoe captain.|5
+The teacher has called the project a success.|5
+The voters will elect him mayor.|5
+The coach has made Leo captain.|5
+They will consider it a victory.|5
+The rain has made the field muddy.|5
+The puck was stopped by the goalie.|6
+The roofs were cleared by the workers.|6
+The house is being painted.|6
+The trophy will be given tomorrow.|6
+The song has been recorded.|6
+The dishes were washed by Maxim.|6
+The road had been closed.|6
+The emails are sent every Monday.|6`.split('\n').forEach((l,i)=>{const a=l.split('|');addG('nyh'+i,vt(a[0],VTO[+a[1]]))});
+`LINKING verb (one word)|The ice looked thin.|looked|"looked" links the ice to "thin" (no action here).
+LINKING verb (one word)|The crowd grew quiet.|grew|"grew" links the crowd to "quiet" (it means "became").
+LINKING verb (one word)|The bread smells fresh.|smells|"smells" links the bread to "fresh".
+HELPING verb (one word)|The team has won the cup.|has|"has" helps the main verb "won".
+HELPING verb (one word)|Liza is drawing a horse.|is|"is" helps the main verb "drawing".
+HELPING verb (one word)|You should wear a helmet.|should|"should" helps the main verb "wear".
+EVALUATION action verb (one word)|The students voted Mia president.|voted|"voted" + direct object (Mia) + object complement (president).
+EVALUATION action verb (one word)|The coach considers him a leader.|considers|"considers" + direct object (him) + object complement (a leader).
+whole PASSIVE verb (two words)|The windows were washed yesterday.|were washed|be + past participle = passive verb.
+whole PASSIVE verb (two words)|The game was played indoors.|was played|be + past participle = passive verb.`.split('\n').forEach((l,i)=>{const a=l.split('|');addP('nyq'+i,{t:'vt',q:'Type the '+a[0]+'.<br>"'+a[1]+'"',a:[a[2]],e:a[3]})});
+`The fish smells terribly.|The fish smells terrible.
+The children seemed excitedly.|The children seemed excited.
+The lake looks beautifully today.|The lake looks beautiful today.
+The room became quietly.|The room became quiet.
+The blanket feels softly.|The blanket feels soft.
+The team appeared confidently.|The team appeared confident.
+The lemonade tastes sweetly.|The lemonade tastes sweet.
+Her story sounded truly.|Her story sounded true.
+The road remained dangerously.|The road remained dangerous.
+The puppy looks sadly.|The puppy looks sad.`.split('\n').forEach((l,i)=>{const b=l.split('|');addX('nyz'+i,{t:'vt',q:b[0],a:[b[1]],e:'After a LINKING verb, use an adjective, not an adverb.'})});
+`The goalie and the defenders practised early.|S
+She tripped and fell on the ice.|V
+He ate a sandwich and an apple.|DO
+The teacher read the boys and the girls a story.|IO
+The ball rolled under the table and the chairs.|OP
+The winners are Canada and Sweden.|SC
+The judges declared him winner and champion.|OC
+Two students, Emma and Noah, won prizes.|AP
+My pen and my notebook fell.|S
+The children washed and dried the dishes.|V
+The store sells skates and sticks.|DO
+Mom made Dad and me pancakes.|IO
+We drove through rain and snow.|OP
+Her parents are a nurse and a teacher.|SC
+We painted the fence green and yellow.|OC
+My cousins, Paul and Lea, visited us.|AP
+The cat or the dog broke the vase.|S
+He read the email and deleted it.|V
+We visited Ottawa and Kingston.|DO
+The guide gave the tourists and their children maps.|IO
+She wrote about her brother and her sister.|OP
+His favourite subjects were math and history.|SC
+The class elected her president and secretary.|OC
+Our neighbours, a doctor and a lawyer, moved away.|AP
+Trees and flowers surround the house.|S
+The bird sang and flew away.|V
+She forgot her keys and her phone.|DO
+The coach showed Mia and Noah the video.|IO
+The path runs between the lake and the forest.|OP
+The best players were the goalie and the captain.|SC
+The critics called the film slow and boring.|OC
+Her dogs, Max and Bella, bark a lot.|AP
+Kirill and his opponent shook hands.|S
+We ate and talked for hours.|V
+The team won gold and silver.|DO
+Grandpa told Liza and Maxim a joke.|IO
+He played with Leo and Sam.|OP
+My pets are a cat and a fish.|SC
+The cold made my fingers red and stiff.|OC
+The twins, Jade and Rose, share a room.|AP`.split('\n').forEach((l,i)=>{const a=l.split('|'),c=CK[a[1]];addG('nch'+i,cm('"'+a[0]+'"<br>Which compound is in this sentence?',[CT[c],CT[(c+1+i%3)%8],CT[(c+4)%8],CT[(c+6)%8]]))});
+`Wind and rain damaged the tent.|S|Wind and rain
+The baby smiled and laughed.|V|smiled and laughed
+We bought apples and pears.|DO|apples and pears
+The teacher gave Zoe and Adam a prize.|IO|Zoe and Adam
+They skied through the trees and the hills.|OP|the trees and the hills
+His friends are Hugo and Felix.|SC|Hugo and Felix
+The players elected Sara captain and speaker.|OC|captain and speaker
+My sisters, Anna and Kate, play piano.|AP|Anna and Kate
+Buses and trains were late.|S|Buses and trains
+She cut and folded the paper.|V|cut and folded`.split('\n').forEach((l,i)=>{const a=l.split('|'),bare=a[2].replace(/\b(a|an|the|my|his|her|their)\s+/gi,'');
+ addP('ncq'+i,{t:'cmp',q:'Type the '+CT[CK[a[1]]].toUpperCase()+' (the words joined by "and").<br>"'+a[0]+'"',a:[...new Set([a[2],bare])],e:CX})});
+`The dog and the cat sleeps together.|The dog and the cat sleep together.||Compound subject with "and" = plural → sleep.
+Either the students or the teacher have the answer.|Either the students or the teacher has the answer.||"Either…or": agree with the closer subject (teacher → has).
+Neither my brother nor my parents is home.|Neither my brother nor my parents are home.||"Neither…nor": agree with the closer subject (parents → are).
+My friend and me went skating.|My friend and I went skating.||Compound subject → subject pronoun (I).
+The coach thanked the goalie and I.|The coach thanked the goalie and me.||Compound direct object → object pronoun (me).
+Liza draws and paint every day.|Liza draws and paints every day.||Both verbs of a compound verb agree with the subject.
+The skates and the helmet is in the bag.|The skates and the helmet are in the bag.||Compound subject with "and" = plural → are.
+He opened the door and look outside.|He opened the door and looked outside.||Both verbs of a compound verb stay in the same tense.
+The teacher and the principal was in the hall.|The teacher and the principal were in the hall.||Compound subject with "and" = plural → were.
+Dad cooks and wash the dishes.|Dad cooks and washes the dishes.||Both verbs of a compound verb agree with the subject.`.split('\n').forEach((l,i)=>{const [a,e]=l.split('||'),b=a.split('|');addX('ncz'+i,{t:'cmp',q:b[0],a:b.slice(1),e})});
+}
+ALL.length=0;ALL.push(...G,...P,...X);
+
 
 
 
@@ -620,6 +1364,377 @@ W.push(
 {lo:60,hi:110,to:'your teacher',q:'Was Marco right to forgive Ines so quickly? Give your opinion and defend it with details from the story.',tips:['What is your answer?','Which details from the story support it?','What would you have done in Marco\'s place?'],names:'ines marco bike',facts:['garage|lock','scratch|brake|lever|frame','wall|hide|hid','step|wait|sunday','wash|car|saturday|pay|repair','key|june','leaves|park|slip|corner','angry|jaw|silent','six minutes|ride']},
 {lo:60,hi:110,to:'your teacher',q:'What can a group of people (a team, a class, a family) learn from the way bees choose a home? Use details from the text.',tips:['How do the bees decide?','Which part of their method is the smartest?','Where could people use the same idea?'],names:'bee swarm home scout group',facts:['queen','scout','danc','hollow|tree|dry|honey','check|agree|themselves','winter|die|kill','branch|ball|crowded','best|smarter|member','enough|gather|decision']}
 );
+// ---------- 34 MORE DAILY READINGS (added Dec 22, 2026). T() adds the text and its writing task with the same index. Never reorder: add new ones at the end. ----------
+const T=(title,text,qs,quote,w)=>{R.push({title,text,qs:qs.map(a=>({q:a[0],o:a.slice(1)})),quote:{q:quote[0],keys:quote.slice(1)}});W.push(w)};
+T('The Penalty Shot',`With nine seconds left, the score was 2 to 2, and the referee pointed at centre ice. Penalty shot. The coach looked down the bench and chose Mathis, who had not scored a single goal all season.
+Mathis skated in slowly. He moved left, then right, and shot high. The puck hit the crossbar, dropped onto the goal line and bounced out. The referee, who was standing behind the net, raised his arm. Goal. The bench exploded, and the game was over.
+In the locker room, everybody was shouting his name. Mathis sat with his helmet on his knees. He had been closer than the referee, and he had seen the puck clearly. It had never crossed the line.
+He thought about saying nothing. The other team had already left the ice, and nobody was asking questions. Then he stood up, walked to the referees' room and knocked. "It was not a goal," he said. "I saw it."
+The referee looked at him for a long moment. "The game is over, son. I cannot change the score now." He paused. "But in twenty years, nobody has ever knocked on this door to give a goal back."
+On the bus, two teammates did not speak to him. His coach sat down beside him and said only, "I chose the right player."`,
+[['Why did Mathis feel uncomfortable in the locker room?','He knew that his shot had not really been a goal.','He was angry that the coach had chosen him so late.','His teammates were shouting at him for missing the net.','He had hurt his knee when he took the penalty shot.'],
+['Why did the referee not change the score?','The game had already ended, so it was too late.','He did not believe what Mathis told him.','The other coach asked him to leave it as it was.','He was sure that the puck had crossed the line.'],
+['What does the coach mean by "I chose the right player"?','He is proud of the honesty that Mathis showed.','He is happy that Mathis finally scored a goal.','He thinks Mathis should take every penalty shot.','He wants the two teammates to apologize to Mathis.']],
+['Copy ONE sentence from the text that shows not everybody on the team agreed with Mathis.','did not speak to him'],
+{to:'a teammate who thinks Mathis was wrong',q:'Was Mathis right to tell the referee? Convince a teammate who thinks that winning is all that matters.',tips:['What exactly did Mathis see, and what did he do?','What did it cost him?','Why was it still worth it (or not)?'],names:'mathis goal referee',facts:['crossbar|line|bounce','nine seconds|2 to 2|penalty','knock|door|room','twenty years','bus|teammate|speak','coach|right player','helmet|locker']});
+T('The New Kid',`Arjun started at his new school on a Tuesday in February, which is the worst possible time to be new. Everybody already had a seat in the cafeteria, a locker partner and a group for the science project.
+For three days, he ate his lunch in the corner by the recycling bins and pretended to read. On Friday, a tray landed on the table across from him. A boy with a cast on his arm sat down without asking.
+"You have been reading page 40 since Wednesday," the boy said. "I checked." Arjun felt his face turn hot. He waited for the joke.
+It did not come. "I was new last year," the boy went on, opening his milk with one hand. "I ate in the washroom for a week. This table is better." He pushed a bag of pretzels to the middle. His name was Loïc. He had broken his arm falling off a skateboard that was not his.
+They did not talk about anything important. Loïc explained which teachers gave surprise quizzes and which vending machine stole money. When the bell rang, he said, "Same table Monday," as if it had always been the plan.
+That afternoon, Arjun finally turned to page 41.`,
+[['Why is February "the worst possible time to be new"?','All the groups and friendships are already formed.','The winter weather makes the school hard to reach.','The teachers give the most quizzes in that month.','New students must eat lunch in a special corner.'],
+['Why did Loïc sit down with Arjun?','He remembered how hard it was to be the new student.','He needed help because of the cast on his arm.','A teacher had asked him to be kind to Arjun.','He wanted to borrow the book Arjun was reading.'],
+['What does the last sentence suggest?','Arjun could relax enough to actually read.','Arjun decided that the book was too difficult.','Arjun wanted to finish the book before Monday.','Arjun had lost his page during the lunch.']],
+['Copy ONE sentence from the text that shows Arjun expected Loïc to make fun of him.','waited for the joke'],
+{to:'a student who will be new at your school next week',q:'Write about a time when you were new somewhere (a school, a team, a club). Help the new student imagine the first days and survive them.',tips:['Where were you, and what was the hardest moment?','Who or what helped?','What would you tell the new student to do on day one?'],names:'new school'});
+T('Grandpa\'s Watch',`The watch had stopped at 4:12, some time in the 1980s, and nobody had touched it since. Émile found it in a drawer when his grandfather moved to the residence. "Keep it," his mother said. "It never worked anyway."
+Émile watched a video about watch repair, and then eleven more. He bought a set of tiny screwdrivers with his birthday money. The first time he opened the case, a spring jumped out and disappeared under the fridge. It took him an hour and a flashlight to find it.
+For six weeks, the kitchen table was covered with parts on a white towel. He cleaned every wheel with a toothpick. He put them back in the wrong order twice. His sister said that he was wasting his time on garbage, and some evenings he agreed with her.
+Then, one Sunday, he turned the crown and held the watch to his ear. Tick. Tick. Tick. He did not shout. He just sat there, listening.
+At the residence, his grandfather looked at the moving hands for a long time. "My father gave me this when I got my first job," he said. "I thought it had died with him." He tried to hand it back. Émile closed the old fingers around it. "It is on time now," he said. "You should wear it."`,
+[['Why did Émile\'s mother let him keep the watch?','She believed that it was broken and worthless.','She knew that he wanted to learn to repair it.','His grandfather had asked her to give it to him.','She hoped that he would sell it for some money.'],
+['What do the six weeks at the kitchen table show about Émile?','He kept going in spite of mistakes and doubts.','He was too proud to ask an expert for help.','He preferred videos to working with his hands.','He wanted to prove that his sister was lazy.'],
+['Why did Émile give the watch back at the end?','It meant more to his grandfather than to him.','He was afraid of breaking it a second time.','His mother told him to return it to the drawer.','He had already started repairing another watch.']],
+['Copy ONE sentence from the text that shows Émile sometimes wanted to give up.','agreed with her'],
+{to:'a friend who gives up quickly',q:'Tell about something that took you a long time to learn, build or fix. Show the moment when you almost stopped, and why you continued.',tips:['What were you trying to do?','What went wrong along the way?','How did it feel when it finally worked?'],names:'time'});
+T('The Blackout',`The lights went out at 6:40, in the middle of supper. The fridge stopped humming, the Wi-Fi died, and Clara's little brother announced that this was the worst day of his life.
+Their father found two candles and a camping lantern. Their mother checked her phone: a tree had fallen on the power line, and the repair would take at least four hours. Four hours without a screen. Clara looked at her dead tablet as if it had betrayed her.
+For a while, everybody just sat there. Then her father opened the closet and took out a box that Clara had not seen since she was seven. Inside were a deck of cards, a chessboard with one missing pawn, and a board game with a torn lid.
+They used a bottle cap for the pawn. Her brother cheated at cards so badly that even he was laughing. Her mother, who never played anything, beat everyone at the board game twice and did a small victory dance in the candlelight.
+At 10:55, the lights came back on. The fridge started to hum. Every screen in the house lit up at once. Nobody moved. "One more round," her brother said, and her father blew out only one of the candles.`,
+[['How did Clara feel when the power first went out?','Annoyed, because she could not use her tablet.','Frightened, because the house was very dark.','Excited, because she loved playing board games.','Worried, because a tree had fallen on the house.'],
+['Why does the author describe the mother\'s victory dance?','To show a side of her that the family rarely sees.','To explain why the mother never plays any games.','To prove that the board game was very easy to win.','To show that she was laughing at her own children.'],
+['What does the ending suggest?','The family enjoyed the evening more than their screens.','The family did not notice that the lights were back.','The power would probably go out again that night.','The father wanted to save the candles for later.']],
+['Copy ONE sentence from the text that shows nobody hurried back to the screens.','nobody moved'],
+{to:'your family',q:'Imagine one evening without electricity or screens in your home. Describe what your family would really do, hour by hour, and whether it would be a good evening.',tips:['What would each person say in the first ten minutes?','What would you end up doing together?','Would you want to do it again?'],names:'family evening screen'});
+T('The Science Test',`Sofia had studied the wrong chapter. She understood this at 9:02, when she turned over the test and saw questions about electricity instead of the water cycle.
+Two desks to her left, Thomas was writing quickly. His paper was close to the edge of his desk, and his handwriting was large and clear. Mr. Bédard was at the back of the room, helping someone with a calculator. Sofia could read the answer to question one without even moving her head.
+She looked at the ceiling. She looked at her empty page. In grade five, she had copied one answer on a spelling test, and she still remembered how the good mark had felt: like wearing somebody else's coat.
+She raised her hand. "Sir, I studied the wrong chapter," she said, loudly enough for half the class to hear. Somebody laughed. Mr. Bédard walked over and looked at her blank test.
+"Then show me what you know about the wrong chapter," he said, and turned the paper over. "It will not count, but I will know that you worked."
+She filled the whole page about the water cycle. On Thursday, she wrote the real test at lunch and got 81. She was prouder of that number than of any 95 she had ever received.`,
+[['What was Sofia\'s problem at the beginning of the test?','She had prepared for a different chapter.','She had forgotten to bring her calculator.','She could not read the teacher\'s questions.','She had arrived two minutes after the start.'],
+['What does "like wearing somebody else\'s coat" mean?','A mark you did not earn does not feel like your own.','A good mark makes you feel warm and comfortable.','Copying is only wrong when the teacher notices it.','Spelling tests are much easier than science tests.'],
+['Why was Sofia so proud of her 81?','She had earned it honestly after a difficult choice.','It was the highest mark in her class on that test.','Mr. Bédard had told the class about her courage.','She had never passed a science test before that day.']],
+['Copy ONE sentence from the text that shows cheating would have been easy.','without even moving her head'],
+{to:'a classmate who says "everybody cheats a little"',q:'Is a mark that you did not earn worth anything? Use Sofia\'s story and your own experience to answer your classmate.',tips:['What did Sofia risk by raising her hand?','What did she get in the end?','When is a low honest mark better than a high false one?'],names:'sofia test mark cheat',facts:['wrong chapter|electricity|water cycle','thomas|edge|handwriting','coat|grade five|spelling','hand|sir|laugh','81|lunch|thursday','blank|turned the paper|page']});
+T('The Snow Fort',`By Saturday morning, there were two snow forts in the park, one at each end of the hill. The kids from Maple Street had built the first one. The kids from the apartment buildings had built the second, and it was taller.
+Nobody remembered who threw the first snowball. By noon, it was war. Élodie, the best arm on Maple Street, hit a boy named Karim on the ear, and he went home with a red face.
+On Sunday, a snowplow cleared the parking lot beside the park. It left a mountain of snow, hard and heavy, exactly between the two forts. Both groups stood and looked at it. It was more snow than either side had ever had, and it belonged to nobody.
+Karim was the first to cross the middle. He walked straight to Élodie, and everybody held a snowball ready. "Your walls are too thin," he said. "Ours are better, but our tunnel collapsed. You are good at tunnels."
+It took the whole afternoon and all fourteen of them. They built one fort from the plow's mountain, with thick walls, two rooms and a tunnel that Élodie dug herself. When the streetlights came on, nobody wanted to leave.
+On Monday, it rained. By Tuesday, the fort was a grey pile. The kids from both ends of the hill stood beside it together, already planning the next one.`,
+[['How did the two groups feel about each other on Saturday?','They were rivals who fought each other.','They were old friends who shared the park.','They were strangers who never spoke at all.','They were partners building a single fort.'],
+['What changed the situation on Sunday?','A big pile of snow appeared that neither group owned.','The parents told the children to stop fighting.','Karim\'s group lost its fort to the snowplow.','Élodie apologized for hitting Karim on the ear.'],
+['Why does the story end with the fort melting?','To show that the friendship lasted longer than the fort.','To show that the children had wasted their Sunday.','To explain why the groups started fighting again.','To prove that forts should be built of ice instead.']],
+['Copy ONE sentence from the text that shows the others did not trust Karim at first.','held a snowball ready'],
+{to:'two friends who are not speaking to each other',q:'Tell about a time when you worked with somebody you did not like or did not know. What made it possible?',tips:['Why were you not on the same side at first?','What brought you together?','What did each of you bring that the other did not have?'],names:'fort snow together'});
+T('The Second Try',`To pass level six, you had to swim four lengths of the pool without stopping. Hugo stopped after three. He stood up in the shallow end with his chest burning, and the instructor wrote something on her clipboard.
+"Next session," she said kindly. Hugo nodded. In the change room, he decided that swimming was a stupid sport and that he was done with it.
+His father did not argue. He only asked one question in the car. "Where exactly did it go wrong?" Hugo wanted to say "everywhere." But when he thought about it, the answer was more precise. The first length had been too fast. He had been racing the girl in the next lane, and after that he had nothing left.
+For five weeks, he practised the most boring thing in the world: swimming slowly. He counted his strokes. He breathed every third one. He let other kids pass him and tried not to care, which was the hardest part.
+On test day, the same girl was in the next lane. She was ahead after one length, and Hugo let her go. At the third wall, he still had air in his lungs. He touched the fourth wall and stood up, hardly out of breath.
+The instructor smiled at her clipboard. "What changed?" she asked. "I stopped racing," Hugo said.`,
+[['Why did Hugo fail the first test?','He started too fast and ran out of energy.','He had never learned how to breathe properly.','The instructor asked him to stop after three lengths.','The girl in the next lane swam into his way.'],
+['How did his father help him?','He asked a question that made Hugo find the real cause.','He promised him a reward for passing the next test.','He told him that swimming was not a stupid sport.','He swam beside him at the pool for five weeks.'],
+['What was "the hardest part" of the training?','Accepting that other swimmers passed him.','Counting every stroke without a mistake.','Getting to the pool early every morning.','Breathing only once in three strokes.']],
+['Copy ONE sentence from the text that shows Hugo wanted to quit after the first test.','done with it'],
+{to:'your coach',q:'Tell about a time when you failed at something and tried again. Explain what you changed the second time.',tips:['What exactly went wrong the first time?','What did you do differently?','What did you learn about yourself?'],names:'try time'});
+T('The Dog Next Door',`The Gagnons' dog was the size of a small horse, and it barked at everything: trucks, squirrels, the wind. Inès had crossed the street to avoid it since she was five. She was twelve now, and she still crossed the street.
+One evening in March, Mrs. Gagnon rang the doorbell. She had to go to the hospital with her husband, and she needed somebody to feed Brutus. Inès's mother was at work. "I know you are a little afraid of him," Mrs. Gagnon said. "He is more afraid of the vacuum cleaner than you are of him."
+Inès took the key because she did not know how to say no. At seven, she stood outside the Gagnons' door for a full minute. Inside, the barking sounded like thunder.
+She opened the door a few centimetres. A huge grey head pushed through the gap. Inès stopped breathing. The dog sniffed her boots, her knees, her mittens. Then he sat down, so heavily that the floor shook, and looked at the bag of food in her hand.
+She filled the bowl with shaking fingers. Brutus ate, drank half the water and leaned his whole weight against her leg. It was like being hugged by a sofa.
+Mrs. Gagnon came home at ten and found them both on the kitchen floor. Inès was doing her homework. The dog was asleep on her feet.`,
+[['Why did Inès agree to feed the dog?','She did not know how to refuse.','She wanted to earn some money.','Her mother told her to do it.','She had always liked the dog.'],
+['What does the minute outside the door show?','She had to fight her fear before going in.','She could not find the key in her pocket.','She was waiting for her mother to arrive.','She was listening for Mrs. Gagnon\'s car.'],
+['What had changed by ten o\'clock?','Inès was no longer afraid of Brutus.','Brutus had become afraid of Inès.','Mrs. Gagnon had decided to sell the dog.','Inès had finished all of her homework.']],
+['Copy ONE sentence from the text that shows how long Inès had been afraid of the dog.','since she was five'],
+{to:'a younger child who is afraid of something',q:'Tell about a fear that you had and how it changed. Do not say "I was brave": show what you did.',tips:['What were you afraid of, and how did you avoid it?','What happened on the day you faced it?','How do you feel about it now?'],names:'afraid fear'});
+T('The Chess Clock',`Victor was winning. He had an extra rook, a safe king and a clear plan. He also had fourteen seconds on his clock, and his opponent, a small boy who had not said a word all morning, had eleven minutes.
+Victor liked to think. He liked to check every move three times, because nothing felt worse than a careless mistake. In the middle of the game, he had spent twenty minutes on a single position. It had been a beautiful twenty minutes. He had found the best move.
+Now his hand was shaking over the board. He moved a pawn. Nine seconds. He moved the rook. Five. He saw the checkmate, three moves away, and reached for his queen. The clock beeped.
+The small boy did not smile. He simply stopped the clock, wrote "1-0" on his sheet and offered his hand. Victor shook it without feeling his fingers.
+His coach did not mention the extra rook. She took the score sheet and drew a line under move 19. "Twenty minutes here," she said. "Was this the most important moment of the game?" Victor looked at it. It was not. The position had been easy. He had simply enjoyed being sure.
+"A good move played in time beats the best move played too late," she said. Victor wrote it on the back of his hand.`,
+[['Why did Victor lose the game?','He ran out of time in a winning position.','He made a careless mistake with his rook.','His opponent found a clever checkmate.','He forgot to press his clock after a move.'],
+['Why had Victor spent twenty minutes on one move?','He wanted to be completely certain.','The position was the hardest of the game.','His opponent was taking a long time too.','His coach had told him to slow down.'],
+['What is the coach\'s main lesson?','Being quick enough matters as much as being exact.','A player should never think for more than a minute.','An extra rook is not enough to win a game.','The best players do not need to check their moves.']],
+['Copy ONE sentence from the text that shows Victor realized his long think had not been necessary.','enjoyed being sure'],
+{to:'a chess friend who always gets into time trouble',q:'How do you decide when to stop thinking and act, in chess or in life? Use Victor\'s game and one example of your own.',tips:['What mistake did Victor make with his time?','When did you think too long, or not long enough?','What rule do you follow now?'],names:'time move think victor chess',facts:['fourteen seconds|eleven minutes|clock','rook','twenty minutes|move 19','checkmate|queen|beep','coach|line|score sheet','hand|1-0','sure|certain|check']});
+T('The Canoe',`A canoe does not go straight when two people are angry at each other. Maya and her brother Félix learned this in the middle of the lake, about ten minutes after their father had said, "You two take the green one."
+Maya was in the front. She paddled hard on the right. Félix, in the back, paddled hard on the right too, because he was not going to change sides just because she had started first. The canoe turned in a slow circle. Their parents' canoe was already a small red spot near the island.
+"You are doing it wrong," Maya said. "You are doing it wrong," Félix answered. They made two more circles. A duck passed them.
+The wind came up, and small waves began to slap the side of the boat. Maya stopped paddling. She was tired, and for the first time, the shore looked far away. Félix had stopped too.
+"Okay," he said. "You call it." Maya looked back, surprised. "Left," she said. He switched sides. "Now together. One. Two." The canoe hesitated, then moved forward in a line as straight as a ruler.
+They reached the island twenty minutes after their parents. Their father looked at his watch and raised an eyebrow. "We took the scenic route," Félix said, and Maya laughed so hard that she nearly dropped her paddle.`,
+[['Why did the canoe turn in circles?','Both of them were paddling on the same side.','The wind was pushing them away from the island.','Félix had stopped paddling to annoy his sister.','The green canoe was heavier than the red one.'],
+['What made them finally cooperate?','They were tired, and the situation was getting serious.','Their parents shouted instructions from the island.','Maya apologized for telling Félix he was wrong.','A duck showed them the way to the island.'],
+['What does Félix\'s joke at the end show?','The two of them are on the same side again.','He is still angry about the lost time.','He wants to hide the truth from his father.','He thinks Maya paddled badly on purpose.']],
+['Copy ONE sentence from the text that shows Félix chose to let Maya lead.','you call it'],
+{to:'your brother or sister',q:'Tell about a time when you and someone in your family had to stop arguing to get something done. Who took the first step?',tips:['What were you arguing about?','What made the argument useless?','What happened when you worked together?'],names:'together'});
+T('The Promise',`"I will be back by five," Jacob had said. It was 4:40, and he was on the wrong side of town with a basketball under his arm.
+His little sister's dance show started at 5:30. She was seven, she had the smallest part in the whole show, a snowflake with no lines, and she had asked him four times if he was coming. He had promised without really listening.
+The game was tied. His friends needed a fifth player. "Just ten more minutes," Noah said. "She will not even notice. There will be fifty snowflakes."
+Jacob bounced the ball twice. It was true that she might not notice. It was also true that she had drawn him a ticket with a purple marker, with a seat number on it: row one, seat one. It was in his back pocket.
+He threw the ball to Noah. "Play four against five," he said, and ran. He missed one bus and caught the next. He came through the gym doors at 5:34, red and out of breath, while the snowflakes were already on stage.
+Every seat in row one was taken. He stood against the wall. The smallest snowflake was looking at the audience instead of at her feet, searching. Then she saw him. She forgot to spin, waved with her whole arm and nearly knocked over the snowflake beside her.
+It was the best mistake in the show.`,
+[['Why was the decision hard for Jacob?','His friends needed him, and his sister might not notice.','He did not know where the dance show was taking place.','His parents had told him to stay at the basketball court.','He had lost the ticket that his sister had drawn for him.'],
+['Why does the author mention the hand-drawn ticket?','It shows how much his being there mattered to her.','It proves that the show was sold out that evening.','It explains why Jacob could not find a seat.','It shows that his sister was good at drawing.'],
+['Why is her wave called "the best mistake in the show"?','It showed her joy at seeing that he had come.','It made the audience laugh at the snowflakes.','It helped the other dancers remember their steps.','It proved that she had not practised enough.']],
+['Copy ONE sentence from the text that shows his sister was hoping to see him.','searching'],
+{to:'a friend who says small promises do not matter',q:'Tell about a promise that was hard to keep, or one that somebody kept for you. Why did it matter?',tips:['What was the promise, and who was waiting?','What made it difficult?','What would have happened if it had been broken?'],names:'promise'});
+T('The Bake Sale',`The grade eight class needed four hundred dollars for the trip to Québec City, and the bake sale was their last chance. Rosalie was in charge of prices. She loved numbers, and she had made a perfect table: brownies two dollars, cookies one dollar, lemon squares three.
+By eleven o'clock, the table was almost empty, and the money box was full of coins. Rosalie counted it twice. One hundred and twelve dollars. She felt sick. They had sold nearly everything, and they were not even close.
+"That is impossible," said Antoine, who had baked ninety cookies with his grandmother. Rosalie checked her table again. Then she saw it. She had forgotten to count what the ingredients had cost. At her prices, the class was earning almost nothing on each cookie.
+She wanted to hide under the table. Instead, she told the others, quickly, before she could change her mind. Nobody shouted. Antoine scratched his head. "We still have the afternoon," he said. "And we still have a kitchen at my place."
+They baked again at noon, six of them in one small kitchen. Rosalie made a new table with new prices, and this time Antoine's grandmother checked it. They sold everything by four.
+The final count was four hundred and nine dollars. On the bus to Québec City, Rosalie was given a new title: Minister of Finance. She accepted it with a bow.`,
+[['What mistake had Rosalie made?','Her prices did not cover the cost of the ingredients.','She had counted the coins in the money box wrongly.','She had forgotten to bring enough brownies to sell.','She had written the wrong date on the posters.'],
+['How did the class react when she told them?','They stayed calm and looked for a solution.','They blamed her and chose a new leader.','They decided to cancel the school trip.','They asked the teacher to fix the prices.'],
+['What does the title "Minister of Finance" show?','The class can joke about the mistake and still trusts her.','The class wants her to pay back the missing money.','The class thinks she should never count money again.','The class believes Antoine\'s grandmother did the work.']],
+['Copy ONE sentence from the text that shows Rosalie was ashamed of her mistake.','hide under the table'],
+{to:'your class',q:'Tell about a mistake that you made in a group (a team, a class, a family project). What did you do next, and how did the others react?',tips:['What was the mistake, and when did you notice it?','Did you tell the others, and how?','How was the problem solved?'],names:'mistake group'});
+T('The Fishing Trip',`Léo's grandfather fished the way other people pray: in silence, before sunrise, and without expecting an answer. Léo, who was thirteen and had been promised "an adventure," sat in the boat and looked at the fog.
+After one hour, nothing had happened. After two hours, nothing had happened twice. Léo had eaten both sandwiches, counted the ducks and checked his phone, which had no signal. "When do the fish come?" he asked. His grandfather shrugged. "When they come."
+Léo sighed loudly. He wondered how anyone could enjoy this. Then, because there was nothing else to do, he started to look. The fog was lifting off the water in thin white ribbons. A heron stood at the edge of the lake like a grey statue. Somewhere behind them, a fish jumped, and the circles spread out slowly until they touched the boat.
+He did not notice when he stopped being bored.
+At ten o'clock, his line moved. He pulled too early, and the fish escaped. His grandfather laughed for the first time that morning. "Everybody loses the first one," he said. "I lost mine in 1961."
+They caught nothing all day. In the car, Léo's mother asked how it had been, and she was ready to say sorry. "Can we go again next Saturday?" Léo said. His grandfather looked out of the window so that nobody could see his face.`,
+[['How did Léo feel during the first two hours?','Bored and impatient.','Calm and curious.','Cold and frightened.','Proud and excited.'],
+['What changed Léo\'s mood?','He began to pay attention to the lake around him.','He finally caught a large fish at ten o\'clock.','His grandfather started telling him funny stories.','His phone found a signal in the middle of the lake.'],
+['Why did the grandfather look out of the window at the end?','He was moved and did not want to show it.','He was disappointed that they had caught nothing.','He was looking for a better lake for next time.','He was angry that Léo had lost the first fish.']],
+['Copy ONE sentence from the text that shows Léo\'s mother expected him to have hated the day.','ready to say sorry'],
+{to:'a friend who is always on his phone',q:'Describe a time when you had to wait or do "nothing" for a long time, and something unexpected happened. Make your friend see the place.',tips:['Where were you, and why were you bored?','What did you start to notice?','Would you do it again?'],names:'wait time'});
+T('The Shortcut',`The trail to the lookout was marked with blue triangles, and it took two hours. According to Zack, the shortcut took forty-five minutes. He had seen it on a hiking app, a thin grey line that went straight up the hill.
+"The grey lines are not real trails," said his cousin Amélie, who had the paper map. "They are where somebody walked once." Zack rolled his eyes. He was a year older, and his phone had more battery.
+The first fifteen minutes were easy. Then the path became a stream bed full of wet rocks. Then it became nothing at all. Zack's app showed a blue dot in the middle of a green square. The grey line had disappeared from the screen along with the signal.
+Amélie did not say "I told you." She unfolded her map on a rock and found the stream they had followed. "If we keep the sun on our left and go up, we must cross the blue trail," she said. "It runs along the top of the hill."
+It took them an hour of climbing through branches. Zack tore his sleeve and said nothing. When the first blue triangle appeared on a tree, he touched it with his whole hand.
+At the lookout, their uncle asked which way they had come. "The long way," Zack said. He handed Amélie the last granola bar. Then he asked her to show him how to read the brown lines on the map.`,
+[['Why did Zack want to take the shortcut?','His app showed that it was much faster.','Amélie had lost the trail on her paper map.','The blue trail was closed that afternoon.','Their uncle had recommended it to them.'],
+['How did Amélie find the way back?','She used the map, the stream and the position of the sun.','She climbed a tree and saw the lookout from the top.','She waited until the phone signal came back.','She followed the footprints of other hikers.'],
+['What shows that Zack changed his attitude?','He asked Amélie to teach him to read the map.','He told his uncle that the app was wrong.','He promised never to go hiking again.','He gave his phone to Amélie for the way down.']],
+['Copy ONE sentence from the text that shows Zack was relieved to find the real trail.','whole hand'],
+{to:'a friend who trusts only his phone',q:'Tell about a time when a "faster way" turned out to be slower (a shortcut, a trick, a quick solution). What did it teach you?',tips:['What was the shortcut, and why did it look good?','Where did it go wrong?','What do you do differently now?'],names:'shortcut way fast'});
+T('The Garage Band',`The band had three members, two songs and one problem: Olivia. She was the singer, she was Tristan's best friend, and she could not stay in tune.
+They had been practising in Tristan's garage since September for the school talent show. Simone, the drummer, had said it first, quietly, after Olivia went home. "We sound good until she starts." Tristan had defended her. But he had recorded the last practice on his phone, and when he listened to it alone, he knew that Simone was right.
+He did not sleep well for three nights. He could say nothing, and they would be laughed at in front of four hundred people, Olivia most of all. Or he could tell her, and maybe lose his best friend.
+On Thursday, he played her the recording. He did not explain. Olivia listened to the whole song with her arms crossed. At the end, she was quiet for a while. "I sound like a cat in a dryer," she said. Tristan did not dare to laugh. Then she laughed first.
+"I always wanted to play bass anyway," she said. "It has only four strings. How hard can it be?" It was very hard. She practised until her fingers hurt.
+At the talent show, Simone sang from behind the drums, and Olivia played eleven notes, all of them right. They came third. Olivia framed the certificate and hung it in the garage.`,
+[['What was Tristan\'s difficult choice?','To tell his friend the truth or to protect her feelings.','To play the drums or to play the bass guitar.','To practise in the garage or to practise at school.','To enter the talent show or to wait another year.'],
+['Why did Tristan play the recording without explaining?','He wanted Olivia to hear the problem for herself.','He had promised Simone that he would say nothing.','He hoped that Olivia would not notice anything.','He was too angry to speak to her that day.'],
+['How did Olivia react to the truth?','She accepted it with humour and found a new role.','She left the band and never spoke to Tristan again.','She refused to believe that the recording was real.','She asked Simone to give her singing lessons.']],
+['Copy ONE sentence from the text that shows Tristan was worried about the decision.','did not sleep well'],
+{to:'a friend',q:'Is it better to tell a friend a hard truth or to stay silent? Use Tristan\'s story and an example of your own.',tips:['What could Tristan lose in each case?','How did he tell her, and why did it work?','When did somebody tell YOU a hard truth?'],names:'friend truth olivia tristan',facts:['tune|sing','record|phone','garage|september','four hundred|laugh','bass|four strings|finger','third|certificate|eleven notes','simone|drum','cat|dryer','three nights|sleep']});
+T('The Rival',`For two years, Daniel had lost to the same girl. Her name was Chloé Tran, she played for the club across the river, and she beat him in every final with the same calm face.
+He studied her games at night. He knew her favourite openings better than his own. His coach said that this was not healthy. Daniel said that it was research.
+At the provincial championship, they were both eliminated early, on the same afternoon. Daniel found a quiet table in the hallway to be miserable in peace. Chloé was already sitting there, staring at a pocket chess set.
+"Rook to e1," she said, without looking up. "I had rook to e1, and I played the bishop. I saw it on the way to the washroom." Daniel looked at the position. He had made almost the same mistake in his own game. Before he could stop himself, he sat down and showed her.
+They analyzed until the building closed. She was faster than he was at tactics. He was better at endgames, and she asked him three questions about rook endings and wrote the answers in a notebook. At the door, she said, "I study your games too, you know. You are the only one who makes me nervous."
+They still play each other in finals. Daniel has now won two of them. But on Sunday evenings, they meet online and train together, and both of their coaches have stopped complaining.`,
+[['How did Daniel feel about Chloé at the beginning?','She was an opponent he badly wanted to beat.','She was a friend from his own chess club.','She was a weak player he did not respect.','She was a coach he secretly admired.'],
+['What brought them together at the championship?','They had both lost and made similar mistakes.','Their coaches asked them to analyze together.','They were paired against each other in round one.','Chloé needed help to find the washroom.'],
+['What did Daniel learn from this meeting?','A rival can make you better if you work with her.','Studying an opponent\'s games is a waste of time.','Endgames are less important than tactics.','It is easier to win when the rival is absent.']],
+['Copy ONE sentence from the text that shows Chloé respected Daniel as a player.','makes me nervous'],
+{to:'your chess coach',q:'Do you have a rival (in chess, at school, in sport)? Explain what this person gives you that a friend cannot.',tips:['Who is the rival, and why this person?','What do you feel when you lose to them, and when you win?','What could you learn if you trained together?'],names:'rival chess play'});
+T('The Spelling Bee',`There were two spellers left on the stage: Henri, who had won last year, and a grade six girl named Aïsha, who was standing on a box to reach the microphone.
+Henri's word was "rhythm." He spelled it in three seconds. Aïsha's word was "necessary." She closed her eyes. "N-E-C-E-S-S-A-R-Y," she said, and the judge nodded. It went on like this for six rounds. The audience had stopped coughing.
+Then the judge said, "Henri. Your word is 'embarrass.'" Henri smiled. He knew this one. "E-M-B-A-R-A-S-S," he said quickly. Two judges nodded. The third was looking at her notes and nodded a second later. "Correct."
+Henri's stomach turned cold. He had said one R. He had heard himself say it. The word had two.
+He could feel four hundred people looking at him. Aïsha was already walking to the microphone for her next word. If she missed it, he would win again, and his name would go on the trophy for the second time.
+"Excuse me," Henri said into the microphone. His voice cracked. "I think I spelled it wrong. I said one R."
+The judges listened to the recording. He was right. Aïsha spelled "embarrass" correctly, then "conscience," and won. She had to stand on the box again to shake his hand. In the photo in the school newspaper, it is hard to tell which of them looks happier.`,
+[['Why did Henri\'s "stomach turn cold"?','He realized that the judges had missed his mistake.','He did not know how to spell his next word.','He was afraid of speaking into the microphone.','He saw that Aïsha was a better speller than he was.'],
+['What did Henri have to lose by speaking?','A second victory and his name on the trophy.','His place in the school newspaper photo.','The respect of the judges and the audience.','His friendship with the younger girl, Aïsha.'],
+['What does the last sentence suggest?','Henri was proud of what he had done, even without the prize.','Aïsha was not really happy about the way she won.','The photographer took the picture at the wrong moment.','Henri was hiding his anger behind a big smile.']],
+['Copy ONE sentence from the text that shows speaking up was hard for Henri.','voice cracked'],
+{to:'the readers of the school newspaper',q:'Write the short article that goes with the photo of Henri and Aïsha. Tell what happened and why it mattered more than the result.',tips:['What happened on stage?','What did Henri do, and what did it cost him?','What should readers remember?'],names:'henri aisha spell word',facts:['embarrass|one r|two','judge|record','trophy|last year|second','microphone|box','four hundred|audience','necessary|rhythm|conscience','photo|newspaper','six rounds']});
+T('The Night Shift',`Camille had always thought that her mother's job was boring. "I work at the hospital laundry," her mother said when people asked, and then she changed the subject.
+On the last Friday of the holidays, the babysitter cancelled, and Camille had to go along for the night shift. She brought a book and a bad mood.
+The laundry was in the basement. It was as big as a gym, hot as a summer afternoon and so loud that people talked with their hands. Mountains of white sheets moved along the ceiling on hooks. Her mother, in a blue uniform, stood at the end of a machine as long as a bus and folded sheets faster than Camille could count them.
+At two in the morning, a red light started to flash. Her mother read a screen, pulled on gloves and ran. An entire floor needed clean bedding in twenty minutes: there had been an accident on the highway, and the emergency room was filling up. Six people worked without a word. Camille was given a cart and told where to push it.
+In the elevator, a nurse took the cart from her. "Tell them downstairs they saved us again," she said.
+They drove home at sunrise. Her mother fell asleep at a red light for one second. Camille looked at her tired hands on the steering wheel. The next time somebody asked, she answered first. "My mom works at the hospital," she said. "They cannot run it without her."`,
+[['What did Camille think of her mother\'s job at first?','She found it dull and not worth talking about.','She believed it was dangerous and too tiring.','She hoped to do the same work one day.','She thought it was the best job in the hospital.'],
+['What changed her opinion?','She saw how much the hospital depended on the laundry.','Her mother explained the machines to her in detail.','A doctor gave her mother a prize during the night.','She read about hospital work in the book she brought.'],
+['Why does Camille "answer first" at the end?','She is now proud of what her mother does.','She wants to stop her mother from talking.','She is afraid that her mother will lie.','She thinks her mother is too tired to speak.']],
+['Copy ONE sentence from the text that shows how noisy the laundry was.','talked with their hands'],
+{to:'a classmate',q:'Describe the work of an adult you know (a parent, a neighbour, a coach) that most people do not notice. Show why it matters.',tips:['What does this person do, exactly?','What would happen if nobody did it?','What did you not understand about it before?'],names:'work job'});
+T('The Wrong Trophy',`The email arrived on a Monday: "Congratulations to Nathan Roy, winner of the regional math contest." His mother printed it. His father put it on the fridge. His grandmother called from Rimouski.
+Nathan read the results three times. He had finished the contest twenty minutes early, and he had been almost sure about every answer except the last two. First place was possible. Still, something bothered him. The email said that the winner attended École des Sources. Nathan went to École du Sommet.
+He searched the list of participants. There was another Nathan Roy, from a town two hours away. It took him one more minute to find his own real result, lower on the page: eleventh.
+He sat on his bed for a long time. Eleventh out of three hundred was good. It was the best he had ever done. But it was not what was on the fridge.
+At dinner, his father raised a glass of apple juice "to the champion." Nathan put down his fork. "It is not me," he said. "It is a different Nathan Roy. I came eleventh." The kitchen was silent. Then his grandmother, who was still on the phone, on speaker, said, "Eleventh out of how many?"
+"Three hundred."
+"Then somebody print THAT," she said.
+The new page is still on the fridge. The other Nathan Roy got a polite email from a stranger, congratulating him on a great contest.`,
+[['How did Nathan discover the mistake?','The winner\'s school in the email was not his own.','His teacher told him that the email was wrong.','His grandmother noticed the error on the phone.','The other Nathan Roy wrote to him about it.'],
+['Why was it hard for Nathan to tell the truth?','His whole family was already celebrating.','He was afraid of losing his real result.','His father had promised him a reward.','He did not know the other boy\'s address.'],
+['What does the grandmother\'s reaction show?','She is proud of his real result.','She is disappointed in the school.','She did not understand what he said.','She thinks the contest was unfair.']],
+['Copy ONE sentence from the text that shows Nathan knew his real result was something to be proud of.','best he had ever done'],
+{to:'your grandmother or grandfather',q:'Tell about a result that you are proud of, even though it was not first place. Explain why it matters to you.',tips:['What was the result, and what did it take?','Who noticed, and what did they say?','Why is it worth more than it looks?'],names:'result place'});
+T('The Last Bus',`The last bus from the arena left at 9:10. At 9:14, Lucas was standing at the stop with his hockey bag, watching its red lights get smaller.
+He was not really worried. He had his phone, and his father could come in twenty minutes. Then he saw that he was not alone. An old woman was sitting on the bench with two shopping bags, looking at the schedule on the post as if it might change.
+"That was the last one," Lucas said. She nodded. She had no phone. She lived in the seniors' building on Victoria Street, she said, which was not far by bus and very far on foot, with her hip.
+Lucas called his father. Then he did something that surprised him. "Can we drive a lady home too? She missed the bus." There was a short silence on the line. "Of course," his father said.
+While they waited, she told him that she had played hockey herself, on a frozen river in Abitibi, with her five brothers, in 1958. She had been the goalie because nobody else wanted to be. "I stopped everything," she said. "I had no choice. They shot very hard."
+His father carried her bags to her door. In the car, Lucas was quiet. "She was a goalie," he finally said. "In 1958. With no mask." His father smiled at the road. Lucas decided that he would look for her at the bus stop next week, to hear the rest.`,
+[['Why was Lucas not worried about missing the bus?','He could call his father to pick him up.','He lived only a few minutes from the arena.','He knew that another bus would come soon.','He enjoyed walking home with his hockey bag.'],
+['Why could the old woman not simply walk home?','It was too far for her because of her hip.','She was afraid of walking alone at night.','She did not remember the way to her building.','Her shopping bags were too heavy to lift.'],
+['What does the ending show about Lucas?','He has become curious about a person he almost ignored.','He feels guilty about making his father drive so far.','He wants to become a goalie like the old woman.','He plans to miss the bus again on purpose.']],
+['Copy ONE sentence from the text that shows Lucas was not used to offering help to strangers.','surprised him'],
+{to:'a friend',q:'Tell about an older person who surprised you with a story from their life. What did you learn about them, and about yourself?',tips:['Who was the person, and what did you think of them before?','What did they tell you?','Did it change the way you see older people?'],names:'old story'});
+T('Forty Litres of Sap',`Every spring, for a few short weeks, the forests of Québec produce something that exists almost nowhere else. When the nights are still freezing but the days are warm, the sap inside the sugar maples begins to move. This is the moment the producers have been waiting for.
+Maple sap does not look like syrup at all. It is clear, thin and only slightly sweet, like water with a little sugar in it. To turn it into syrup, most of the water must be boiled away. It takes about forty litres of sap to make a single litre of syrup, which explains why real maple syrup is expensive.
+The Indigenous peoples of northeastern North America were the first to collect the sap. They cut the bark, caught the liquid in wooden containers and heated it to make sugar. European settlers learned the method from them. For generations, families hung metal buckets on the trees and emptied them by hand. Today, most producers use plastic tubes that carry the sap directly from thousands of trees to the sugar shack.
+Québec now makes about seventy percent of all the maple syrup in the world. The season is short, however, and it depends completely on the weather. If spring comes too fast and the nights stop freezing, the sap stops flowing, and the harvest is over.`,
+[['What weather is needed for the sap to flow?','Freezing nights followed by warm days.','Several weeks of heavy spring rain.','Warm nights and very hot days.','A long period of deep snow.'],
+['Why is real maple syrup expensive?','A large amount of sap makes only a little syrup.','The plastic tubes are difficult to install.','Sugar maples grow only in one small forest.','The sap must travel a long way to the stores.'],
+['How has the collection of sap changed?','Tubes have replaced most of the buckets.','Machines now cut the bark of the trees.','The sap is no longer boiled at all.','Producers collect it in summer instead.']],
+['Copy ONE sentence from the text that shows who first taught Europeans to make maple sugar.','learned the method'],
+{to:'a visitor from another country',q:'Explain to a visitor why maple syrup is special and why a bottle costs so much. Use facts from the text and make the visitor want to taste it.',tips:['When and how is the sap collected?','Why does it take so much work?','What surprises people most?'],names:'maple syrup sap',facts:['forty|40|litre','freez|night|warm|spring','indigenous|settler|bark','bucket|tube|shack','seventy|70|percent|world','boil|water|clear|thin','weather|season|short']});
+T('Lights in the Northern Sky',`On some winter nights in northern Canada, the sky seems to come alive. Green curtains of light wave slowly above the trees, and sometimes pink or purple edges appear. These are the northern lights, also called the aurora borealis. For thousands of years, people have invented stories to explain them. The real explanation begins 150 million kilometres away.
+The Sun constantly throws tiny charged particles into space. This stream is called the solar wind, and it reaches the Earth in two or three days. Fortunately, our planet is protected by a magnetic field, which pushes most of the particles away. Near the North and South Poles, however, the field guides some of them down into the atmosphere.
+About one hundred kilometres above the ground, the particles crash into the gases of the air. Each crash gives a little energy to a gas atom, and the atom releases that energy as light. Oxygen produces the green colour that we see most often. Nitrogen adds blue and purple.
+Because the lights form near the poles, the best places to see them are far to the north, such as Yukon, Nunavik or northern Scandinavia. A dark sky far from city lights is necessary. When the Sun is especially active, though, the aurora can sometimes be seen much farther south, even from southern Québec.`,
+[['Where do the particles that cause the aurora come from?','From the Sun.','From the Moon.','From the oceans.','From the clouds.'],
+['Why do the northern lights appear mostly near the poles?','The magnetic field guides particles into the air there.','The air is much colder and thinner near the poles.','The nights are longer and darker in the far north.','The Sun is closer to the poles than to the equator.'],
+['What decides the colour of the lights?','The kind of gas that the particles hit.','The temperature of the winter air.','The speed of the wind near the ground.','The time of night when they appear.']],
+['Copy ONE sentence from the text that explains how the Earth is protected from the solar wind.','protected by a magnetic field'],
+{to:'a younger cousin who thinks the northern lights are magic',q:'Explain the northern lights to a ten-year-old. Keep the wonder, but tell the truth.',tips:['Where does it all start?','What happens above our heads?','Where and when can you see them?'],names:'light aurora sky northern',facts:['sun|solar wind|particle','magnetic|field|pole','oxygen|green','nitrogen|blue|purple','hundred kilomet|atmosphere|gas|atom','yukon|nunavik|north|dark','two or three days|150 million']});
+T('The Engineer with Orange Teeth',`The beaver is the national animal of Canada, and it has earned the title. No other animal, except humans, changes its environment so much.
+A beaver's most important tools are its four front teeth. They are orange because they contain iron, which makes them extremely hard, and they never stop growing. With them, a beaver can cut down a small tree in a few minutes. It eats the bark and uses the branches as building material.
+Beavers build dams across streams with branches, stones and mud. The dam holds back the water and creates a pond. This is not an accident: the pond is the beaver's protection. In the middle of it, the family builds a lodge, a kind of round house made of sticks. The only entrances are under the water, so wolves and coyotes cannot get in. Inside, above the water level, there is a dry room where the family sleeps.
+The pond also helps many other species. Frogs, ducks, fish and insects move in, and moose come to eat the water plants. In dry summers, beaver ponds keep water in the landscape, and they can even slow down forest fires.
+Beavers were almost hunted to extinction for their fur. Today, there are millions of them again, and scientists sometimes bring them back to damaged valleys on purpose, to let them repair the land.`,
+[['Why are a beaver\'s teeth orange?','They contain iron, which makes them hard.','They are stained by the bark that it eats.','They are covered with mud from the dams.','They change colour as the animal gets old.'],
+['Why do beavers build dams?','To create a pond that protects their home.','To catch the fish that swim down the stream.','To stop other beavers from entering the area.','To store the branches that they eat in winter.'],
+['Why do scientists bring beavers back to some valleys?','Their ponds help to restore damaged land.','Their fur has become valuable again.','They keep wolves and coyotes away.','They cut down trees that are too old.']],
+['Copy ONE sentence from the text that explains why predators cannot enter the lodge.','under the water'],
+{to:'a farmer who wants to remove the beavers from his stream',q:'A farmer is angry because beavers have flooded a corner of his field. Explain what the beavers are doing and why he might want to keep them.',tips:['What do beavers build, and why?','Who else benefits from the pond?','What could the farmer lose if they go?'],names:'beaver pond dam',facts:['teeth|iron|orange','dam|branch|mud|stone','lodge|entrance|under','frog|duck|fish|moose|species','fire|dry|water in the landscape','fur|hunt|extinct','wolf|coyote|protect']});
+T('Why the Sea Is Salty',`Rain is fresh water. Rivers are fresh water. Yet all rivers flow into the sea, and the sea is salty. Where does the salt come from?
+The answer is: from the land. Rainwater is very slightly acidic, and as it runs over rocks, it dissolves tiny amounts of minerals. Rivers carry these minerals to the ocean. There is so little of them in river water that we cannot taste them.
+In the ocean, something different happens. The Sun heats the surface, and water evaporates into the air to form clouds. But only the water leaves. The minerals stay behind. The clouds drop fresh rain on the land, the rain flows back to the sea with a new load of minerals, and the cycle begins again. Over hundreds of millions of years, the salt has slowly built up.
+Today, a litre of seawater contains about thirty-five grams of salt, which is roughly two tablespoons. Some places are saltier than others. The Dead Sea, between Israel and Jordan, has no exit: water arrives and can leave only by evaporation. As a result, it is almost ten times saltier than the ocean. Swimmers there float without any effort, and almost nothing can live in the water.
+Lakes like the Great Lakes stay fresh because rivers carry their water, and their minerals, out to the sea.`,
+[['Where does the salt in the sea come from?','From minerals that rain dissolves out of rocks.','From the clouds that form above the ocean.','From the fish and plants that live in the water.','From the sand at the bottom of the sea.'],
+['Why does the salt build up in the ocean?','Water evaporates, but the minerals stay.','Rivers bring more salt every winter.','The Sun turns fresh water into salt.','Rain is saltier over the sea than on land.'],
+['Why is the Dead Sea so salty?','Water can leave it only by evaporation.','It is fed by rivers that are already salty.','It is much deeper than the ocean.','People have added salt to it for centuries.']],
+['Copy ONE sentence from the text that explains why the Great Lakes are not salty.','stay fresh'],
+{to:'your little sister Liza',q:'A five-year-old asks: "Why is the sea salty if the rain is not?" Write the answer you would give, simple but true.',tips:['Where does the salt start its trip?','What happens when the Sun heats the sea?','Which example will she remember?'],names:'salt sea water',facts:['rock|mineral|dissolv','river','evaporat|cloud|sun','thirty-five|35|tablespoon|gram','dead sea|float|ten times','great lakes|fresh','million|years|built up']});
+T('Six Dots',`Louis Braille was born in 1809 in a small French village. His father made saddles and harnesses, and little Louis loved to play in the workshop. One day, when he was three years old, a sharp tool slipped and injured his eye. The infection spread to the other eye, and by the age of five he was completely blind.
+At that time, blind children almost never went to school. Louis was lucky: his parents and a local priest helped him, and at ten he was sent to a special school in Paris. The school had a few books with large raised letters, but they were heavy, slow to read and impossible to write.
+When Louis was twelve, a former soldier named Charles Barbier visited the school. He had invented a code of raised dots so that soldiers could read messages in the dark. It was complicated, but Louis saw immediately what it could become. For three years, he worked on it at night, after his lessons. At fifteen, he had a system in which every letter was made of no more than six dots, small enough to be felt with one fingertip.
+The other students loved it. The teachers, who could see, did not, and for years the system was forbidden at the school. France officially accepted it only in 1854, two years after Braille's death. Today, his six dots are used in almost every language on Earth.`,
+[['How did Louis Braille become blind?','An accident in his father\'s workshop led to an infection.','He was born with a serious illness of the eyes.','He was wounded as a young soldier in the army.','He read too many books in a very dark school.'],
+['What was wrong with the books at the school in Paris?','They were heavy and slow to read, and nobody could write that way.','They were written in a code that only soldiers could understand.','They were too expensive for the school to buy for the students.','They had dots that were too small to be felt with a finger.'],
+['Why was Braille\'s system forbidden for years?','The teachers, who were not blind, did not like it.','The students found it too difficult to learn.','Charles Barbier said that the idea was his own.','The government wanted to use it for the army.']],
+['Copy ONE sentence from the text that shows how young Braille was when he finished his system.','at fifteen'],
+{to:'a classmate who complains that school is useless',q:'What does the story of Louis Braille teach about education and stubbornness? Convince a classmate who is not interested.',tips:['What was life like for blind children then?','What did Braille do, and how old was he?','Who was against him, and who was right?'],names:'braille blind dot school',facts:['1809|three years old|workshop|tool','five|blind|infection','paris|school|ten','barbier|soldier|dark','six dots|fingertip|fifteen','teacher|forbidden','1854|death|language']});
+T('The Marathon of Hope',`On April 12, 1980, a young man dipped his artificial leg in the Atlantic Ocean at St. John's, Newfoundland, and started to run west. His name was Terry Fox, and he was twenty-one years old. Three years earlier, doctors had removed most of his right leg because of bone cancer.
+In the hospital, Terry had seen children suffering from the same disease, and he could not forget them. He decided to run across Canada to raise money for cancer research. He called his run the Marathon of Hope.
+He ran about forty-two kilometres every day, the length of a full marathon, on one real leg and one made of metal. At first, almost nobody noticed him. Cars passed without slowing down. But as he moved through Québec and Ontario, crowds began to wait for him beside the road, and donations poured in.
+After 143 days and 5,373 kilometres, near Thunder Bay, Terry had to stop. The cancer had returned, this time in his lungs. He died the following June, one month before his twenty-third birthday.
+He did not reach the Pacific Ocean, but his run did not end. Every September, millions of people in Canada and around the world take part in the Terry Fox Run. Together, they have raised hundreds of millions of dollars for the research that he believed in.`,
+[['Why did Terry Fox decide to run across Canada?','He wanted to raise money for cancer research.','He wanted to become a famous marathon runner.','His doctors told him that running would cure him.','He wanted to test a new kind of artificial leg.'],
+['How did people react at the beginning of his run?','Most of them paid no attention to him.','Large crowds followed him from the first day.','Many drivers tried to stop him for his safety.','Newspapers wrote about him in every city.'],
+['What does "his run did not end" mean?','Other people continue what he started.','He finished the run after getting better.','His family completed the distance for him.','The road he ran on was named after him.']],
+['Copy ONE sentence from the text that shows why Terry had to stop running.','cancer had returned'],
+{to:'a student from another country who has never heard of Terry Fox',q:'Explain who Terry Fox was and why Canadian schools still run for him every September.',tips:['What did he decide to do, and why?','What made it so difficult?','What is left of his run today?'],names:'terry fox run cancer',facts:['1980|april|st\\. john|atlantic','leg|artificial|metal','forty-two|42|marathon','143|5,373|5373|thunder bay','lung|returned|june|died','september|million|research','hospital|children']});
+T('How Your Phone Knows Where You Are',`When a blue dot shows your position on a map, your phone is not sending a message to space. It is only listening.
+About thirty GPS satellites circle the Earth at a height of twenty thousand kilometres. Each one carries an extremely precise atomic clock, and each one repeats the same simple message again and again: "I am satellite number so-and-so, I am here, and the time is exactly this."
+The message travels at the speed of light, but it still needs a tiny fraction of a second to reach the ground. Your phone compares the time in the message with the time it arrives. From the delay, it calculates how far away the satellite is.
+One distance is not enough. It tells the phone only that it is somewhere on a huge circle. With a second satellite, the possibilities shrink, and with a third, only one point on the ground remains. A fourth satellite is used to correct the phone's own clock, which is much less exact than the ones in space.
+The whole system depends on timing. An error of one millionth of a second would put your blue dot about three hundred metres from where you really are. This is why the satellite clocks are so precise that they would lose less than one second in thousands of years.`,
+[['What does the phone do to find its position?','It measures how long the satellite signals take to arrive.','It sends its address to the nearest GPS satellite.','It takes a picture of the ground and compares maps.','It asks other phones nearby where they are located.'],
+['Why does the phone need several satellites?','One distance alone does not give a single point.','Each satellite covers only one country.','Some satellites are too slow to answer.','The signals are too weak to use one at a time.'],
+['Why must the satellite clocks be so precise?','A tiny error in time becomes a large error in distance.','The satellites must all turn at exactly the same speed.','The phone uses them to show the time of day.','The messages would otherwise arrive in the wrong order.']],
+['Copy ONE sentence from the text that shows the phone does not transmit anything to the satellites.','only listening'],
+{to:'your grandmother',q:'Your grandmother asks how the phone "knows" where she is. Explain it without difficult words, with an example from daily life.',tips:['What do the satellites say?','What does the phone do with the messages?','Why are four satellites needed?'],names:'phone satellite gps',facts:['thirty|30|satellite','atomic|clock','speed of light|delay|fraction','circle|second satellite|third|fourth|four','three hundred|300|millionth','twenty thousand|20,000|height','listen']});
+T('The Snowflake Man',`Wilson Bentley was a farmer's son from Vermont who was fascinated by snow. On his fifteenth birthday, in 1880, his mother gave him an old microscope. He put a snowflake under it and saw a tiny six-sided star, more delicate than anything he had ever seen. He tried to draw it, but it always melted before he had finished.
+It took him years to find a solution. He attached a camera to the microscope and worked in an unheated shed, catching each flake on a piece of black velvet and holding his breath so that it would not melt. In January 1885, at the age of nineteen, he took the first photograph of a single snow crystal.
+He did not stop. Over the next forty-six years, he photographed more than five thousand of them. His neighbours thought that he was a little crazy. Scientists, however, used his pictures to understand how snow is formed.
+A snowflake begins as a tiny drop of water that freezes around a speck of dust high in a cloud. Because of the shape of water molecules, the crystal grows with six sides or six arms. Its exact form depends on the temperature and the humidity around it. Since each flake follows its own path through the cloud, each one grows a little differently. This is why Bentley never found two that were exactly alike.`,
+[['Why could Bentley not draw the snowflakes?','They melted before he could finish.','He had no talent for drawing.','His microscope was too weak.','They were too small to be seen.'],
+['What did his neighbours and the scientists think of his work?','The neighbours found it strange, but scientists found it useful.','Both the neighbours and the scientists admired him greatly.','The neighbours helped him, but scientists ignored his pictures.','Both groups believed that he was wasting his time on snow.'],
+['Why does each snowflake have a slightly different form?','Each one meets different conditions on its way down.','Each one freezes around a different kind of dust.','Each one is made of a different number of molecules.','Each one falls from a different height in the sky.']],
+['Copy ONE sentence from the text that shows how carefully Bentley had to work.','holding his breath'],
+{to:'a friend who thinks that hobbies must be "useful"',q:'Was Wilson Bentley wasting his time? Defend your opinion with facts from the text.',tips:['What did he do for forty-six years?','What did other people think?','What came out of it?'],names:'snowflake bentley snow',facts:['microscope|birthday|fifteen','melt','camera|shed|velvet|breath','1885|nineteen|first photograph','five thousand|5,000|forty-six','neighbo|crazy','scientist','six|dust|temperature|humidity|alike']});
+T('The Long Road of Chess',`Chess was not invented by one person on one day. It grew slowly, over about fifteen hundred years, as it travelled from country to country.
+Most historians believe that the game began in northern India around the sixth century. It was called chaturanga, and its pieces represented the four parts of an Indian army: soldiers on foot, horses, elephants and chariots. From India, the game moved to Persia. The Persians gave us two words that every player still uses. "Shah" meant king, and "shah mat" meant "the king is helpless." We say "check" and "checkmate."
+After Arab armies conquered Persia, the game spread across the Muslim world and reached Spain and Italy around the year 1000. The Europeans changed the pieces to match their own society. The elephant became a bishop, and the chariot became a castle, or rook.
+For centuries, the game was slow. The piece beside the king could move only one square at a time, and a game could last for days. Then, around 1475, probably in Spain, players gave this piece a new power. It became the queen, able to cross the whole board in one move, and suddenly attacks could begin almost immediately. People at the time called the new version "the mad queen's chess."
+The rules have hardly changed since then. The game that you play online tonight is the one that was born five hundred years ago.`,
+[['Where do the words "check" and "checkmate" come from?','From Persian words about the king.','From the Indian name of the game.','From a Spanish word for the queen.','From the Arabic word for an army.'],
+['How did Europeans change the game when it arrived?','They gave the pieces names from their own society.','They made the board larger and added new squares.','They removed the elephants and the foot soldiers.','They decided that the king could no longer move.'],
+['Why was the change around 1475 so important?','A powerful queen made the game much faster.','The king was allowed to move two squares.','Players started using clocks for the first time.','The game was finally allowed in Spain.']],
+['Copy ONE sentence from the text that shows chess was very slow before the change.','last for days'],
+{to:'a friend who thinks chess is "just an old board game"',q:'Tell the story of chess so that your friend understands why people have played it for 1,500 years.',tips:['Where did it start, and what did the pieces mean?','How did it change on its way to Europe?','Which change made it the game you play today?'],names:'chess game queen king',facts:['india|chaturanga|sixth','persia|shah|helpless','elephant|bishop|chariot|rook|castle','spain|italy|1000|arab','1475|mad queen|whole board','army|soldier|horse','five hundred|fifteen hundred']});
+T('The City under the Ash',`In the year 79, Pompeii was a busy Roman town of about eleven thousand people, near the Bay of Naples. It had bakeries, theatres, public baths and walls covered with advertisements. Behind the town rose a green mountain called Vesuvius. Nobody was afraid of it. It had been quiet for so long that people did not even know it was a volcano.
+One day that autumn, around noon, the top of the mountain exploded. A column of ash and stones rose more than thirty kilometres into the sky and then began to fall on the town. Many people ran away during the first hours. Others stayed, hoping that it would stop, or tried to protect their houses.
+The next morning, a cloud of burning gas and ash rushed down the mountain at the speed of a train. Nobody in its path survived. When it was over, Pompeii lay under several metres of ash, and within a few generations, even its name was forgotten.
+The town stayed hidden for almost seventeen hundred years. When workers began to dig there in 1748, they found streets, paintings, bread still in the ovens and words written on the walls. The ash that had destroyed the town had also protected it from time. Thanks to this terrible day, we know more about the daily life of ordinary Romans than about almost any other ancient people.`,
+[['Why were the people of Pompeii not afraid of Vesuvius?','It had been quiet so long that they did not know it was a volcano.','They believed that the walls of the town would protect them.','They had already survived several small eruptions before.','The mountain was too far away to be a danger to the town.'],
+['What killed the people who had stayed in the town?','A fast cloud of burning gas and ash.','A flood from the Bay of Naples.','Stones that fell on the first day.','A fire that started in the bakeries.'],
+['Why is Pompeii so valuable to historians?','The ash preserved the details of everyday Roman life.','It was the largest and richest town in the Roman world.','Its people wrote many books about the eruption.','It was rebuilt exactly as it was a few years later.']],
+['Copy ONE sentence from the text that shows the ash had two opposite effects.','also protected it'],
+{to:'a tourist who is about to visit Pompeii',q:'Prepare a tourist for a visit to Pompeii: what happened there, and what should the visitor look for in the streets?',tips:['What was the town like before the eruption?','What happened in two days?','Why can we still see it today?'],names:'pompeii ash town vesuvius',facts:['79|eleven thousand|roman|naples','volcano|quiet|mountain','thirty kilomet|column|stones','gas|cloud|train|morning','1748|seventeen hundred|dig','bread|oven|painting|wall|street','protect|preserv']});
+T('Why a Marathon Is 42.195 Kilometres',`A marathon is exactly 42.195 kilometres long. It is a strange number, and the reason for it is even stranger.
+The race is named after a Greek legend. In 490 BC, a messenger is said to have run from the battlefield of Marathon to Athens to announce a victory, a distance of about forty kilometres. According to the story, he delivered his message and fell down dead.
+When the modern Olympic Games began in Athens in 1896, the organizers created a long race in memory of this legend. It was about forty kilometres long. For the next few Olympics, the distance changed a little each time, depending on the roads of the host city. Nobody thought that it mattered.
+Then came the London Games of 1908. The organizers wanted the race to start at Windsor Castle and to finish in front of the royal box in the stadium, so that the Queen would have a perfect view. Measured this way, the route was 26 miles and 385 yards long, or 42.195 kilometres.
+That race became famous because of its dramatic finish: the leader collapsed several times in the stadium and was helped across the line, and he was later disqualified. The whole world talked about it. In 1921, when officials finally chose one official distance, they simply kept the London number. Since then, every marathon runner has run those extra 195 metres for a queen.`,
+[['Where does the name "marathon" come from?','From a Greek legend about a messenger.','From the name of the first Olympic winner.','From an English word for a long road.','From the stadium built in London in 1908.'],
+['Why was the 1908 race exactly 42.195 km long?','The route was planned to suit the royal family.','The roads around London allowed no other distance.','The runners asked for a longer and harder race.','The Greek legend gave exactly this number.'],
+['Why did officials keep the London distance in 1921?','The 1908 race had become very well known.','The Queen ordered them to keep it.','It was the easiest distance to measure.','All the earlier races had used it too.']],
+['Copy ONE sentence from the text that shows the distance was not fixed in the early Olympics.','changed a little each time'],
+{to:'a friend who is training for a long race',q:'Explain to a runner why the marathon has such a strange distance. Tell it as a good story, with the facts in the right order.',tips:['Where does the race come from?','What happened in London in 1908?','Why did the number stay?'],names:'marathon race distance',facts:['490|greek|messenger|athens|legend','1896|forty','1908|london','windsor|castle|royal|queen|box','26 miles|385|42\\.195|195','collaps|disqualif|finish','1921|official']});
+T('The Race against Death',`In January 1925, children in the small town of Nome, Alaska, began to fall ill with diphtheria, a deadly disease of the throat. The town's only doctor knew that without medicine, an epidemic could kill hundreds of people. The nearest supply of medicine was more than a thousand kilometres away.
+It was the middle of winter. The sea was frozen, so no ship could reach Nome. The few planes of that time had open cockpits and could not fly in such cold. Only one kind of transport remained: dog sleds.
+The medicine was sent by train as far as the railway went. From there, twenty drivers and about one hundred and fifty dogs carried it in a relay, day and night, through a blizzard and temperatures below minus forty. Each team ran its part of the trail and passed the package to the next.
+The most dangerous part was run by a driver named Leonhard Seppala and his lead dog, Togo, who was already twelve years old. They crossed the breaking ice of a frozen bay in the dark. The last part was run by a dog named Balto, who found the trail in a storm when his driver could no longer see it.
+The medicine arrived in five and a half days instead of the usual twenty-five. The epidemic was stopped. Balto became famous, and a statue of him still stands in a park in New York. Today, many people think that old Togo deserved one too.`,
+[['Why was the medicine sent by dog sled?','Ships and planes could not reach Nome in winter.','Dog sleds were faster than the trains of that time.','The doctor did not trust the pilots of the planes.','The town had no harbour and no place to land.'],
+['How was the long distance covered so quickly?','Many teams each ran one part and passed the package on.','One team of the strongest dogs ran without stopping.','The drivers used a new and shorter road across the sea.','The train carried the medicine most of the way to Nome.'],
+['What does the last sentence suggest about Togo?','He did more than he was given credit for.','He was too old to have run so far.','He was less brave than Balto.','He also has a statue in New York.']],
+['Copy ONE sentence from the text that shows how much time the relay saved.','five and a half days'],
+{to:'the mayor of New York',q:'Write to the mayor: should there be a statue of Togo beside the statue of Balto? Defend your opinion with facts.',tips:['What happened in 1925?','What did each dog do?','Who deserves to be remembered, and why?'],names:'dog togo balto medicine sled',facts:['1925|nome|alaska','diphtheria|epidemic|doctor','thousand kilomet|frozen|ship|plane','twenty drivers|150|hundred and fifty|relay','blizzard|minus forty|storm','seppala|togo|twelve|ice|bay','balto|statue|new york','five and a half|twenty-five']});
+T('The Cube That Nobody Could Solve',`In 1974, a Hungarian professor of architecture named Ernő Rubik wanted to help his students understand how objects move in space. He built a small cube out of wood. Its sides were made of smaller blocks that could turn in every direction without the cube falling apart.
+Rubik painted each side a different colour and gave the cube a few turns. The colours mixed. He turned it some more, and then he tried to put it back. He could not. The inventor of the puzzle had no idea how to solve it. It took him about a month of work, alone in his room, to bring every colour home again.
+His students loved the object, and a few years later it was sold in toy stores all over the world. In the early 1980s, more than one hundred million cubes were bought. People solved it on buses, in classrooms and at the dinner table, and books that explained the method became bestsellers.
+The numbers behind the cube are hard to imagine. It can be mixed in more than forty-three quintillion different ways, which is a 43 followed by eighteen zeros. Yet mathematicians have proved, with the help of computers, that every one of these positions can be solved in twenty moves or fewer.
+Humans are not quite that efficient, but they are fast. The best players in the world now solve a mixed cube in less than four seconds, about the time it takes to read this sentence.`,
+[['Why did Rubik build the first cube?','As a teaching tool for his students.','As a toy to sell in stores.','As a gift for his own children.','As a test for mathematicians.'],
+['What is surprising about the first time the cube was mixed?','Its own inventor needed a month to solve it.','It broke apart after only a few turns.','The colours came back by themselves.','A student solved it within a minute.'],
+['What have mathematicians proved about the cube?','Any position can be solved in twenty moves at most.','No human will ever solve it in less than four seconds.','There are exactly one hundred million positions.','Most of its positions cannot be solved at all.']],
+['Copy ONE sentence from the text that shows how popular the cube became.','one hundred million'],
+{to:'a friend who gave up on the Rubik\'s Cube after five minutes',q:'Convince your friend to try the cube again. Use the story of its inventor and the facts from the text.',tips:['How did the inventor do the first time?','What makes the puzzle look impossible?','Why is it possible after all?'],names:'cube rubik solve',facts:['1974|hungar|professor|architecture','wood|student|space','month','hundred million|1980|toy','quintillion|eighteen zeros|43','twenty moves','four seconds|fast']});
+T('Where the Red Comes From',`Every October, the forests of Québec turn yellow, orange and red. Many people think that the cold paints the leaves. In fact, most of these colours were there all summer. We simply could not see them.
+A leaf is a small food factory. It uses sunlight, water and air to make sugar for the tree, and the tool it needs for this work is a green substance called chlorophyll. In summer, a leaf contains so much chlorophyll that green hides everything else.
+Chlorophyll does not last long, however, and the leaf must replace it all the time. When the days grow shorter in autumn, the tree prepares for winter. It stops making new chlorophyll, and the green slowly disappears. Now the other colours appear. The yellow and the orange come from substances that have been in the leaf since spring, the same ones that colour carrots and corn.
+Red is different. It is not hiding in the summer leaf. It is produced in autumn, from sugar that remains trapped in the leaf after the tree has closed the little tubes that connect it to the branch. Sunny days help the leaf make a lot of sugar, and cool nights keep it there. This is why the red is brightest after a sunny, cool September, and why sugar maples, which are full of sugar, give the most spectacular reds of all.
+Finally, the leaf falls. The tree has taken back what it could use and is ready for the snow.`,
+[['Why can we not see yellow and orange in summer leaves?','The green of the chlorophyll covers them.','They have not been produced yet.','The summer sun is too bright for them.','They are stored in the branches.'],
+['What starts the change of colour in autumn?','The days become shorter.','The first snow falls.','The wind dries the leaves.','The roots stop drinking.'],
+['Why is the red brightest after a sunny, cool September?','Sun makes more sugar, and cool nights keep it in the leaf.','Cold weather freezes the green colour inside the leaf.','Rain washes the yellow and the orange out of the leaf.','Warm nights help the tree to make new chlorophyll.']],
+['Copy ONE sentence from the text that shows red is produced in a different way from yellow.','not hiding'],
+{to:'a tourist who visits Québec in October',q:'A tourist asks why the forests change colour. Give a clear explanation that is more interesting than "because it gets cold".',tips:['What is hiding in the leaf all summer?','What changes in autumn?','Why are some years redder than others?'],names:'leaf leaves colour red tree',facts:['chlorophyll|green','yellow|orange|carrot|corn','shorter|days|autumn|winter','sugar|trapped|tube','sunny|cool|september|night','maple','factory|sunlight']});
+// Sunday test text (index 56)
+T('The Little Interpreter',`Lin hated Saturday mornings. Every Saturday, she had to go with her grandmother to the pharmacy, the bank and the grocery store, and translate. Her grandmother had lived in Montréal for nine years, but she spoke only Cantonese, and she refused to go anywhere without her "little interpreter."
+Lin found it embarrassing. People in line sighed while she searched for a word. Once, a boy from her class had seen her at the bank, explaining a form in two languages at the same time, and she had wanted to disappear.
+One Saturday, at the pharmacy, an old man in front of them was trying to explain something to the pharmacist. He was speaking Cantonese, slowly and loudly, as if that would help. The pharmacist kept shaking her head. The man held a box of pills, and his hand was trembling. Nobody in the line moved.
+Lin felt her grandmother's elbow in her side. She stepped forward. It took four minutes. The man had been taking two different medicines that must never be mixed, and he had not understood the label. The pharmacist turned pale, then thanked Lin three times.
+Outside, the old man bowed to her as if she were someone important. Her grandmother said nothing, but she walked very straight all the way home.
+The following Saturday, Lin was ready at nine, before anyone called her.`,
+[['Why did Lin dislike Saturday mornings?','She felt embarrassed when she translated in public.','She had to wake up early to study Cantonese.','Her grandmother walked too slowly for her.','She wanted to spend the day with her class.'],
+['Why was the situation at the pharmacy serious?','The man was taking two medicines that should not be mixed.','The pharmacist had given the man the wrong box of pills.','The man had no money to pay for his medicine that day.','The people in the line were becoming angry with him.'],
+['What does the last sentence show?','She now sees translating as something valuable.','She is afraid of making her grandmother angry.','She wants to finish the errands more quickly.','She hopes to meet the old man again.']],
+['Copy ONE sentence from the text that shows the grandmother was proud of Lin.','walked very straight'],
+{lo:60,hi:110,to:'your teacher',q:'How did Lin\'s feelings about translating change, and why? Use details from the story.',tips:['How did she feel at the beginning, and why?','What happened at the pharmacy?','What is different at the end?'],names:'lin translate grandmother',facts:['embarrass|sigh|line|disappear','bank|pharmacy|grocery','cantonese|interpreter|nine years','pill|medicine|label|mix','pharmacist|pale|thank','bow|important','straight|proud','ready|saturday']});
 W.forEach(w=>{w.lo=w.lo||80;w.hi=w.hi||140});
 
 // ---------- how a paragraph is checked: what a teacher sees first ----------
@@ -627,7 +1742,7 @@ const STOP=new Set("the a an and or but so then than that this these those it it
 const IRR={built:'build',made:'make',wrote:'write',written:'write',became:'become',went:'go',gone:'go',took:'take',taken:'take',found:'find',lost:'lose',thought:'think',felt:'feel',knew:'know',known:'know',won:'win',said:'say',told:'tell',gave:'give',given:'give',left:'leave',kept:'keep',saw:'see',seen:'see',came:'come',got:'get',fell:'fall',slept:'sleep',learnt:'learn'};
 function stem(w){w=w.toLowerCase().replace(/['’]s$/,'');if(IRR[w])return IRR[w];if(w.length>5)w=w.replace(/(ing|ed)$/,'');if(w.length>3)w=w.replace(/(?<!s)s$/,'');return w.replace(/e$/,'')}
 const content=t=>(t.match(/[A-Za-z][A-Za-z'’]*/g)||[]).filter(x=>!STOP.has(x.toLowerCase())&&x.length>2).map(stem);
-const PEOPLE=new Set(['william','kamkwamba','ethan','sam','mary','celest','tacoma','narrow','mei','nora','petrov','mila','kasparov','theo','jade','samir','olivier','zamboni','plante','blake','ines','marco','caesar']);
+const PEOPLE=new Set(['william','kamkwamba','ethan','sam','mary','celest','tacoma','narrow','mei','nora','petrov','mila','kasparov','theo','jade','samir','olivier','zamboni','plante','blake','ines','marco','caesar','lin','mathis','arjun','loic','emile','clara','sofia','karim','elodie','hugo','brutus','victor','maya','felix','jacob','rosalie','antoine','leo','zack','amelie','olivia','tristan','simone','daniel','chloe','henri','aisha','camille','nathan','lucas','terry','braille','bentley','togo','balto','rubik']);
 const sentsW=t=>t.replace(/\b(Mr|Mrs|Ms|Dr|St)\./g,'$1').trim().split(/(?<=[.!?]["”’']?)\s+|\n+/).map(x=>x.trim()).filter(x=>/[a-z]/i.test(x));
 const shortS=x=>{const a=x.split(/\s+/);return a.length>9?a.slice(0,9).join(' ')+'…':x};
 const SPELL={realy:'really',becuase:'because',becouse:'because',alot:'a lot',definately:'definitely',succesful:'successful',successfull:'successful',beleive:'believe',recieve:'receive',untill:'until',wich:'which',tommorow:'tomorrow',freind:'friend',thier:'their',im:"I'm",ive:"I've",dont:"don't",cant:"can't",didnt:"didn't",doesnt:"doesn't",isnt:"isn't",wasnt:"wasn't",wont:"won't",couldnt:"couldn't",wouldnt:"wouldn't",thats:"that's",begining:'beginning',diffrent:'different',intresting:'interesting',finaly:'finally',writting:'writing',probly:'probably',allways:'always',somthing:'something',enviroment:'environment',goverment:'government'};
@@ -655,8 +1770,8 @@ function review(t,w,ri){
  const E=[...new Set(er)];add('Spelling and punctuation',15,E.length===0?1:E.length<=2?.5:0,'Check: '+E.slice(0,4).join('; ')+'.');
  add('Length ('+n+' words)',10,n>=w.lo&&n<=w.hi?1:n>=w.lo*.8&&n<=w.hi*1.25?.5:0,'Aim for '+w.lo+' to '+w.hi+' words. '+(n<w.lo?'Do not fill it with empty words: add an example or a detail.':'Cut what the reader does not need.'));
  return C}
-const SES_R=[0,1,2,3,8,9,10,11,12,13,14,15,16,17,18,19];// daily texts, two per session
-const TEST_R=[4,5,6,20,21,7];// Sunday test texts, one per week in this order, starting with the week of Dec 21, 2026 (text 7 was used on Dec 20)
+const SES_R=[0,1,2,3,8,9,10,11,12,13,14,15,16,17,18,19,...Array.from({length:28},(_,i)=>i%2?42+(i>>1):22+(i>>1)),36,37,38,39,40,41];// daily texts, two per session (a story and an article): 50 texts = 25 sessions without a repeat
+const TEST_R=[4,5,6,20,21,56,7];// Sunday test texts, one per week in this order, starting with the week of Dec 21, 2026 (text 7 was used on Dec 20)
 
 // ---------- helpers ----------
 const $=i=>document.getElementById(i);
@@ -664,7 +1779,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function sents(t){return t.trim().split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>/[a-z]/i.test(s))}
 function words(t){return (t.trim().match(/[A-Za-z0-9'’-]+/g)||[]).length}
-function norm(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/[“”"]/g,'').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()}
+function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’‘]/g,"'").replace(/[“”"]/g,'').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()}
 // typed answers: the exact answer, the same compound in the other order, or the answer written inside its own sentence
 function okTyped(g,v){const e=expand(v);if(!e)return false;const A=g.a.map(expand);if(A.includes(e))return true;
  const m=e.match(/^(.+) and (.+)$/);if(g.t==='cmp'&&m&&A.includes(m[2]+' and '+m[1]))return true;
@@ -828,50 +1943,59 @@ cmp:{h:'Compounds',b:`<p>A compound = two or more words with the <b>same functio
 voice:{h:'Active ↔ passive: same tense',b:`<p>Passive = <b>be</b> in the SAME tense + <b>past participle</b>. The object becomes the subject; the old subject goes after "by".</p><p>trains → is trained · trained → was trained · will train → will be trained · is training → is <b>being</b> trained · has trained → has <b>been</b> trained · had trained → had been trained</p>`,ex:`"Kirill is analyzing the game." Tense? present progressive (is + -ing). Passive keeps it: "The game <b>is being analyzed</b> by Kirill."`,try:`Make passive: "The workers have repaired the bridge."`,ans:`The bridge has been repaired by the workers. ("been" = perfect, "being" = progressive)`},
 vt:{h:'Voice and verb types',b:`<ul><li><b>MV</b> action verb: Dad <u>fixed</u> the printer.</li><li><b>LV</b> linking verb: Kirill <u>seems</u> calm.</li><li><b>HV</b> helping verb before the main verb: <u>will</u>, <u>is</u>, <u>has</u>, <u>can</u>.</li><li><b>EAV</b> verb + DO + object complement: consider, call, name, elect, make, declare.</li><li><b>Passive</b>: be + past participle, the subject receives the action.</li></ul>`,ex:`"The judges will declare Emma the winner." → will (HV) + declare (EAV: Emma = DO, winner = OC) → Active voice; HV + EAV`,try:`"My brother has become a good goalie." Voice and verb type?`,ans:`Active voice; HV + LV (has = helping verb, become = linking verb)`},
 tense:{h:'Verb tenses',b:`<table><tr><th></th><th>Simple</th><th>Progressive</th><th>Perfect</th></tr><tr><td><b>Past</b></td><td>played</td><td>was playing</td><td>had played</td></tr><tr><td><b>Present</b></td><td>plays</td><td>is playing</td><td>has played</td></tr><tr><td><b>Future</b></td><td>will play</td><td>will be playing</td><td>will have played</td></tr></table>${TENSE_HOW}`,ex:`"By the time we arrived, the movie ___ (start)." Two past actions, the movie started FIRST → past perfect: <b>had started</b>.<br>"I ___ (know) Max since kindergarten." "since" + still true now → present perfect: <b>have known</b>.`,try:`"This time tomorrow, I ___ (fly) to Toronto."`,ans:`will be flying (in progress at a future moment → future progressive)`}};
+// more "Your turn" examples: a different one in every session
+LES.fn.more=[['"The class elected Mia president after the vote." Find S, DO, OC and the object of a preposition.','class = S · Mia = DO · president = OC · vote = object of a preposition'],['"My uncle, a pilot, sent the family a postcard." Find S, appositive, IO, DO.','uncle = S · pilot = appositive · family = IO · postcard = DO'],['"The winner of the race was a girl from Laval." Find S, SC and the objects of a preposition.','winner = S · girl = SC · race, Laval = objects of a preposition']];
+LES.cmp.more=[['"Leo and Mia gave the coach and the captain flowers." Which two compounds?','Leo and Mia = compound subject · the coach and the captain = compound indirect object'],['"Her hobbies are chess and music." Which compound?','chess and music = compound subject complement (after the linking verb "are")'],['"He opened the window and looked outside." Which compound?','opened and looked = compound verb (one subject, two actions)']];
+LES.voice.more=[['Make passive: "The students are writing the test."','The test is being written by the students. (present progressive → is BEING written)'],['Make active: "The window was broken by the wind."','The wind broke the window. (past simple passive → past simple active)'],['Make passive: "The team will win the cup."','The cup will be won by the team. (future simple → will BE won)']];
+LES.vt.more=[['"The fans will call him a hero." Voice and verb type?','Active voice; HV + EAV (will = helping verb; call + him + a hero)'],['"The cake was eaten by the kids." Voice and verb type?','Passive voice; Passive verb (was + past participle)'],['"The soup smells good." Voice and verb type?','Active voice; LV (smells links the soup to "good")']];
+LES.tense.more=[['"I ___ (live) here since 2016."','have lived ("since" + still true now → present perfect)'],['"When Mom came home, we ___ (already / eat)."','had already eaten (it happened FIRST → past perfect)'],['"Look! It ___ (snow)."','is snowing (right now → present progressive)'],['"By Friday, I ___ (finish) the book."','will have finished ("by + future time" → future perfect)'],['"Yesterday we ___ (see) a fox."','saw (finished time → past simple, never "have seen")'],['"While I ___ (do) my homework, the phone rang."','was doing ("while" + action in progress → past progressive)'],['"He ___ (wait) for an hour, and he is still waiting."','has been waiting (started in the past, still going on → present perfect progressive)']];
 function lesTopic(){return Object.keys(TOP).map(t=>[t,topicAcc(t)]).sort((a,b)=>a[1]-b[1])[0][0]}
-function lCard(it){const L=LES[it.t];return `<div class="card rule"><span class="tag">Mini-lesson · 3 minutes · your weakest topic now</span><h3>${L.h}</h3>${L.b}<p><b>Worked example</b><br>${L.ex}</p><p><b>Your turn (in your head):</b> ${L.try}</p><details><summary style="cursor:pointer;font-weight:700;min-height:44px">Check yourself</summary><p>${L.ans}</p></details><div class="row"><button class="pri" id="chk">I understand, start practice →</button></div></div>`}
+function lCard(it){const L0=LES[it.t],T=[[L0.try,L0.ans],...(L0.more||[])],tr=T[D.n%T.length],L={...L0,try:tr[0],ans:tr[1]};return `<div class="card rule"><span class="tag">Mini-lesson · 3 minutes · your weakest topic now</span><h3>${L.h}</h3>${L.b}<p><b>Worked example</b><br>${L.ex}</p><p><b>Your turn (in your head):</b> ${L.try}</p><details><summary style="cursor:pointer;font-weight:700;min-height:44px">Check yourself</summary><p>${L.ans}</p></details><div class="row"><button class="pri" id="chk">I understand, start practice →</button></div></div>`}
 
 // ---------- building a session ----------
 function topicAcc(t){const h=D.hist[t];return h&&h[1]>=6?h[0]/h[1]:PRIOR[t]??.5}
+// a question that Kirill has already answered (right or wrong) is in D.box: it is not asked again while new ones are left
+const seen=id=>Object.hasOwn(D.box,id);
 function pickGrammar(n,exclude,src){
- const ex=new Set(exclude);const pool=(src||G).filter(g=>!ex.has(g.id)&&TOP[g.t]);
- const score=g=>((D.box[g.id]?.ok||0)*.25)+Math.random()*.6;
- const by={};pool.sort((a,b)=>score(a)-score(b)).forEach(g=>(by[g.t]=by[g.t]||[]).push(g));
+ const ex=new Set(exclude),pool=(src||G).filter(g=>!ex.has(g.id)&&TOP[g.t]);
  const ks=Object.keys(TOP);const w=ks.map(k=>Math.max(.05,(1.1-topicAcc(k))**2));const sw=w.reduce((a,b)=>a+b,0);
  const q=ks.map((k,i)=>Math.max(1,Math.round(n*w[i]/sw)));
  while(q.reduce((a,b)=>a+b,0)>n){let i=-1;w.forEach((x,k)=>{if(q[k]>1&&(i<0||x<w[i]))i=k});if(i<0)break;q[i]--}
  while(q.reduce((a,b)=>a+b,0)<n){const i=w.indexOf(Math.max(...w));q[i]++}
- const out=[];ks.forEach((k,i)=>out.push(...(by[k]||[]).slice(0,q[i])));
- const used=new Set(out.map(g=>g.id));for(const g of sh(pool)){if(out.length>=n)break;if(!used.has(g.id)){out.push(g);used.add(g.id)}}
- return sh(out.slice(0,n))}
+ const fresh=sh(pool.filter(g=>!seen(g.id))),old=sh(pool.filter(g=>seen(g.id))).sort((a,b)=>(D.box[a.id].ok||0)-(D.box[b.id].ok||0));
+ const out=[],used=new Set(),take=(list,f,m)=>{for(const g of list){if(m<=0||out.length>=n)break;if(!used.has(g.id)&&f(g)){out.push(g);used.add(g.id);m--}}};
+ ks.forEach((k,i)=>take(fresh,g=>g.t===k,q[i]));// new questions, more of them for the weak topics
+ ks.map((k,i)=>[k,w[i]]).sort((a,b)=>b[1]-a[1]).forEach(([k])=>take(fresh,g=>g.t===k,n-out.length));// a topic has no new questions left: new ones from the other topics
+ take(old,()=>true,n-out.length);// old questions only when every question of this kind has been used
+ return sh(out)}
 function dueReview(){const now=D.n;return Object.entries(D.box).filter(([id,b])=>b.lvl>0&&b.due<=now).map(([id])=>ALL.find(g=>g.id===id)).filter(Boolean).slice(0,6)}
 // skill = topic + the exact rule tested (the right option, or Build it / Fix it), so a review can ask the same thing with a NEW sentence
 const skillOf=g=>g.t+'|'+(g.o?String(g.o[0]).toLowerCase():(g.s||'typed'));
-function reviewWarmup(){
+function reviewWarmup(max){
  const open=Object.entries(D.box).filter(([,b])=>b.lvl>0).map(([id,b])=>({g:ALL.find(x=>x.id===id),b})).filter(x=>x.g&&TOP[x.g.t]);
  if(!open.length)return[];
  // due mistakes first, then the weakest topics, then the oldest
  open.sort((a,b)=>((a.b.due>D.n)-(b.b.due>D.n))||(topicAcc(a.g.t)-topicAcc(b.g.t))||(a.b.due-b.b.due));
- const want=Math.min(3,Math.max(2,open.filter(x=>x.b.due<=D.n).length)),out=[],skills=new Set(),used=new Set(open.map(x=>x.g.id));
+ const want=max||Math.min(3,Math.max(2,open.filter(x=>x.b.due<=D.n).length)),out=[],skills=new Set(),used=new Set(open.map(x=>x.g.id));
  for(const {g} of open){if(out.length>=want)break;const sk=skillOf(g);if(skills.has(sk))continue;skills.add(sk);
-  const pick=f=>sh(ALL.filter(x=>f(x)&&!used.has(x.id))).sort((a,b)=>(D.box[a.id]?.ok||0)-(D.box[b.id]?.ok||0))[0];
+  const pick=f=>sh(ALL.filter(x=>f(x)&&!used.has(x.id)&&!seen(x.id)))[0];// the same rule in a sentence he has never seen
   const fresh=pick(x=>skillOf(x)===sk)||pick(x=>x.t===g.t&&(x.s||'')===(g.s||''))||pick(x=>x.t===g.t);
   const v=fresh||g;used.add(v.id);out.push({k:'g',g:v,rev:1,src:g.id})}
  return out}
 // a correct review answer moves the original mistake on: it comes back later, and leaves after 3 correct reviews
 function reviewHit(src,ok){const b=D.box[src];if(!b||!b.lvl)return;
- if(ok){b.lvl++;b.due=D.n+2**b.lvl;if(b.lvl>3){delete D.box[src];D.rating+=8}}else{b.lvl=1;b.due=D.n+1}save()}
+ if(ok){b.lvl++;b.due=D.n+2**b.lvl;if(b.lvl>3){D.box[src]={lvl:0,ok:(b.ok||0)+1};D.rating+=8}}else{b.lvl=1;b.due=D.n+1}save()}
 function startSession(){
  const rv=reviewWarmup(),ex=rv.map(x=>x.g.id).concat(rv.map(x=>x.src));const gr=pickGrammar(18,ex),bd=pickGrammar(12,ex,P),fx=pickGrammar(6,ex,X);const L=SES_R.length,k=SES_R[(2*D.n)%L],kb=SES_R[(2*D.n+1)%L];
- const items=[...rv,{k:'l',t:lesTopic()},...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:kb},{k:'r',ri:k},{k:'w',wi:Math.floor(2*D.n/L)%2?kb:k}];
+ const items=[...rv,{k:'l',t:lesTopic()},...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:kb},{k:'r',ri:k},{k:'w',wi:(Math.floor(2*D.n/L)+D.n)%2?kb:k}];
  ACTIVE=true;RUN={kind:'ses',items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rv.length?'Review':'Lesson',rev:rv.length,rv:[0,0]};
  keepRun();openRun()}
 function startTest(){
- const pref=sh(ALL.filter(g=>D.box[g.id]?.lvl>0)).slice(0,6);
- const pid=pref.map(g=>g.id),rest=pickGrammar(16-pref.length,pid);
+ const pref=reviewWarmup(6);// past mistakes come back in the test as the same rule in a NEW sentence
+ const pid=pref.map(x=>x.g.id).concat(pref.map(x=>x.src)),rest=pickGrammar(16-pref.length,pid);
  const wk=d=>Math.floor(monday(d).getTime()/6048e5),TL=TEST_R.length,tw=TEST_R[((wk()-wk(new Date(2026,11,21,12)))%TL+TL)%TL];// a new, unseen text every week
  const tb=pickGrammar(4,pid,P),tx=pickGrammar(2,pid,X);// never the same question twice in one test
- ACTIVE=true;RUN={kind:'test',items:[...sh([...pref,...rest]).map(g=>({k:'g',g})),...tb.map(g=>({k:'g',g})),...tx.map(g=>({k:'g',g})),{k:'r',ri:tw},{k:'w',wi:tw}],i:0,start:Date.now(),g:[0,0],r:[0,0],wf:0};keepRun();openRun()}
+ ACTIVE=true;RUN={kind:'test',items:[...sh([...pref.map(x=>({k:'g',g:x.g,src:x.src})),...rest.map(g=>({k:'g',g}))]),...tb.map(g=>({k:'g',g})),...tx.map(g=>({k:'g',g})),{k:'r',ri:tw},{k:'w',wi:tw}],i:0,start:Date.now(),g:[0,0],r:[0,0],wf:0};keepRun();openRun()}
 
 // ---------- runner ----------
 function stageOf(it){return it.k==='l'?'Lesson':it.k==='r'?'Reading':it.k==='w'?'Writing':it.k==='v'?'Vocabulary':it.rev?'Review':it.g&&it.g.s==='Build'?'Build it':it.g&&it.g.s==='Fix'?'Fix it':'Grammar'}
@@ -924,7 +2048,7 @@ function check(it){ACTIVE=true;
  else if(it.k==='r'){const r=R[it.ri];for(let n=0;n<3;n++)if(it['p'+n]==null){$('rf'+n).innerHTML='<div class="fb no">Choose an answer.</div>';return}
   const qt=$('quote').value;if(!qt.trim()){$('rf3').innerHTML='<div class="fb no">Copy a sentence first.</div>';return}
   let s=0;for(let n=0;n<3;n++){const ok=it['p'+n]===0;s+=ok;if(!ok)logWrong('Reading, '+r.title+': '+r.qs[n].q,r.qs[n].o[it['p'+n]],r.qs[n].o[0]);document.querySelector(`.opts[data-q="${n}"]`).querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===it['p'+n])b.classList.add('wrong')});$('rf'+n).innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</div>`}
-  const nq=norm(qt),inText=words(qt)>=3&&norm(r.text).includes(nq),hasKey=r.quote.keys.some(k=>nq.includes(norm(k))),one=sents(qt).length<=1;
+  const nq=norm(qt),inText=words(qt)>=2&&norm(r.text).includes(nq),hasKey=r.quote.keys.some(k=>nq.includes(norm(k))),one=sents(qt).length<=1;
   const qok=inText&&hasKey&&one;s+=qok;if(!qok)logWrong('Reading, '+r.title+': '+r.quote.q,qt.trim(),'a sentence with "'+r.quote.keys[0]+'"');
   $('rf3').innerHTML=`<div class="fb ${qok?'ok':'no'}">${qok?'Strong evidence! +15':!inText?'This is not copied exactly from the text. Copy it word for word.':!one?'Only ONE sentence, please.':'This sentence is from the text, but it does not prove the point. Look again.'}</div>`;
   RUN.rs=RUN.rs||[];RUN.rs.push(s);RUN.r=[RUN.rs.reduce((a,b)=>a+b,0),4*RUN.rs.length];RUN.q=(RUN.q!==false||RUN.rs.length===1)&&qok;D.rating+=s*6+(qok?9:0);D.rating-=(4-s)*3;save();
@@ -939,7 +2063,7 @@ function preCheck(it){const t=$('wtxt').value.trim(),fb=$('fb');if(words(t)<30){
 function grade(g,ok,rev){
  const h=D.hist[g.t]||(D.hist[g.t]=[0,0]);h[1]++;if(ok)h[0]++;
  const b=D.box[g.id]||{lvl:0,ok:0};
- if(ok){b.ok++;if(b.lvl>0){b.lvl++;b.due=D.n+2**b.lvl;if(b.lvl>3){delete D.box[g.id];D.rating+=8;save();return}}}
+ if(ok){b.ok++;if(b.lvl>0){b.lvl++;b.due=D.n+2**b.lvl;if(b.lvl>3){D.box[g.id]={lvl:0,ok:b.ok};D.rating+=8;save();return}}}
  else{b.lvl=1;b.due=D.n+1}
  if(b.lvl>0||b.ok)D.box[g.id]=b;D.rating+=ok?6:-9;save()}// the rating only grows when more than 60% of the answers are right (60 = the pass mark)
 function next(){ACTIVE=true;RUN.i++;keepRun();renderItem();window.scrollTo({top:$('v-today').offsetTop-10})}
@@ -955,7 +2079,7 @@ function finish(){
 let tmT;function tick(){clearInterval(tmT);const f=()=>{const e=$('tm');if(e&&RUN)e.textContent=Math.floor((Date.now()-RUN.start)/60000)};f();tmT=setInterval(f,15000)}
 function homeCards(){return revCard()+homeCards0()}
 function homeCards0(){const due=Object.values(D.box).filter(b=>b.lvl>0).length;
- return `<div class="grid2"><div class="card"><h3>How it works</h3><p>Every mistake comes back in a later session until you get it right three times. Questions are mixed on purpose: in a test you have to recognise which rule you need.</p></div>
+ return `<div class="grid2"><div class="card"><h3>How it works</h3><p>Every question is new. When you make a mistake, the same rule comes back later in a NEW sentence, until you get it right three times. Questions are mixed on purpose: in a test you have to recognise which rule you need.</p></div>
  <div class="card"><h3>Mistakes waiting for review</h3><div class="big" style="font-size:48px;color:var(--coral)">${due}</div><p class="muted">They clear when you answer them correctly in later sessions.</p></div></div>`}
 
 // ---------- RULES ----------
