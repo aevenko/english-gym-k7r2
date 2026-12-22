@@ -552,7 +552,6 @@ function review(t,w,ri){
  const E=[...new Set(er)];add('Spelling and punctuation',15,E.length===0?1:E.length<=2?.5:0,'Check: '+E.slice(0,4).join('; ')+'.');
  add('Length ('+n+' words)',10,n>=w.lo&&n<=w.hi?1:n>=w.lo*.8&&n<=w.hi*1.25?.5:0,'Aim for '+w.lo+' to '+w.hi+' words. '+(n<w.lo?'Do not fill it with empty words: add an example or a detail.':'Cut what the reader does not need.'));
  return C}
-const reviewPct=C=>Math.round(100*C.reduce((a,x)=>a+x.w*x.s,0)/C.reduce((a,x)=>a+x.w,0));
 const SES_R=[0,1,2,3,8,9,10,11,12,13];// daily texts (4 to 7 are kept for Sunday tests)
 
 // ---------- helpers ----------
@@ -622,22 +621,20 @@ async function flushReports(){if(!REPORT_ON||flushing||!(D.outbox&&D.outbox.leng
  try{while(D.outbox.length){const r=D.outbox[0];
   try{await fetch(REPORT_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:REPORT_KEY,id:r.id,subject:r.subject,text:r.text})})}catch(e){break}// offline: try again later
   D.outbox.shift();save()}}finally{flushing=false}}
-const WRU={'Concrete details from the text':'мало конкретных фактов из текста','Every sentence adds something new':'одна мысль повторяется','Complete sentences':'неполные предложения','Your own words':'скопировано из текста или цитата не вплетена','Variety':'однообразные слова или начала предложений','Spelling and punctuation':'орфография и пунктуация','Length':'объём'};
-function reportDone(kind,rec,start,err,wtxt){
+function reportDone(kind,rec,start,err,wtxt,wq){
  const k=rec.date,gr=gradeOf(rec),ses=kind==='ses',g=rec.g||[0,0],r=rec.r||[0,0];
  const L=[ses?'Кирилл закончил занятие по английскому.':'Кирилл сдал воскресный тест по английскому.','',
   'Дата: '+ruDate(k),'Время: '+hm(start)+' - '+hm(Date.now())+' ('+rec.min+' мин)'];
  if(ses)L.push('Сделано за день: 100%');
- L.push((ses?'Оценка за занятие: ':'Оценка за тест: ')+gr+'/100 ('+mark(gr)+')',
+ L.push((ses?'Оценка за занятие: ':'Оценка за тест: ')+gr+' из 80 пока без письма, окончательная оценка будет вечером, около 20:30',
   '  Грамматика: '+g[0]+' из '+g[1]+' ('+Math.round(100*g[0]/Math.max(1,g[1]))+'%)',
   '  Чтение: '+r[0]+' из '+(r[1]||4)+(ses?', цитата из текста '+(rec.q?'верная':'неверная'):''),
-  '  Письмо: '+Math.round(100*(rec.wf||0))+'% (среднее первого варианта и исправленного'+(rec.wp?': '+rec.wp[0]+' и '+rec.wp[1]+' из 100':'')+')');
- if(rec.wn&&rec.wn.length)L.push('  Замечания к первому варианту: '+rec.wn.map(x=>WRU[x.replace(/ \(.*/,'')]||x).join(', '));
+  '  Письмо: проверяется вечером (до 20 баллов)');
  if(ses&&rec.rv&&rec.rv[1])L.push('  Повтор прошлых ошибок (в начале занятия): '+rec.rv[0]+' из '+rec.rv[1]+' верно');
  L.push('Ошибки сегодня по темам: '+errLine(err),...weekLines(),'Рейтинг: '+D.rating+' (на старте 1000)','','Точность по темам за всё время:',...topicLines());
- if(wtxt&&wtxt.trim()){if(rec.wt1&&rec.wt1!==wtxt.trim())L.push('','Первый вариант текста:',rec.wt1,'','Исправленный вариант:',wtxt.trim());else L.push('','Текст, который написал Кирилл:',wtxt.trim())}
+ if(wtxt&&wtxt.trim())L.push('','Код проверки: '+start,'Баллы без письма: '+(Math.round(100*(50*g[0]/Math.max(1,g[1])+30*r[0]/Math.max(1,r[1])))/100),'Задание: '+wq,'','Текст, который написал Кирилл:',wtxt.trim());
  L.push('','Kirill\'s English Gym, отчёт отправлен автоматически.');
- queueReport((ses?'done-':'test-')+k+'-'+start,'Kirill English Gym: '+(ses?'занятие '+ruD(k)+' сделано':'тест '+ruD(k)+' сдан')+', оценка '+gr+'/100',L)}
+ queueReport((ses?'done-':'test-')+k+'-'+start,'Kirill English Gym: '+(ses?'занятие '+ruD(k)+' сделано':'тест '+ruD(k)+' сдан')+', пока '+gr+' из 80, письмо проверяется вечером',L)}
 function reportPartial(run,why){if(!run||run.partSent)return;run.partSent=1;
  const k=run.date||iso(),p=pctOf(run),g=run.g||[0,0],ses=run.kind==='ses';
  const L=[(ses?'Кирилл начал занятие, но пока не закончил его.':'Кирилл начал воскресный тест, но пока не закончил его.')+' '+why,'',
@@ -648,8 +645,8 @@ function reportHistory(){if(!REPORT_ON||D.histSent||(SYNC_ON&&!PULLED))return;D.
  const L=['Отчёты о занятиях Кирилла теперь будут приходить автоматически. Вот всё, что сайт уже сохранил с начала программы.',''];
  const d=new Date(START+'T12:00:00'),today=iso();let plan=0,done=0,mins=0;
  while(iso(d)<=today){const k=iso(d),w=d.getDay(),s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k),pl=w===0||isPrac(d);
-  if(s){done++;mins+=s.min;L.push(ruDate(k)+': занятие сделано, '+s.min+' мин, сделано 100%, оценка '+gradeOf(s)+'/100 ('+parts(s)+')')}
-  if(t){done++;mins+=t.min;L.push(ruDate(k)+': тест сдан, '+t.min+' мин, оценка '+t.pct+'/100')}
+  if(s){done++;mins+=s.min;L.push(ruDate(k)+': занятие сделано, '+s.min+' мин, сделано 100%, оценка '+gTxt(s)+' ('+parts(s)+')')}
+  if(t){done++;mins+=t.min;L.push(ruDate(k)+': тест сдан, '+t.min+' мин, оценка '+gTxt(t))}
   if(pl){plan++;if(!s&&!t)L.push(ruDate(k)+': '+(k===today?'запланировано на сегодня, пока не сделано':(w===0?'тест не сдан':'занятие пропущено')))}
   else if(!s&&!t)L.push(ruDate(k)+': выходной');
   d.setDate(d.getDate()+1)}
@@ -663,8 +660,21 @@ addEventListener('online',flushReports);
 const WT={l:3,g:1,r:8,w:10,v:0};// approx. minutes per step: the full session = about 40 min
 const wt=x=>x.k==='g'&&x.g&&x.g.s?1.5:WT[x.k]||0;
 function runPct(){if(!RUN)return 0;const t=RUN.items.reduce((a,x)=>a+wt(x),0),d=RUN.items.slice(0,RUN.i).reduce((a,x)=>a+wt(x),0);return Math.min(100,Math.round(100*d/Math.max(1,t)))}
-function gradeOf(x){if(!x)return null;if(x.grade!=null)return x.grade;if(x.pct!=null)return x.pct;const g=x.g||[0,0],r=x.r||[0,0];return Math.round(50*g[0]/Math.max(1,g[1])+30*r[0]/(r[1]||4)+20*(x.wf??(x.w?1:0)))}
-function parts(s){if(!s.r&&s.pct!=null)return 'Grammar '+s.pct+'%';const g=s.g||[0,0],r=s.r||[0,0];return `Grammar ${Math.round(100*g[0]/Math.max(1,g[1]))}% · Reading ${Math.round(100*r[0]/(r[1]||4))}% · Writing ${Math.round(100*(s.wf??(s.w?1:0)))}%`}
+// Writing is read and graded every evening (about 20:30) by Claude. reviews.json: {"reviews":{"<start>":{score,good,fix:[],try}}}
+let REV={};
+const revOf=x=>x&&x.hw&&Object.hasOwn(REV,String(x.start))?REV[String(x.start)]:null;
+const pend=x=>!!(x&&x.hw&&!revOf(x));
+const outOf=x=>pend(x)?80:100;
+const gTxt=x=>gradeOf(x)+'/'+outOf(x);
+const gBig=x=>`<div class="grade">${gradeOf(x)}<span style="font-size:28px">/${outOf(x)}</span></div>`+(pend(x)?'<p><b>So far.</b> Your text will be read this evening, around 20:30. It is worth up to 20 more points. Then you will see your final grade here.</p>':`<p><b>${mark(gradeOf(x))}</b></p>`);
+async function loadRev(){if(!SYNC_ON)return;try{const r=await fetch('reviews.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const before=JSON.stringify(REV);REV=j&&j.reviews||{};
+ let ch=false;[...D.sessions,...D.tests].forEach(x=>{const v=revOf(x);if(v&&!x.wb){x.wb=1;ch=true;D.rating+=Math.round(v.score/10)+(D.tests.includes(x)&&gradeOf(x)>=80?20:0)}});if(ch)save();
+ if(ch||JSON.stringify(REV)!==before){drawTop();if(!RUN)renderItem()}}catch(e){}}
+const lastRev=()=>[...D.sessions,...D.tests].filter(revOf).sort((a,b)=>b.start-a.start)[0];
+function revCard(){const x=lastRev();if(!x)return '';const v=revOf(x);
+ return `<div class="card" id="revCard"><span class="tag">Your text of ${esc(x.date)} · read by Claude (AI), Dad sees it too</span><h2>Writing: ${esc(v.score)}/100</h2><p><b>What works:</b> ${esc(v.good||'')}</p><p><b>Make it better:</b></p><ul style="padding-left:22px;margin:.3em 0 1em">${(v.fix||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${v.try?`<p><b>Try next time:</b> ${esc(v.try)}</p>`:''}${x.txt?`<details><summary style="cursor:pointer;font-weight:700;min-height:32px">Read my text again</summary><p style="white-space:pre-wrap">${esc(x.txt)}</p></details>`:''}</div>`}
+function gradeOf(x){if(!x)return null;if(x.hw){const g=x.g||[0,0],r=x.r||[0,0],v=revOf(x);return Math.round(50*g[0]/Math.max(1,g[1])+30*r[0]/Math.max(1,r[1])+(v?20*v.score/100:0))}if(x.grade!=null)return x.grade;if(x.pct!=null)return x.pct;const g=x.g||[0,0],r=x.r||[0,0];return Math.round(50*g[0]/Math.max(1,g[1])+30*r[0]/(r[1]||4)+20*(x.wf??(x.w?1:0)))}
+function parts(s){if(!s.r&&s.pct!=null)return 'Grammar '+s.pct+'%';const g=s.g||[0,0],r=s.r||[0,0];return `Grammar ${Math.round(100*g[0]/Math.max(1,g[1]))}% · Reading ${Math.round(100*r[0]/(r[1]||4))}% · Writing ${s.hw?(revOf(s)?revOf(s).score+'%':'tonight'):Math.round(100*(s.wf??(s.w?1:0)))+'%'}`}
 function mark(p){return p>=90?'Excellent':p>=80?'Very good':p>=70?'Good':p>=60?'Pass':'Not passed (below 60)'}
 function weekProg(){const m=monday(),e=new Date(m);e.setDate(m.getDate()+6);const a=iso(m),b=iso(e),N=[0,1,2,3,4,5,6].filter(i=>{const d=new Date(m);d.setDate(m.getDate()+i);return iso(d)>=START&&isPrac(d)}).length;
  const ses=D.sessions.filter(s=>s.date>=a&&s.date<=b).length,tst=D.tests.some(t=>t.date>=a&&t.date<=b);
@@ -682,14 +692,14 @@ function drawTop(){
   const s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k);
   const lab=w===0?'Test':isPrac(d)?'40 min':'Rest';
   const cls=(s||t?'done':(k<today&&k>=D.since&&k>=START&&(isPrac(d)||w===0)?'miss':''))+(k===today?' today':'');
-  h+=`<div class="day ${cls}"><b>${DN[w]}</b>${s||t?'✓ '+gradeOf(s||t):lab}</div>`}
+  h+=`<div class="day ${cls}"><b>${DN[w]}</b>${s||t?'✓ '+gradeOf(s||t)+(pend(s||t)?'…':''):lab}</div>`}
  $('week').innerHTML=h;
  {const wp=weekProg();$('wkprog').innerHTML=`<p style="margin:0 0 4px"><b>Week program: ${wp.pct}% done</b> · sessions ${wp.ses} of ${wp.need} · test ${wp.tst?'✓':'on Sunday'}</p><div class="bar"><i style="width:${wp.pct}%"></i></div>`}
  const w=new Date().getDay(),ses=D.sessions.find(x=>x.date===today),tst=D.tests.find(x=>x.date===today);let b='';
  if(RUN){const p=runPct();b=`<h2>${RUN.kind==='test'?'Sunday test':'Session'} in progress</h2><p>${RUN.kind==='test'?'Test':'Today\'s work'}: <b>${p}%</b> done. Keep going below.</p><div class="bar pbar"><i style="width:${p}%"></i></div>`}
  else if(w===0&&!tst)b=`<h2>Sunday test with Dad</h2><p>16 grammar questions, a NEW reading text and a short writing task. About 30 minutes. Goal: 80/100 or more.</p><p class="muted">Grade: grammar 50%, reading 30%, writing 20%. No help, no notes: this is the real grade of the week.</p><div class="row"><button class="pri" id="goTest">Start the test</button></div>`;
- else if(tst)b=`<h2>Test grade</h2><div class="grade">${tst.pct}<span style="font-size:28px">/100</span></div><p class="muted">${parts(tst)}</p><p><b>${mark(tst.pct)}</b> · ${tst.pct>=80?'Goal reached. Great week.':'Below 80. Mistakes from this test will come back next week.'}</p>`;
- else if(ses){const gr=gradeOf(ses);b=`<h2>Today: 100% done ✓</h2><div class="bar pbar"><i style="width:100%"></i></div><p>Today's grade</p><div class="grade">${gr}<span style="font-size:28px">/100</span></div><p><b>${mark(gr)}</b> · ${ses.min} min</p><p class="muted">${parts(ses)}<br>Practice grade. The Sunday test is the main grade of the week.</p><p>Next: ${nextDay()}.</p>`}
+ else if(tst)b=`<h2>Test grade</h2>${gBig(tst)}<p class="muted">${parts(tst)}</p><p>${pend(tst)?'':gradeOf(tst)>=80?'Goal reached. Great week.':'Below 80. Mistakes from this test will come back next week.'}</p>`;
+ else if(ses){b=`<h2>Today: 100% done ✓</h2><div class="bar pbar"><i style="width:100%"></i></div><p>Today's grade</p>${gBig(ses)}<p>${ses.min} min</p><p class="muted">${parts(ses)}<br>Practice grade. The Sunday test is the main grade of the week.</p><p>Next: ${nextDay()}.</p>`}
  else if(isPrac(new Date()))b=`<h2>Today: 40-minute session</h2><p>Warm-up: 2-3 past mistakes · Mini-lesson · Grammar · Build it · Fix it · Reading · Writing (80 to 120 words)</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%, even if you are faster than 40 minutes.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start</button></div>`;
  else b=`<h2>Rest day</h2><p>No session today. Rest your brain, it learns while you rest.</p><div class="row"><button class="sec" id="goSes">Practice anyway</button></div>`;
  $('todayBox').innerHTML=b;
@@ -775,10 +785,10 @@ function vCard(){return `<div class="card"><span class="tag">Last step · school
 function wCard(it){const w=W[it.wi],r=R[it.wi];
  return `<div class="card"><span class="tag">Writing · for ${esc(w.to)}</span><div class="q">${esc(w.q)}</div>
 <p><b>Think first (2 minutes):</b></p><ul style="padding-left:22px;margin:.3em 0 1em">${w.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-<p class="muted">One paragraph, ${w.lo} to ${w.hi} words. Write it as if you were handing it to your teacher: a clear idea, proof, and an ending that is not a cliché. You do not have to use any special words or tenses.</p>
+<p class="muted">One paragraph, ${w.lo} to ${w.hi} words. Write it as if you were handing it to your teacher: a clear idea, proof, and an ending that is not a cliché. You do not have to use any special words or tenses. This evening Claude (AI) reads it like a teacher and grades it, and Dad reads it too.</p>${lastRev()&&(revOf(lastRev()).fix||[])[0]?`<p><b>From your last text, remember:</b> ${esc(revOf(lastRev()).fix[0])}</p>`:''}
 <details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Weak or strong? See an example</summary><p><b>Weak:</b> The trip was very good. It was good because we had fun. This shows that trips are good.</p><p><b>Strong:</b> We got lost twice, and my father refused to ask for help. By the time we found the lake, it was dark, so we ate cold sandwiches in the car and laughed until midnight. Nobody remembers the lake now, but everybody remembers the sandwiches.</p><p class="muted">The strong one gives details, every sentence moves forward, and the ending says something new.</p></details>
 ${r&&w.facts?`<details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Read the text again: ${esc(r.title)}</summary><div class="passage">${esc(r.text)}</div></details>`:''}
-<textarea id="wtxt" style="min-height:240px">${esc(it.draft||'')}</textarea><p class="muted" id="wcnt"></p><p class="muted">Before you check: read it aloud once. If you hear the same idea twice, cut one.</p><div id="fb"></div><div class="row"><button class="pri" id="chk">${it.done?'Next →':'Check my paragraph'}</button></div></div>`}
+<textarea id="wtxt" style="min-height:240px">${esc(it.draft||'')}</textarea><p class="muted" id="wcnt"></p><p class="muted">Before you check: read it aloud once. If you hear the same idea twice, cut one.</p><div id="fb"></div><div class="row"><button class="pri" id="chk">Send my text</button><button class="sec" id="pre">Help me find weak spots first</button></div></div>`}
 
 function bindItem(it){
  if(it.k==='g'&&it.g.o){$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||it.done)return;$('opts').querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.pick=+b.dataset.i})}
@@ -786,7 +796,7 @@ function bindItem(it){
  if(it.k==='r')document.querySelectorAll('.opts[data-q]').forEach(o=>o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||it.done)return;o.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it['p'+o.dataset.q]=+b.dataset.i}));
  if(it.k==='l'){$('chk').addEventListener('click',next);return}
  if(it.k==='v'){$('chk').addEventListener('click',()=>{RUN.v=$('vok').checked;next()});return}
- if(it.k==='w'){const a=$('wtxt'),f=()=>{it.draft=a.value;$('wcnt').textContent=words(a.value)+' words'};a.addEventListener('input',f);f()}
+ if(it.k==='w'){const a=$('wtxt'),f=()=>{it.draft=a.value;$('wcnt').textContent=words(a.value)+' words'};a.addEventListener('input',f);f();$('pre').addEventListener('click',()=>preCheck(it))}
  $('chk').addEventListener('click',()=>it.done?next():check(it));
 }
 function check(it){ACTIVE=true;
@@ -804,17 +814,13 @@ function check(it){ACTIVE=true;
   $('rf3').innerHTML=`<div class="fb ${qok?'ok':'no'}">${qok?'Strong evidence! +15':!inText?'This is not copied exactly from the text. Copy it word for word.':!one?'Only ONE sentence, please.':'This sentence is from the text, but it does not prove the point. Look again.'}</div>`;
   RUN.rs=RUN.rs||[];RUN.rs.push(s);RUN.r=[RUN.rs.reduce((a,b)=>a+b,0),4*RUN.rs.length];RUN.q=(RUN.q!==false||RUN.rs.length===1)&&qok;D.rating+=s*6+(qok?9:0);D.rating-=(4-s)*3;save();
   it.done=1;$('chk').textContent='Next →'}
- else{const t=$('wtxt').value.trim(),fb=$('fb');
-  if(words(t)<30){fb.innerHTML='<div class="fb no">This is too short to check. Write your whole paragraph first.</div>';return}
-  if(it.last&&norm(it.last)===norm(t)&&it.last===t){fb.innerHTML+=$('same')?'':'<p id="same"><b>Nothing has changed yet. Improve the paragraph, then check again.</b></p>';return}
-  const c=review(t,W[it.wi],it.wi),p=reviewPct(c);it.last=t;it.tries=(it.tries||0)+1;
-  if(it.tries===1){it.p1=p;RUN.wt1=t;RUN.wn=c.filter(x=>x.s<1).map(x=>x.n)}
-  RUN.wf=(it.p1+Math.max(p,it.p1))/200;RUN.wp=[it.p1,p];RUN.wtxt=t;// grade = average of the first version and the improved one
-  const good=p>=85;
-  fb.innerHTML=`<ul class="checks">${c.map(x=>`<li class="${x.s===1?'y':'n'}">${x.s===1?'✓':'✗'} <b>${esc(x.n)}</b>${x.h?'<br><span style="font-weight:400">'+esc(x.h)+'</span>':''}</li>`).join('')}</ul>`+(good?`<div class="fb ok">${p}/100. Solid paragraph. +10<small>This check sees the form, not the ideas. Dad reads the text itself.</small></div>`:`<div class="fb no">${p}/100. Now do what good writers do: improve it.<small>Your writing grade is the average of the first version and the improved one.</small></div>`);
-  if(good){RUN.w=true;D.rating+=10;save();it.done=1;$('chk').textContent='Next →';if($('skipW'))$('skipW').remove()}
-  else if(it.tries>=2&&!$('skipW')){$('chk').insertAdjacentHTML('afterend','<button class="sec" id="skipW">Hand it in as it is</button>');$('skipW').onclick=()=>next()}}
+ else{const t=$('wtxt').value.trim();// no automatic grade: the text is read in the evening
+  if(words(t)<30){$('fb').innerHTML='<div class="fb no">This is too short to send. Write your whole paragraph first.</div>';return}
+  RUN.w=true;RUN.wtxt=t;RUN.wq=W[it.wi].q+' (Reader: '+W[it.wi].to+'. '+W[it.wi].lo+' to '+W[it.wi].hi+' words.'+(W[it.wi].facts?' Text: '+R[it.wi].title+'.':'')+')';it.done=1;next();return}
  keepRun();drawTop()}
+function preCheck(it){const t=$('wtxt').value.trim(),fb=$('fb');if(words(t)<30){fb.innerHTML='<div class="fb no">Write your whole paragraph first, then I can help.</div>';return}
+ const c=review(t,W[it.wi],it.wi).filter(x=>x.s<1);
+ fb.innerHTML=c.length?`<ul class="checks">${c.map(x=>`<li class="n">✗ <b>${esc(x.n)}</b><br><span style="font-weight:400">${esc(x.h)}</span></li>`).join('')}</ul><p class="muted">These are hints, not a grade.</p>`:'<div class="fb ok">I see no small mistakes.<small>This is only a quick check of the form. The ideas are read in the evening.</small></div>'}
 function grade(g,ok,rev){
  const h=D.hist[g.t]||(D.hist[g.t]=[0,0]);h[1]++;if(ok)h[0]++;
  const b=D.box[g.id]||{lvl:0,ok:0};
@@ -825,14 +831,15 @@ function next(){ACTIVE=true;RUN.i++;keepRun();renderItem();window.scrollTo({top:
 function finish(){
  if((RUN.kind==='test'?D.tests:D.sessions).some(x=>x.date===(RUN.date||iso())&&(x.start===RUN.start||(x.start==null&&RUN.kind==='test')))){RUN=null;keepRun();drawTop();renderItem();return}
  const min=Math.max(1,Math.round((Date.now()-RUN.start)/60000));
- let gr;if(RUN.kind==='ses'){gr=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,wf:RUN.wf||0,v:!!RUN.v,grade:gr,rating:D.rating,txt:RUN.wtxt||'',wt1:RUN.wt1||'',wn:RUN.wn||[],wp:RUN.wp||null,rv:RUN.rv||null,start:RUN.start})}
- else{const pct=Math.round(50*RUN.g[0]/Math.max(1,RUN.g[1])+30*RUN.r[0]/Math.max(1,RUN.r[1])+20*(RUN.wf||0));gr=pct;D.tests.push({date:iso(),min,pct,g:RUN.g,r:RUN.r,wf:RUN.wf||0,wt1:RUN.wt1||'',wn:RUN.wn||[],wp:RUN.wp||null,rating:D.rating,start:RUN.start});if(pct>=80)D.rating+=20}
- const k=RUN.kind,st=RUN.start,er=RUN.err,wt=RUN.wtxt||'';RUN=null;keepRun();
- reportDone(k,k==='test'?D.tests.at(-1):D.sessions.at(-1),st,er,wt);drawTop();
- $('v-today').innerHTML=`<div class="card"><h2>${k==='test'?'Test finished':'Session finished'} ✓</h2><p>${k==='test'?'Test grade':'Today\'s grade'}</p><div class="grade">${gr}<span style="font-size:28px">/100</span></div><p><b>${mark(gr)}</b> · ${k==='test'?'':'100% of today\'s work done · '}${min} minutes · rating now <b>${D.rating}</b></p>${`<p class="muted">${parts(k==='test'?D.tests.at(-1):D.sessions.at(-1))} (grammar 50%, reading 30%, writing 20% of the grade). Writing: average of your first version and the improved one.</p>`}<p class="muted">${REPORT_ON?'Your result has been sent to Dad.':''}</p><div class="row"><button class="sec" id="toRep">See the report</button></div></div>`+homeCards();
+ if(RUN.kind==='ses'){D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,hw:1,v:!!RUN.v,rating:D.rating,txt:RUN.wtxt||'',rv:RUN.rv||null,start:RUN.start})}
+ else{D.tests.push({date:iso(),min,hw:1,txt:RUN.wtxt||'',g:RUN.g,r:RUN.r,rating:D.rating,start:RUN.start})}
+ const k=RUN.kind,st=RUN.start,er=RUN.err,wt=RUN.wtxt||'',wq=RUN.wq||'';RUN=null;keepRun();
+ reportDone(k,k==='test'?D.tests.at(-1):D.sessions.at(-1),st,er,wt,wq);drawTop();const rec=k==='test'?D.tests.at(-1):D.sessions.at(-1);
+ $('v-today').innerHTML=`<div class="card"><h2>${k==='test'?'Test finished':'Session finished'} ✓</h2><p>${k==='test'?'Test grade':'Today\'s grade'}</p>${gBig(rec)}<p>${k==='test'?'':'100% of today\'s work done · '}${min} minutes · rating now <b>${D.rating}</b></p>${`<p class="muted">${parts(k==='test'?D.tests.at(-1):D.sessions.at(-1))} (grammar 50%, reading 30%, writing 20% of the grade). Writing is graded in the evening.</p>`}<p class="muted">${REPORT_ON?'Your result has been sent to Dad.':''}</p><div class="row"><button class="sec" id="toRep">See the report</button></div></div>`+homeCards();
  $('toRep').onclick=()=>show('report')}
 let tmT;function tick(){clearInterval(tmT);const f=()=>{const e=$('tm');if(e&&RUN)e.textContent=Math.floor((Date.now()-RUN.start)/60000)};f();tmT=setInterval(f,15000)}
-function homeCards(){const due=Object.values(D.box).filter(b=>b.lvl>0).length;
+function homeCards(){return revCard()+homeCards0()}
+function homeCards0(){const due=Object.values(D.box).filter(b=>b.lvl>0).length;
  return `<div class="grid2"><div class="card"><h3>How it works</h3><p>Every mistake comes back in a later session until you get it right three times. Questions are mixed on purpose: in a test you have to recognise which rule you need.</p></div>
  <div class="card"><h3>Mistakes waiting for review</h3><div class="big" style="font-size:48px;color:var(--coral)">${due}</div><p class="muted">They clear when you answer them correctly in later sessions.</p></div></div>`}
 
@@ -888,7 +895,7 @@ function rules(){
 function report(){
  const m=monday();const rows=[];
  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();const s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k);
-  rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?t.pct+'%':'',s?s.r[0]+'/'+(s.r[1]||4)+(s.q?' ✓ quote':''):'',s?(s.w?'✓':'✗'):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gradeOf(s||t)+'/100':''])}
+  rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?(t.g?Math.round(100*t.g[0]/Math.max(1,t.g[1])):t.pct)+'%':'',s?s.r[0]+'/'+(s.r[1]||4)+(s.q?' ✓ quote':''):'',s||t?((x=>x.hw?(revOf(x)?revOf(x).score+'/100':'evening'):x.w??x.wf?'✓':'✗')(s||t)):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gTxt(s||t):''])}
  const planned=rows.filter(r=>r[1]!=='Rest'&&r[0].slice(4)<=iso().slice(5)&&r[0].slice(4)>=D.since.slice(5)).length,done=rows.filter(r=>r[6]==='done').length;
  const tps=Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return[TOP[t],h[1]?Math.round(100*h[0]/h[1]):null,h[1],h[0]]});
  const wk=rows.filter(r=>r[6]==='done').reduce((a,r)=>a+(parseInt(r[2])||0),0);
@@ -897,10 +904,10 @@ function report(){
 <div class="card"><p>Rating</p><div class="big" style="font-size:52px">${D.rating}</div><p class="muted">started at 1000</p></div><div class="card"><p>Week program</p><div class="big" style="font-size:52px">${weekProg().pct}%</div><p class="muted">${weekProg().need} sessions + Sunday test = 100%</p></div></div>
 <div class="card"><h3>Days</h3><div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>Plan</th><th>Time</th><th>Grammar</th><th>Reading</th><th>Writing</th><th>Status</th><th>Grade</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
 <div class="card"><h3>Accuracy by topic (all time)</h3>${tps.map(([n,p,c,r])=>`<p style="margin:10px 0 4px">${n} <b>${p==null?'no answers yet':p+'%'}</b> <span class="muted">${c?'('+r+' of '+c+' correct)':''}</span></p><div class="bar"><i style="width:${p||0}%"></i></div>`).join('')}</div>
-<div class="card"><h3>Sunday tests</h3>${D.tests.length?`<table><tr><th>Date</th><th>Grade</th><th>Time</th></tr>${D.tests.slice().reverse().map(t=>`<tr><td>${t.date}</td><td><b>${t.pct}/100</b> ${mark(t.pct)}</td><td>${t.min} min</td></tr>`).join('')}</table>`:'<p class="muted">No tests yet. The first one is on Sunday.</p>'}</div>
+<div class="card"><h3>Sunday tests</h3>${D.tests.length?`<table><tr><th>Date</th><th>Grade</th><th>Time</th></tr>${D.tests.slice().reverse().map(t=>`<tr><td>${t.date}</td><td><b>${gTxt(t)}</b> ${pend(t)?'':mark(gradeOf(t))}</td><td>${t.min} min</td></tr>`).join('')}</table>`:'<p class="muted">No tests yet. The first one is on Sunday.</p>'}</div>
 <div class="row"><button class="sec" id="cp">Copy report as text</button><span id="cpm" class="muted"></span></div><details style="margin-top:28px"><summary class="muted">Reset all progress</summary><p class="muted">Deletes rating, mistakes, sessions and tests on every device. Cannot be undone.</p><button class="sec" id="rs1">Reset…</button> <button class="pri" id="rs2" hidden>Yes, delete everything</button></details>`;
  $('rs1').onclick=()=>{$('rs2').hidden=false};$('rs2').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}D={rating:1000,sessions:[],tests:[],box:{},hist:{},n:0,since:iso()};save();RUN=null;show('today');drawTop()};
- $('cp').onclick=()=>{const t=`Kirill English Gym, week of ${iso(m)}\nSessions: ${done}/${Math.max(planned,done)}, ${wk} min, rating ${D.rating}\n`+rows.map(r=>r.filter(Boolean).join(' | ')).join('\n')+'\n'+tps.map(([n,p,c,r])=>n+': '+(p==null?'-':p+'% ('+r+' of '+c+')')).join('\n')+(D.tests.length?'\nLast test: '+D.tests.at(-1).pct+'%':'');
+ $('cp').onclick=()=>{const t=`Kirill English Gym, week of ${iso(m)}\nSessions: ${done}/${Math.max(planned,done)}, ${wk} min, rating ${D.rating}\n`+rows.map(r=>r.filter(Boolean).join(' | ')).join('\n')+'\n'+tps.map(([n,p,c,r])=>n+': '+(p==null?'-':p+'% ('+r+' of '+c+')')).join('\n')+(D.tests.length?'\nLast test: '+gTxt(D.tests.at(-1)):'');
   navigator.clipboard?.writeText(t).then(()=>$('cpm').textContent='Copied.',()=>$('cpm').textContent='Copy not allowed here.')}}
 
 // ---------- nav ----------
@@ -920,10 +927,10 @@ async function start(d){
    if(D.run&&D.run.kind==='test'&&D.run.date==='2026-12-20'){delete D.run;fix=true}
    if(fix){D.tests.sort((x,y)=>x.date<y.date?-1:1);save()}}
   if(PULLED&&(!st||Number(D.u||0)>Number(st.u||0))&&(D.sessions.length||D.tests.length))pushState();
-  addEventListener('online',resync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resync();else if(pushT&&ACTIVE){clearTimeout(pushT);pushState(true)}});
+  addEventListener('online',resync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){resync();loadRev()}else if(pushT&&ACTIVE){clearTimeout(pushT);pushState(true)}});
   addEventListener('pagehide',()=>{if(pushT&&ACTIVE){clearTimeout(pushT);pushState(true)}})}
  else READY=true;
- boot(d)}
+ boot(d);loadRev()}
 addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);const prev=RUN&&RUN.start;applyRemote(o,true);if(!RUN||RUN.start!==prev){drawTop();renderItem()}}catch(err){}});
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
