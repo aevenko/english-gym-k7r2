@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kirill's English Gym</title>
+<meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="A personal English practice site for a secondary student: daily 40-minute sessions with grammar drills, short reading passages with evidence questions, and short paragraphs for a real reader, with teacher-style feedback and a second draft. It tracks a chess-style rating, streaks and mistakes that come back for review, and has a Sunday test and a weekly report for a parent. Bold blue and coral, game-like.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -97,7 +98,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;bord
 const KEY='kirill-english-v1';
 const PRACTICE=[1,2,5,6];// Mon Tue Fri Sat (no Wed, no Thu)
 const EXTRA=['2026-12-17','2026-12-23'];// one-off extra practice days: Thu Dec 17 (first week); Wed Dec 23 (makes up for Christmas)
-const SKIP=['2026-12-25','2026-12-31'];// one-off days off: Christmas, New Year's Eve
+const SKIP=['2026-12-25','2026-12-31','2027-01-01'];// one-off days off: Christmas, New Year's Eve, New Year's Day
 const START='2026-12-16';// program start: days before this are not counted
 // Reports to Dad: after each session and test the site quietly sends a short report to Dad's email (Anton's own Google script)
 const REPORT_URL='https://script.google.com/macros/s/AKfycbwJ2QmG0sRTL_6-vbsmPAkATuduAXtjOurVt3a9wdM6zIUHK-C_LiVLHwYherkqk4vcMQ/exec';
@@ -117,7 +118,7 @@ const FX={'Subject':'Step 3: WHO or WHAT + verb? That noun is the subject.',
 'Object of a preposition':'Step 1: it is inside a prepositional phrase (during, of, from, to, in, after, before…). Nouns inside brackets are objects of a preposition, nothing else.',
 'Appositive':'Step 6: a noun right next to another noun, often between commas, that renames it is an appositive.',
 'Subject complement':'Step 4: after a LINKING verb (be, seem, become, remain, appear) a noun that renames the SUBJECT is a subject complement.',
-'Object complement':'Step 5: after verbs like elect, name, make, call, consider, declare + direct object, a noun that renames the DIRECT OBJECT is an object complement.'};
+'Object complement':'Step 5: after verbs like elect, name, make, call, consider, declare + direct object, a noun (or an adjective) that renames or describes the DIRECT OBJECT is an object complement.'};
 const fn=(s,w,c,x)=>({t:'fn',q:`"${s}"<br>What role does <b>${w}</b> play?`,o:[c,...FN.filter(f=>f!==c)],e:FX[c]+(x?' '+x:'')});
 const G=[
 fn('During the chess tournament, Kirill gave his coach a copy of the game.','tournament','Object of a preposition'),
@@ -269,8 +270,8 @@ const P=[
 {t:'cmp',q:'Type the COMPOUND VERB (two verbs joined by "and").<br>"Liza laughed and clapped at the show."',a:['laughed and clapped'],e:'One subject (Liza), two actions joined by "and".'},
 {t:'cmp',q:'Type the COMPOUND DIRECT OBJECT (joined by "and").<br>"Mom bought bread and milk at the market."',a:['bread and milk'],e:'Bought WHAT? bread and milk → two direct objects.'},
 {t:'cmp',q:'Type the COMPOUND INDIRECT OBJECT (joined by "and").<br>"The coach gave Kirill and Sam new strategies."',a:['Kirill and Sam'],e:'Gave strategies TO WHOM? Kirill and Sam.'},
-{t:'cmp',q:'Type the COMPOUND SUBJECT COMPLEMENT (joined by "and").<br>"My grandfather was a pilot and an engineer."',a:['pilot and engineer','a pilot and an engineer'],e:'"was" is linking; both nouns rename grandfather.'},
-{t:'cmp',q:'Join the two sentences with a COMPOUND SUBJECT.<br>"Kirill studied grammar. Maxim studied grammar."',a:['Kirill and Maxim studied grammar.'],e:'Same action → join the subjects with "and".'},
+{t:'cmp',q:'Type the COMPOUND SUBJECT COMPLEMENT (joined by "and").<br>"My grandfather was a pilot and an engineer."',a:['pilot and engineer','a pilot and an engineer','a pilot and engineer','pilot and an engineer'],e:'"was" is linking; both nouns rename grandfather.'},
+{t:'cmp',q:'Join the two sentences with a COMPOUND SUBJECT.<br>"Kirill studied grammar. Maxim studied grammar."',a:['Kirill and Maxim studied grammar.','Maxim and Kirill studied grammar.'],e:'Same action → join the subjects with "and".'},
 {t:'cmp',q:'Join the two sentences with a COMPOUND VERB.<br>"The goalie jumped. The goalie caught the puck."',a:['The goalie jumped and caught the puck.'],e:'Same subject → join the verbs with "and".'},
 {t:'cmp',q:'Choose the correct verb and type it: is or are?<br>"Neither the coach nor the players ___ happy."',a:['are'],e:'With "neither…nor", the verb agrees with the CLOSER subject: players → are.'},
 {t:'vt',q:'Type the LINKING verb (one word).<br>"The soup smelled delicious."',a:['smelled'],e:'"smelled" links the soup to "delicious" (it does not show an action here).'},
@@ -282,11 +283,11 @@ P.forEach((g,i)=>{g.id='p'+(i+1);g.s='Build'});
 
 // ---------- FIX IT: one mistake in each sentence, type the corrected sentence ----------
 const X=[
-{t:'tense',q:'"Yesterday I have finished my project."',a:['Yesterday I finished my project.'],e:'Finished time (yesterday) → past simple, not present perfect.'},
-{t:'tense',q:'"When I arrived, the movie already started."',a:['When I arrived, the movie had already started.'],e:'Before another past action → past perfect (had started).'},
+{t:'tense',q:'"Yesterday I have finished my project."',a:['Yesterday I finished my project.','I finished my project yesterday.'],e:'Finished time (yesterday) → past simple, not present perfect.'},
+{t:'tense',q:'"When I arrived, the movie already started."',a:['When I arrived, the movie had already started.','When I arrived, the movie had started already.','The movie had already started when I arrived.'],e:'Before another past action → past perfect (had started).'},
 {t:'tense',q:'"She is living here since 2019."',a:['She has lived here since 2019.','She has been living here since 2019.'],e:'"since" + still true now → present perfect (progressive).'},
 {t:'tense',q:'"While I was walk to school, it started to snow."',a:['While I was walking to school, it started to snow.'],e:'Past progressive = was + -ing (walking).'},
-{t:'tense',q:'"By next year, he will finish his degree."',a:['By next year, he will have finished his degree.'],e:'"By + future time" → future perfect.'},
+{t:'tense',q:'"By next year, he will has finished his degree."',a:['By next year, he will have finished his degree.'],e:'After "will" the verb never changes: will HAVE + past participle. "By + future time" → future perfect.'},
 {t:'tense',q:'"Listen! The baby cries."',a:['Listen! The baby is crying.'],e:'Happening right now → present progressive.'},
 {t:'tense',q:'"I didn\'t went to the party."',a:['I didn\'t go to the party.','I did not go to the party.'],e:'After did/didn\'t use the base verb (go).'},
 {t:'voice',q:'"The bridge was build in 1940."',a:['The bridge was built in 1940.'],e:'Passive needs the past PARTICIPLE: built.'},
@@ -335,7 +336,7 @@ P.push(
 {t:'fn',q:'Type the INDIRECT OBJECT (one word).<br>"Kirill showed his brother the winning move."',a:['brother'],e:'Showed WHAT? the move (DO). TO WHOM? his brother.'},
 {t:'fn',q:'Type the SUBJECT (one word).<br>"Under the bed were three lost socks."',a:['socks'],e:'Inverted sentence: WHAT were under the bed? socks.'},
 {t:'cmp',q:'Type the COMPOUND OBJECT OF THE PREPOSITION (joined by "and").<br>"We talked about chess and hockey."',a:['chess and hockey'],e:'"about" + chess and hockey → two objects of the preposition.'},
-{t:'cmp',q:'Join the two sentences with a COMPOUND DIRECT OBJECT.<br>"Dad fixed the sink. Dad fixed the door."',a:['Dad fixed the sink and the door.'],e:'Same subject and verb → join the objects with "and".'},
+{t:'cmp',q:'Join the two sentences with a COMPOUND DIRECT OBJECT.<br>"Dad fixed the sink. Dad fixed the door."',a:['Dad fixed the sink and the door.','Dad fixed the door and the sink.','Dad fixed the sink and door.'],e:'Same subject and verb → join the objects with "and".'},
 {t:'cmp',q:'Choose and type: was or were?<br>"Either the twins or their sister ___ late."',a:['was'],e:'"Either…or": agree with the closer subject (sister → was).'},
 {t:'vt',q:'Type the LINKING verb (one word).<br>"The players grew tired in the third period."',a:['grew'],e:'"grew" links players to "tired" (it means "became").'},
 {t:'vt',q:'Type the EVALUATION action verb (one word).<br>"The judges declared the match a draw."',a:['declared'],e:'"declared" + direct object (the match) + object complement (a draw).'}
@@ -497,6 +498,97 @@ qs:[{q:'Why do the facts NOT support the pirate theory?',o:['Pirates would have 
 quote:{q:'Copy ONE sentence from the text that shows the crew left in a hurry without their belongings.',keys:['personal objects']}}
 );
 
+// ---------- NEW READINGS (added Dec 22, 2026): R[14] to R[19] daily, R[20] and R[21] for Sunday tests ----------
+R.push(
+{title:'The Machine Between the Periods',text:`Before 1949, cleaning the ice at a skating rink was slow, heavy work. A tractor pulled a scraper across the surface, three or four workers shovelled away the loose snow, and then they sprayed water with a hose and waited for it to freeze. The whole job took more than an hour, and skaters had to stand around until it was finished.
+Frank Zamboni owned a large rink in California, and he hated losing that hour. He was not a trained engineer, but he had repaired cars and built refrigeration machines with his brother. For seven years, he experimented with an old Jeep engine and spare parts in his workshop. Most of his early models failed. Finally, in 1949, one machine worked.
+His invention does four jobs at the same time. A sharp blade shaves a thin layer off the ice. A turning screw collects the shavings and throws them into a tank. Water washes the dirt out of the grooves, and a towel at the back spreads a thin layer of clean water, which freezes into a smooth new surface. One driver can now do the whole job in ten to fifteen minutes.
+Today, his family name is known in every hockey arena. Many fans stay in their seats between periods just to watch the machine make its slow circles.`,
+qs:[{q:'Why did Frank Zamboni want a new way to clean the ice?',o:['Cleaning the ice the old way cost his rink more than an hour each time.','The workers at his rink refused to shovel the loose snow any longer.','Skaters complained that the ice in California melted too fast.','He wanted to sell his old Jeep engines to other rink owners.']},
+{q:'What does the second paragraph show about him?',o:['He kept trying for years, even though his first machines failed.','He was a trained engineer who solved the whole problem in a few months.','He copied a machine that his brother had already built.','He gave up on the idea several times before the year 1949.']},
+{q:'In the text, "shaves" means…',o:['cuts a very thin layer off','covers with clean water','breaks into large pieces','pushes to the side of the rink']}],
+quote:{q:'Copy ONE sentence from the text that shows how fast the job is with the machine.',keys:['ten to fifteen minutes']}},
+{title:'The Wrong Bus',text:`Theo had taken bus 44 to school every morning for two years, so he no longer looked at the number. One Friday in January, he climbed on, sat down at the back and opened a chess app on his phone. When he looked up twenty minutes later, nothing outside the window was familiar. There was a bridge he had never seen and a long row of warehouses.
+His stomach dropped. He checked his phone: eleven percent battery. His first idea was to call his mother, but she was in a meeting until ten, and he did not want to admit that he had made such a silly mistake. His second idea was to stay on the bus and hope that it would turn around. He knew that this was not really a plan.
+Theo took a breath and walked to the front. "Excuse me," he said. "I think I am on the wrong bus." The driver, a woman with grey hair, did not laugh. She asked where he was going, then pointed at a stop across the street. "Take the 17 from there. It goes straight back to your school. You will be about fifteen minutes late."
+He was eighteen minutes late. His teacher only raised an eyebrow. That evening, Theo told the story at dinner, and it was already funny. Asking for help, he noticed, had taken ten seconds. Worrying about it had taken ten minutes.`,
+qs:[{q:'Why did Theo get on the wrong bus?',o:['He was so used to the trip that he did not check the number.','The driver of bus 44 had changed the route that morning.','He was playing chess on his phone when the bus arrived.','Two buses with the same number stopped at the same time.']},
+{q:'Why did he not call his mother?',o:['She was busy, and he was embarrassed by his mistake.','His phone battery was already completely empty.','She had told him never to call her during work.','He was sure that the bus would turn around before ten o\'clock.']},
+{q:'What is the main idea of the last paragraph?',o:['Asking for help is often easier than worrying about it.','Teachers do not really care when students arrive late.','Funny stories are the best way to end a family dinner.','Bus drivers know the city better than anyone else does.']}],
+quote:{q:'Copy ONE sentence from the text that shows Theo felt afraid when he noticed his mistake.',keys:['stomach dropped']}},
+{title:'The Day the Machine Won',text:`In May 1997, the world chess champion, Garry Kasparov, sat down in New York to play a six-game match against a machine. Its name was Deep Blue, and it had been built by a team of engineers at IBM. Kasparov was not worried. He had beaten an earlier version of the same computer only one year before.
+Deep Blue did not understand chess the way a human does. It had no intuition and no fear. Its strength was speed: it could examine about two hundred million positions every second. Kasparov, like every grandmaster, looked at only a few moves, but he chose them with great skill.
+After five games, the score was even. Then, in the last game, something unusual happened. Kasparov made a mistake in the opening, and the computer punished it immediately. The champion resigned after only nineteen moves and walked away from the board, visibly upset. For the first time, a reigning world champion had lost a match to a computer under tournament conditions.
+Many people thought that this was the end of chess. They were wrong. Today, a chess program on an ordinary phone is much stronger than Deep Blue ever was, and yet more people play chess than ever before. Players now use computers as training partners. The machines did not kill the game. They became its best teachers.`,
+qs:[{q:'Why was Kasparov confident before the match?',o:['He had beaten an earlier version of the computer a year before.','He had helped the engineers at IBM to build and test the new machine.','He knew that the computer could look at only a few moves.','He had never lost a single game of chess in New York.']},
+{q:'How did Deep Blue and Kasparov choose their moves?',o:['The computer checked millions of positions; Kasparov chose a few moves with skill.','The computer used its intuition; Kasparov calculated two hundred million positions.','The computer played very quickly; Kasparov needed a full hour for every single move.','The computer copied old games; Kasparov invented a new opening in every game.']},
+{q:'According to the author, what did computers do to chess?',o:['They made the game stronger by helping players train.','They ended the game, because nobody can beat them.','They made grandmasters afraid to play in public.','They changed nothing, since few people use them.']}],
+quote:{q:'Copy ONE sentence from the text that shows how Kasparov felt after the last game.',keys:['visibly upset']}},
+{title:'The Group Project',text:`The history project was due on Monday, and by Thursday Jade had done almost everything herself. She had written the text about New France, found the maps and built half of the slides. Olivier had helped with the research. The third member of the group, a quiet boy named Samir, had done nothing at all.
+"Just put his name on it," Olivier said. "It is easier than arguing." Jade was too angry to agree. At lunch, she walked over to Samir's table, ready to tell him exactly what she thought.
+Samir was drawing. On the page in front of him, a ship with three masts was sailing up a river between dark forests. Every rope and every wave was there. Jade forgot her speech. "Did you do that?" she asked. Samir shrugged. "I did not know what to write for the project," he said quietly. "Everybody was talking so fast. So I stopped trying."
+Jade looked at the drawing again. Their slides were full of text, and they were, she had to admit, a little boring. "Could you draw the fur traders? And the fort?" Samir nodded and, for the first time that week, he smiled.
+On Monday, the class clapped longest for the drawings. The teacher asked who had made them, and Jade and Olivier both pointed at Samir. Jade had planned to complain about him. Instead, she heard herself say, "We could not have done it without him."`,
+qs:[{q:'Why was Jade angry at the beginning?',o:['She had done most of the work, and Samir had done nothing.','Olivier had put his own name on her part of the project.','The teacher had given her group the most difficult topic.','Samir had drawn pictures on the slides that she had built.']},
+{q:'Why had Samir not helped with the project?',o:['He did not know how to take part and had given up.','He thought that history was a very boring subject.','He was angry with Jade and wanted her to fail.','He had been too busy with a drawing contest.']},
+{q:'What changed Jade\'s mind about Samir?',o:['She discovered a talent that the project needed.','Olivier explained why Samir was always so quiet.','The teacher asked her to be more patient with him.','Samir apologized and promised to write the text.']}],
+quote:{q:'Copy ONE sentence from the text that shows Jade stopped being angry when she saw the drawing.',keys:['forgot her speech']}},
+{title:'The Year That Lost Ten Days',text:`Most years have 365 days, but the Earth does not care about our calendars. It needs about 365 days and six hours to travel once around the Sun. Those extra hours may seem unimportant. However, after four years they add up to almost a full day, and after a few centuries the calendar would show summer in the middle of the snow.
+More than two thousand years ago, Julius Caesar solved the problem in a simple way. He ordered that every fourth year would have one extra day. We still call it a leap year, and the extra day is February 29.
+Caesar's solution was good, but it was not perfect. The real year is about eleven minutes shorter than his calendar year. Eleven minutes is very little, yet nobody corrected the mistake for sixteen centuries. By 1582, the calendar was ten days out of step with the seasons. Pope Gregory XIII decided to fix it. In Italy, Spain and a few other countries, people went to bed on October 4 and woke up on October 15. Ten days had simply disappeared.
+To stop the error from coming back, a new rule was added. A year that ends in two zeros is a leap year only if it can be divided by 400. This is why 1900 had no February 29, but 2000 did. Our calendar, which looks so natural, is in fact a machine that people have been repairing for two thousand years.`,
+qs:[{q:'Why do we need leap years?',o:['The Earth needs about six hours more than 365 days to go around the Sun.','The Earth travels around the Sun a little faster every four years.','Julius Caesar wanted February to be as long as the other months.','Without them, summer and winter would change places every four years.']},
+{q:'What was the weakness of Caesar\'s calendar?',o:['Its year was about eleven minutes too long.','It had an extra day only once every century.','Nobody outside Rome agreed to use it.','It put the extra day in the wrong month.']},
+{q:'What happened in October 1582?',o:['Ten days were removed to bring the calendar back in line.','Ten days were added to make the autumn of that year longer.','Leap years were cancelled in all countries for a century.','People slept for ten days because of a mistake by the Pope.']}],
+quote:{q:'Copy ONE sentence from the text that gives the rule for years such as 1900 and 2000.',keys:['divided by 400']}},
+{title:'The Goalie Who Covered His Face',text:`On November 1, 1959, the Montreal Canadiens were playing in New York. Early in the game, a hard shot hit their goalie, Jacques Plante, in the face. He fell to the ice, bleeding. In those days, this was not unusual. Goalies in the National Hockey League played without any mask, and scars were part of the job.
+A doctor closed the cut with seven stitches. Teams had no second goalie on the bench at that time, so everybody waited for Plante to come back. He did come back, but with a condition. He would return to the net only if he could wear the mask that he had been using in practice.
+His coach, Toe Blake, hated the idea. Like many people in hockey, he believed that a mask would block a goalie's view and that a player who hid his face was afraid. But Blake had no choice. Plante skated out with a pale, strange-looking mask, and the crowd stared.
+The Canadiens won that night, 3 to 1. Then they kept winning. With Plante in his mask, the team did not lose for eighteen games in a row, and the critics became quiet. Other goalies slowly followed his example. Fifteen years later, the last goalie without a mask played his final game in the league. What had looked like fear turned out to be common sense.`,
+qs:[{q:'Why did everybody have to wait for Plante?',o:['Teams at that time had no second goalie on the bench.','The doctor needed him to explain how he had been hit.','The coach refused to continue the game without a mask.','The crowd in New York wanted to see his strange mask.']},
+{q:'Why did the coach dislike the mask?',o:['He thought it would block the view and make a goalie look afraid.','He thought it was too heavy for a goalie to wear in a real game.','He believed that the league would punish the whole team for it.','He was sure that the crowd in New York would laugh at the team.']},
+{q:'What made the critics "quiet"?',o:['The team kept winning while Plante wore the mask.','The league made the mask a rule for all goalies.','Plante promised to take the mask off after a month.','Other goalies were hit in the face that same season.']}],
+quote:{q:'Copy ONE sentence from the text that shows what the author thinks about the mask.',keys:['common sense']}},
+// Sunday test texts
+{title:'The Borrowed Bike',text:`Ines had wanted to ride her cousin's racing bike for months. It was light, red and much too expensive to lend to a twelve-year-old. So when Marco left for a weekend trip and forgot to lock the garage, she told herself that one short ride would hurt nobody.
+The ride was wonderful for exactly six minutes. Then the front wheel slipped on wet leaves at the corner of the park. Ines was not hurt, but when she picked up the bike, she saw a long white scratch on the frame and a bent brake lever.
+She pushed the bike home with her mind racing. She could put it back and say nothing. Marco might think that it had fallen over in the garage. She even turned the bike so that the scratch faced the wall. Then she stood there for a long moment, looking at what she had done.
+On Sunday evening, she was sitting on the garage steps when Marco came home. She told him everything before he had even put down his bag. Marco was silent, and his jaw was tight. "I am angry about the bike," he said at last. "But you waited here to tell me. That is worth more than the brake."
+She spent the next four Saturdays washing cars to pay for the repair. In June, Marco let her ride the red bike again. This time, he gave her the key himself.`,
+qs:[{q:'Why did Ines take the bike without asking?',o:['She knew that Marco would never agree to lend it to her.','Marco had told her to use it while he was away on his trip.','Her own bike had been damaged on the wet leaves in the park.','She wanted to wash it as a surprise before he came back.']},
+{q:'What does turning the scratch toward the wall show?',o:['She was tempted to hide what had happened.','She wanted to protect the bike from the cold.','She was trying to repair the frame by herself.','She hoped that Marco would see it immediately.']},
+{q:'Why did Marco forgive her in the end?',o:['She told the truth by herself and paid for the damage.','The scratch and the brake lever were very easy to repair.','His parents asked him not to be angry with a child.','He had also damaged the bike during his weekend trip.']}],
+quote:{q:'Copy ONE sentence from the text that shows Marco trusted Ines again.',keys:['key himself','let her ride']}},
+{title:'How a Swarm Chooses a Home',text:`In late spring, a beehive often becomes too crowded. When this happens, the old queen leaves with thousands of worker bees, while a new queen stays behind. The bees that leave are called a swarm. For a few days, they hang from a branch in a tight ball, with no home at all. They must find a new one quickly, and a bad choice can kill the whole colony in winter.
+The swarm does not wait for the queen to decide. Instead, a few hundred of the oldest bees fly away as scouts. They look for a hollow tree that is dry, high above the ground and large enough to store honey. When a scout finds a possible home, she returns and performs a dance on the surface of the swarm. The dance tells the others where the place is. The better the place, the longer and more energetically she dances.
+Other scouts watch, fly out to check the place for themselves, and dance for it only if they agree. Slowly, the best site collects more and more dancers, and the weaker sites are forgotten. When enough scouts have gathered at one site, the decision is made, and the whole swarm takes off together.
+Scientists who studied this process discovered that swarms almost always choose the best home available. No single bee compares all the options. The group is smarter than any of its members.`,
+qs:[{q:'Why is choosing a new home so important for a swarm?',o:['A bad home can cause the whole colony to die in winter.','The old queen cannot fly for more than a few days.','The new queen will attack the swarm if it stays close.','Bees cannot make honey while they hang from a branch.']},
+{q:'How do the scouts show that a site is good?',o:['They dance longer and with more energy for a better site.','They bring back a piece of the hollow tree to the swarm.','They lead the queen to the site so that she can decide for the swarm.','They stay at the site and wait for the others to follow.']},
+{q:'What is the main idea of the last paragraph?',o:['Together, the bees decide better than one bee could alone.','Scientists still cannot explain how bees find a hollow tree.','The oldest scout compares all the sites and picks the best.','Swarms often make mistakes, because no bee is in charge.']}],
+quote:{q:'Copy ONE sentence from the text that shows scouts do not simply trust another bee\'s dance.',keys:['check the place for themselves']}}
+);
+// ---------- answer options of the same length (the right answer must not be the longest one) ----------
+{const RD={
+0:[['He did not know the rules of the tournament well.','His coach had told him to attack only after an hour.','Priya was a beginner, so he saw no need to hurry.'],['Take your time when you open presents.','Always accept a sacrifice from a strong player.','Check the clock before every move.'],['Tall players are hard to beat.','A player should always offer a draw in the last round.','Winning a tournament matters less than winning a game.']],
+1:[['Teenagers are too lazy to follow a normal bedtime.','School starts too late for the body to get tired.','Experts recommend going to bed after eleven o\'clock.'],null,['To prove that phones and computers are useless.','To describe how melatonin is made in the brain.','To complain about schools that start too early.']],
+2:[['She was too busy reading the cookbook by the window to cook.','She had stopped liking the soup after moving to the apartment.','The doctor had told her not to cook alone in the new kitchen.'],['Excited and proud to be trusted.','Afraid of seeing her grandmother.','Completely indifferent.'],['The soup finally had the right amount of dill, carrots and potatoes.','Mila understood that she wanted to learn to cook like her grandmother.','Her grandmother needed a new pot more than she needed visitors.']],
+3:[null,null,['Octopuses are the largest animals in the ocean, yet they hide in small coconut shells.','Octopuses have no neurons in the brain, so nobody knows how they can open jars.','Octopuses copy each other so well that they no longer need to learn alone.']],
+4:[['The engineers wanted drivers to enjoy a thrilling ride.','It had to be finished quickly, before the winter wind began.','Older and heavier designs were not allowed in Washington State.'],['a long and careful test in a wind tunnel','a new kind of extra cable','a funny nickname for a bridge'],['Long and narrow bridges should never be built across windy places again.','Wind becomes dangerous for bridges only in the month of November.','A bridge with a funny nickname attracts too many curious drivers.']],
+5:[['The drivers are tired after long hours alone in the dark.','Fast trucks burn the extra fuel that the towns are waiting for.','The crews need time to measure the ice in front of each truck.'],['thick ice that crews make by pumping water on a lake','a heavy truck that carries fuel and building materials','a small northern town at the end of a winter road'],['Ice roads have become too dangerous for the drivers.','Heavy trucks are no longer allowed on frozen lakes.','Building permanent roads across muskeg has become cheap.']],
+6:[['The other team was tired and took very few shots.','The coach told him from the bench where each shot would go.','He had already played in many important games before.'],null,['Backup players should ask the coach for more time on the ice.','A goalie needs luck much more than he needs practice.','The captain is the one who decides who deserves the game puck.']],
+7:[['She often skipped her homework at night.','Her new math teacher was far too strict.','She had missed many classes that year.'],['copying every homework question into a notebook two times','asking an older student to explain the correct answer','reading the textbook slowly until the answer is clear'],['She won a school prize for keeping it.','It holds her best marks of the year.','Her cousin gave it to her as a reward.']],
+8:[['He preferred the science books in the village library.','The school building was destroyed during the drought.','He had to work in the fields to feed his family.'],['Everyone in the village helped him from the start.','The neighbours were afraid of electricity in the village.','The neighbours hoped to buy the windmill from him later.'],null],
+9:[['She had not practised her speech enough before Monday.','She had forgotten her clay model and her cue cards at home.','Mr. Lavoie did not give her enough time to get ready.'],['Never let the class see your cue cards shaking.','Keep your speech short: ten seconds is enough to start.','Look at your friends when you start to feel scared.'],['Because Jade was only telling her a joke.','Because her speech had been very funny.','Because she wanted Jade to stop whispering.']],
+10:[['Cats almost never purr when they are warm and happy.','Only kittens purr, while they are drinking their mother\'s milk.','Cats purr mostly to tell people that they are hungry.'],['The cat moves air through its nose twenty-five times a second.','The cat\'s heart beats louder when it lies on a warm lap.','Low vibrations travel from the bones up to the throat.'],['Lions purr louder than cats.','Cats are injured very often.','Doctors study cats in hospitals.']],
+11:[['His parents told him to stop playing video games and go outside.','Mr. Petrov promised him a reward if the ring was found.','He was bored at home and wanted to play in the puddles.'],['The old maple tree had always been his favourite place to sit.','Ethan had found a shiny bottle cap near the tree earlier.','It was the only corner where the snow had already melted.'],['How old the maple tree in the lot was.','How long he had lived below Ethan\'s family.','How old Mr. Petrov was when he lost it.']],
+12:[['Landfills are built too far from the cities that produce the garbage.','Burning the gas from landfills produces too much electricity.','Landfills take up space that cities would rather turn into parks.'],['It was closed, filled with water and covered with new houses.','Its garbage is now sent to Sweden to be burned for heat.','It is still one of the largest working landfills in North America.'],['To explain how methane is collected from landfills.','To show why Sweden has the best system in the world.','To describe what Montréal did with its old quarry.']],
+13:[['Pirates no longer sailed in the Atlantic Ocean in the year 1872.','The ship was too badly damaged for pirates to climb on board.','The captain\'s logbook said that no other ship had come near.'],null,['It was clearly caused by a giant sea monster.','It proves that the captain was a criminal.','It was already solved by sailors in 1872.']]};
+Object.entries(RD).forEach(([i,a])=>a.forEach((d,n)=>{if(d)R[i].qs[n].o=[R[i].qs[n].o[0],...d]}));
+// quotes: every sentence that really proves the point is accepted
+const QK={2:['not pretending','tasted exactly like saturday'],4:['bigger','started to twist','did not only move'],7:['thinner','not coming back','back in the eighties'],8:['library','did not stop learning']};
+Object.entries(QK).forEach(([i,k])=>{R[i].quote.keys=k})}
+
 // ---------- WRITING: a real paragraph for a real reader ----------
 // No "use this word / this tense" rules: they produced texts written for the checker. lo-hi = words,
 // facts = details from the text (at least 3 are expected), names = topic words that may be repeated.
@@ -517,6 +609,17 @@ const W=[
 {to:'the mayor of Brossard',q:'Should our city burn garbage to make electricity? Write to the mayor and defend your opinion.',tips:['What should the mayor do?','Which facts from the text support you?','What do people who disagree say, and what is your answer?'],names:'garbage electricity burn city mayor',facts:['landfill|bur(y|ied)','methane|gas','sweden','michel|quarry|park','pollut','recycl|reduc','heat','kilogram|seven hundred|700','climate|planet|warm']},
 {to:'readers of the school newspaper',q:'What happened on the Mary Celeste? Choose the theory you believe and lead the reader to it like a detective.',tips:['Which clue is the most important?','Which theory does it destroy?','What do you think happened, step by step?'],names:'ship mary celeste captain',facts:['lifeboat','barrel|alcohol|cargo','food|water','clothes|object|belonging','logbook|entry','pirate','wave','rope','explo|leak|smell']}
 ];
+// writing tasks for the new readings (same index as the text: W[14] to W[21])
+W.push(
+{to:'a friend who has never been to a hockey game',q:'Explain what the machine between the periods is doing and why somebody had to invent it. Make your friend curious to watch it.',tips:['What was the problem before 1949?','What does the machine do, step by step?','Why do fans like to watch it?'],names:'ice machine zamboni rink',facts:['hour','shovel|hose|scraper|tractor|worker','blade|shav','screw|tank|snow','water|towel|wash','jeep|engine|workshop|seven|fail','1949|california','ten|fifteen|minute','driver|circle|period']},
+{to:'a younger student who will take the bus alone for the first time',q:'Tell about a time when YOU were lost, late or stuck and had to solve it yourself. The reader should learn something useful from your story.',tips:['Where were you, and what went wrong?','What did you think of doing, and what did you finally do?','What would you do differently today?'],names:'bus lost'},
+{to:'your chess coach',q:'Did computers make chess better or worse? Take a side and defend it with facts from the text and your own experience.',tips:['What is your opinion, in one sentence?','Which facts from the text support it?','How do YOU use computers for chess, and does it help?'],names:'chess computer deep blue kasparov',facts:['1997|new york|ibm','million|speed|second','intuition|fear|skill','nineteen|19|resign|opening|mistake','phone|program|app|engine','train|partner|teacher','more people|popular','upset|lost|lose']},
+{to:'a classmate who complains that group work is unfair',q:'What should you do when one person in a group does not work? Use Jade\'s story and your own experience to give real advice.',tips:['What do most people do, and why does it fail?','What did Jade do differently?','What would you do in your next group project?'],names:'group project jade samir work',facts:['draw|ship|picture','monday|thursday|due','slide|text|map','name','lunch|table','fast|quiet|stopped trying','clap|class','fur|fort|new france','angry|complain']},
+{to:'a nine-year-old who asks why February sometimes has 29 days',q:'Explain leap years so that a nine-year-old understands and remembers. The facts must be true, but you may use your own examples.',tips:['What is the problem with a 365-day year?','How did people fix it, and what went wrong later?','Which surprising detail will the child remember?'],names:'year leap day calendar',facts:['six hours|365','sun|earth','caesar','february|29','eleven|minute','1582|gregory|pope','october|ten days|disappear','400|1900|2000|zeros','season|summer|snow']},
+{to:'a hockey teammate who refuses to wear a neck guard',q:'Use the story of Jacques Plante to convince your teammate that protection is not weakness.',tips:['What did people think of masks in 1959?','What happened after Plante put one on?','What do you say when your teammate answers, "Nobody else wears it"?'],names:'mask goalie plante hockey',facts:['1959|november|new york','stitch|cut|bleed|face|shot','practice|condition','blake|coach','view|afraid|fear','3 to 1|won|win','eighteen|18','fifteen|last goalie','scar|second goalie|bench','common sense']},
+{lo:60,hi:110,to:'your teacher',q:'Was Marco right to forgive Ines so quickly? Give your opinion and defend it with details from the story.',tips:['What is your answer?','Which details from the story support it?','What would you have done in Marco\'s place?'],names:'ines marco bike',facts:['garage|lock','scratch|brake|lever|frame','wall|hide|hid','step|wait|sunday','wash|car|saturday|pay|repair','key|june','leaves|park|slip|corner','angry|jaw|silent','six minutes|ride']},
+{lo:60,hi:110,to:'your teacher',q:'What can a group of people (a team, a class, a family) learn from the way bees choose a home? Use details from the text.',tips:['How do the bees decide?','Which part of their method is the smartest?','Where could people use the same idea?'],names:'bee swarm home scout group',facts:['queen','scout','danc','hollow|tree|dry|honey','check|agree|themselves','winter|die|kill','branch|ball|crowded','best|smarter|member','enough|gather|decision']}
+);
 W.forEach(w=>{w.lo=w.lo||80;w.hi=w.hi||140});
 
 // ---------- how a paragraph is checked: what a teacher sees first ----------
@@ -524,7 +627,7 @@ const STOP=new Set("the a an and or but so then than that this these those it it
 const IRR={built:'build',made:'make',wrote:'write',written:'write',became:'become',went:'go',gone:'go',took:'take',taken:'take',found:'find',lost:'lose',thought:'think',felt:'feel',knew:'know',known:'know',won:'win',said:'say',told:'tell',gave:'give',given:'give',left:'leave',kept:'keep',saw:'see',seen:'see',came:'come',got:'get',fell:'fall',slept:'sleep',learnt:'learn'};
 function stem(w){w=w.toLowerCase().replace(/['’]s$/,'');if(IRR[w])return IRR[w];if(w.length>5)w=w.replace(/(ing|ed)$/,'');if(w.length>3)w=w.replace(/(?<!s)s$/,'');return w.replace(/e$/,'')}
 const content=t=>(t.match(/[A-Za-z][A-Za-z'’]*/g)||[]).filter(x=>!STOP.has(x.toLowerCase())&&x.length>2).map(stem);
-const PEOPLE=new Set(['william','kamkwamba','ethan','sam','mary','celest','tacoma','narrow','mei','nora','petrov','mila']);
+const PEOPLE=new Set(['william','kamkwamba','ethan','sam','mary','celest','tacoma','narrow','mei','nora','petrov','mila','kasparov','theo','jade','samir','olivier','zamboni','plante','blake','ines','marco','caesar']);
 const sentsW=t=>t.replace(/\b(Mr|Mrs|Ms|Dr|St)\./g,'$1').trim().split(/(?<=[.!?]["”’']?)\s+|\n+/).map(x=>x.trim()).filter(x=>/[a-z]/i.test(x));
 const shortS=x=>{const a=x.split(/\s+/);return a.length>9?a.slice(0,9).join(' ')+'…':x};
 const SPELL={realy:'really',becuase:'because',becouse:'because',alot:'a lot',definately:'definitely',succesful:'successful',successfull:'successful',beleive:'believe',recieve:'receive',untill:'until',wich:'which',tommorow:'tomorrow',freind:'friend',thier:'their',im:"I'm",ive:"I've",dont:"don't",cant:"can't",didnt:"didn't",doesnt:"doesn't",isnt:"isn't",wasnt:"wasn't",wont:"won't",couldnt:"couldn't",wouldnt:"wouldn't",thats:"that's",begining:'beginning',diffrent:'different',intresting:'interesting',finaly:'finally',writting:'writing',probly:'probably',allways:'always',somthing:'something',enviroment:'environment',goverment:'government'};
@@ -552,7 +655,8 @@ function review(t,w,ri){
  const E=[...new Set(er)];add('Spelling and punctuation',15,E.length===0?1:E.length<=2?.5:0,'Check: '+E.slice(0,4).join('; ')+'.');
  add('Length ('+n+' words)',10,n>=w.lo&&n<=w.hi?1:n>=w.lo*.8&&n<=w.hi*1.25?.5:0,'Aim for '+w.lo+' to '+w.hi+' words. '+(n<w.lo?'Do not fill it with empty words: add an example or a detail.':'Cut what the reader does not need.'));
  return C}
-const SES_R=[0,1,2,3,8,9,10,11,12,13];// daily texts (4 to 7 are kept for Sunday tests)
+const SES_R=[0,1,2,3,8,9,10,11,12,13,14,15,16,17,18,19];// daily texts, two per session
+const TEST_R=[4,5,6,20,21,7];// Sunday test texts, one per week in this order, starting with the week of Dec 21, 2026 (text 7 was used on Dec 20)
 
 // ---------- helpers ----------
 const $=i=>document.getElementById(i);
@@ -561,6 +665,14 @@ const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.rand
 function sents(t){return t.trim().split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>/[a-z]/i.test(s))}
 function words(t){return (t.trim().match(/[A-Za-z0-9'’-]+/g)||[]).length}
 function norm(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/[“”"]/g,'').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()}
+// typed answers: the exact answer, the same compound in the other order, or the answer written inside its own sentence
+function okTyped(g,v){const e=expand(v);if(!e)return false;const A=g.a.map(expand);if(A.includes(e))return true;
+ const m=e.match(/^(.+) and (.+)$/);if(g.t==='cmp'&&m&&A.includes(m[2]+' and '+m[1]))return true;
+ if(g.q.includes('___')){const line=g.q.split('<br>').pop().replace(/<[^>]+>/g,'').replace(/\([^)]*\)/g,' ');
+  return g.a.some(a=>{const full=expand(line.replace('___',a)),x=expand(a);return e!==x&&(' '+e+' ').includes(' '+x+' ')&&(' '+full+' ').includes(' '+e+' ')})}
+ return false}
+// every wrong answer goes into Dad's report: the question, what Kirill answered, the right answer
+function logWrong(q,a,c){if(!RUN)return;RUN.wrong=RUN.wrong||[];RUN.wrong.push([String(q).replace(/<br>/g,' ').replace(/<[^>]+>/g,'').replace('Find the ONE mistake and type the whole sentence correctly. ','Fix it: ').slice(0,240),String(a??'').slice(0,240),String(c)])}
 function expand(s){return norm(s).replace(/won't/g,'will not').replace(/can't/g,'cannot').replace(/n't/g,' not').replace(/'ve/g,' have').replace(/'ll/g,' will').replace(/'d/g,' had').replace(/\s+/g,' ').trim()}
 const iso=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function monday(d){d=new Date(d||new Date());const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);d.setHours(12,0,0,0);return d}
@@ -621,7 +733,7 @@ async function flushReports(){if(!REPORT_ON||flushing||!(D.outbox&&D.outbox.leng
  try{while(D.outbox.length){const r=D.outbox[0];
   try{await fetch(REPORT_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:REPORT_KEY,id:r.id,subject:r.subject,text:r.text})})}catch(e){break}// offline: try again later
   D.outbox.shift();save()}}finally{flushing=false}}
-function reportDone(kind,rec,start,err,wtxt,wq){
+function reportDone(kind,rec,start,err,wtxt,wq,wr){
  const k=rec.date,gr=gradeOf(rec),ses=kind==='ses',g=rec.g||[0,0],r=rec.r||[0,0];
  const L=[ses?'Кирилл закончил занятие по английскому.':'Кирилл сдал воскресный тест по английскому.','',
   'Дата: '+ruDate(k),'Время: '+hm(start)+' - '+hm(Date.now())+' ('+rec.min+' мин)'];
@@ -632,6 +744,7 @@ function reportDone(kind,rec,start,err,wtxt,wq){
   '  Письмо: проверяется вечером (до 20 баллов)');
  if(ses&&rec.rv&&rec.rv[1])L.push('  Повтор прошлых ошибок (в начале занятия): '+rec.rv[0]+' из '+rec.rv[1]+' верно');
  L.push('Ошибки сегодня по темам: '+errLine(err),...weekLines(),'Рейтинг: '+D.rating+' (на старте 1000)','','Точность по темам за всё время:',...topicLines());
+ if(wr&&wr.length){L.push('','Неверные ответы Кирилла ('+wr.length+'):');wr.forEach((x,i)=>L.push((i+1)+'. '+x[0],'   Кирилл ответил: '+x[1],'   Правильно: '+x[2]))}
  if(wtxt&&wtxt.trim())L.push('','Код проверки: '+start,'Баллы без письма: '+(Math.round(100*(50*g[0]/Math.max(1,g[1])+30*r[0]/Math.max(1,r[1])))/100),'Задание: '+wq,'','Текст, который написал Кирилл:',wtxt.trim());
  L.push('','Kirill\'s English Gym, отчёт отправлен автоматически.');
  queueReport((ses?'done-':'test-')+k+'-'+start,'Kirill English Gym: '+(ses?'занятие '+ruD(k)+' сделано':'тест '+ruD(k)+' сдан')+', пока '+gr+' из 80, письмо проверяется вечером',L)}
@@ -697,10 +810,10 @@ function drawTop(){
  {const wp=weekProg();$('wkprog').innerHTML=`<p style="margin:0 0 4px"><b>Week program: ${wp.pct}% done</b> · sessions ${wp.ses} of ${wp.need} · test ${wp.tst?'✓':'on Sunday'}</p><div class="bar"><i style="width:${wp.pct}%"></i></div>`}
  const w=new Date().getDay(),ses=D.sessions.find(x=>x.date===today),tst=D.tests.find(x=>x.date===today);let b='';
  if(RUN){const p=runPct();b=`<h2>${RUN.kind==='test'?'Sunday test':'Session'} in progress</h2><p>${RUN.kind==='test'?'Test':'Today\'s work'}: <b>${p}%</b> done. Keep going below.</p><div class="bar pbar"><i style="width:${p}%"></i></div>`}
- else if(w===0&&!tst)b=`<h2>Sunday test with Dad</h2><p>16 grammar questions, a NEW reading text and a short writing task. About 30 minutes. Goal: 80/100 or more.</p><p class="muted">Grade: grammar 50%, reading 30%, writing 20%. No help, no notes: this is the real grade of the week.</p><div class="row"><button class="pri" id="goTest">Start the test</button></div>`;
+ else if(w===0&&!tst)b=`<h2>Sunday test with Dad</h2><p>22 grammar questions (16 quick ones, 4 Build it, 2 Fix it), a NEW reading text and a short writing task. About 30 minutes. Goal: 80/100 or more.</p><p class="muted">Grade: grammar 50%, reading 30%, writing 20%. No help, no notes: this is the real grade of the week.</p><div class="row"><button class="pri" id="goTest">Start the test</button></div>`;
  else if(tst)b=`<h2>Test grade</h2>${gBig(tst)}<p class="muted">${parts(tst)}</p><p>${pend(tst)?'':gradeOf(tst)>=80?'Goal reached. Great week.':'Below 80. Mistakes from this test will come back next week.'}</p>`;
  else if(ses){b=`<h2>Today: 100% done ✓</h2><div class="bar pbar"><i style="width:100%"></i></div><p>Today's grade</p>${gBig(ses)}<p>${ses.min} min</p><p class="muted">${parts(ses)}<br>Practice grade. The Sunday test is the main grade of the week.</p><p>Next: ${nextDay()}.</p>`}
- else if(isPrac(new Date()))b=`<h2>Today: 40-minute session</h2><p>Warm-up: 2-3 past mistakes · Mini-lesson · Grammar · Build it · Fix it · Reading · Writing (80 to 120 words)</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%, even if you are faster than 40 minutes.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start</button></div>`;
+ else if(isPrac(new Date()))b=`<h2>Today: 40-minute session</h2><p>Warm-up: 2-3 past mistakes · Mini-lesson · Grammar · Build it · Fix it · Reading · Writing (80 to 140 words)</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%, even if you are faster than 40 minutes.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start</button></div>`;
  else b=`<h2>Rest day</h2><p>No session today. Rest your brain, it learns while you rest.</p><div class="row"><button class="sec" id="goSes">Practice anyway</button></div>`;
  $('todayBox').innerHTML=b;
  $('goSes')?.addEventListener('click',startSession);$('goTest')?.addEventListener('click',startTest);
@@ -708,12 +821,13 @@ function drawTop(){
 function nextDay(){const d=new Date();for(let i=1;i<8;i++){d.setDate(d.getDate()+1);const w=d.getDay();if(isPrac(d))return DN[w]+' (40 min)';if(w===0)return 'Sunday test'}return ''}
 
 // ---------- MINI-LESSONS (explicit teaching before practice: rule, worked example, self-check) ----------
+const TENSE_HOW=`<p><b>How to choose: look for the clue first.</b></p><ul><li><b>yesterday, last week, in 2020, ago</b> (finished time) → past simple: <i>I saw him yesterday.</i> Never "have seen" with a finished time.</li><li><b>every day, always, usually</b>, or a fact → present simple: <i>Dad drinks coffee.</i></li><li><b>Look! Listen! right now</b> → present progressive: <i>The baby is crying.</i></li><li><b>since, for, just, already, never, this year</b> (still connected to now) → present perfect: <i>I have known Max since kindergarten.</i></li><li><b>when</b> something interrupted, <b>while</b> → past progressive: <i>I was reading when Dad called.</i></li><li>two past actions, one happened FIRST (<b>by the time, before, already</b>) → past perfect: <i>The movie had started.</i></li><li><b>this time tomorrow, at 8 p.m. tonight</b> → future progressive: <i>I will be flying.</i></li><li><b>by June, by 2030, by Friday</b> → future perfect: <i>We will have finished.</i></li><li><b>for two hours, since three</b> + the action goes on up to that moment → perfect progressive: <i>He has been waiting. He had been waiting.</i></li></ul><p>Type only the verb (<i>had left</i>). The whole sentence is accepted too.</p>`;
 const LES={
 fn:{h:'Noun functions in 6 steps',b:`<ol><li><b>Brackets</b> around every prepositional phrase. Nouns inside = <b>object of a preposition</b>.</li><li><b>Verb</b>: action or linking (be, seem, become, remain, appear)?</li><li><b>Subject</b>: WHO or WHAT + verb?</li><li>Linking verb + noun that renames the subject = <b>subject complement</b>. Action verb + WHAT/WHOM? = <b>direct object</b>.</li><li>TO/FOR WHOM, no preposition, before the DO = <b>indirect object</b>. After consider/elect/name/make/call/declare, a noun that renames the DO = <b>object complement</b>.</li><li>A noun next to another noun that renames it (often between commas) = <b>appositive</b>.</li></ol>`,ex:`[After the final], <u>the club</u> (S) elected <u>Priya</u> (DO) <u>captain</u> (OC).<br>Step 1: "final" is in brackets → object of a preposition. Step 3: who elected? the club. Step 4: elected whom? Priya. Step 5: "captain" renames Priya after "elected".`,try:`"Our coach, Ms. Roy, gave the team a new plan." Find S, appositive, IO, DO.`,ans:`coach = S · Ms. Roy = appositive · team = IO · plan = DO`},
 cmp:{h:'Compounds',b:`<p>A compound = two or more words with the <b>same function</b>, joined by <b>and / or</b>. First find the function (6 steps), then check if there are two.</p>`,ex:`<b>Maxim and Liza</b> built a fort. → compound subject<br>Grandma sent <b>Kirill and Maxim</b> cards. → compound indirect object (sent cards TO WHOM?)<br>They named Priya <b>captain and treasurer</b>. → compound object complement`,try:`"We visited the museum and the zoo with Dad and Mom." Which two compounds?`,ans:`museum and zoo = compound direct object · Dad and Mom = compound object of a preposition`},
 voice:{h:'Active ↔ passive: same tense',b:`<p>Passive = <b>be</b> in the SAME tense + <b>past participle</b>. The object becomes the subject; the old subject goes after "by".</p><p>trains → is trained · trained → was trained · will train → will be trained · is training → is <b>being</b> trained · has trained → has <b>been</b> trained · had trained → had been trained</p>`,ex:`"Kirill is analyzing the game." Tense? present progressive (is + -ing). Passive keeps it: "The game <b>is being analyzed</b> by Kirill."`,try:`Make passive: "The workers have repaired the bridge."`,ans:`The bridge has been repaired by the workers. ("been" = perfect, "being" = progressive)`},
 vt:{h:'Voice and verb types',b:`<ul><li><b>MV</b> action verb: Dad <u>fixed</u> the printer.</li><li><b>LV</b> linking verb: Kirill <u>seems</u> calm.</li><li><b>HV</b> helping verb before the main verb: <u>will</u>, <u>is</u>, <u>has</u>, <u>can</u>.</li><li><b>EAV</b> verb + DO + object complement: consider, call, name, elect, make, declare.</li><li><b>Passive</b>: be + past participle, the subject receives the action.</li></ul>`,ex:`"The judges will declare Emma the winner." → will (HV) + declare (EAV: Emma = DO, winner = OC) → Active voice; HV + EAV`,try:`"My brother has become a good goalie." Voice and verb type?`,ans:`Active voice; HV + LV (has = helping verb, become = linking verb)`},
-tense:{h:'Verb tenses',b:`<table><tr><th></th><th>Simple</th><th>Progressive</th><th>Perfect</th></tr><tr><td><b>Past</b></td><td>played</td><td>was playing</td><td>had played</td></tr><tr><td><b>Present</b></td><td>plays</td><td>is playing</td><td>has played</td></tr><tr><td><b>Future</b></td><td>will play</td><td>will be playing</td><td>will have played</td></tr></table><p>Clue words: <b>yesterday / last week</b> → past simple · <b>while</b> → progressive · <b>by the time / by June</b> → perfect.</p>`,ex:`"By the time we arrived, the movie ___ (start)." Two past actions, the movie started FIRST → past perfect: <b>had started</b>.`,try:`"This time tomorrow, I ___ (fly) to Toronto."`,ans:`will be flying (in progress at a future moment → future progressive)`}};
+tense:{h:'Verb tenses',b:`<table><tr><th></th><th>Simple</th><th>Progressive</th><th>Perfect</th></tr><tr><td><b>Past</b></td><td>played</td><td>was playing</td><td>had played</td></tr><tr><td><b>Present</b></td><td>plays</td><td>is playing</td><td>has played</td></tr><tr><td><b>Future</b></td><td>will play</td><td>will be playing</td><td>will have played</td></tr></table>${TENSE_HOW}`,ex:`"By the time we arrived, the movie ___ (start)." Two past actions, the movie started FIRST → past perfect: <b>had started</b>.<br>"I ___ (know) Max since kindergarten." "since" + still true now → present perfect: <b>have known</b>.`,try:`"This time tomorrow, I ___ (fly) to Toronto."`,ans:`will be flying (in progress at a future moment → future progressive)`}};
 function lesTopic(){return Object.keys(TOP).map(t=>[t,topicAcc(t)]).sort((a,b)=>a[1]-b[1])[0][0]}
 function lCard(it){const L=LES[it.t];return `<div class="card rule"><span class="tag">Mini-lesson · 3 minutes · your weakest topic now</span><h3>${L.h}</h3>${L.b}<p><b>Worked example</b><br>${L.ex}</p><p><b>Your turn (in your head):</b> ${L.try}</p><details><summary style="cursor:pointer;font-weight:700;min-height:44px">Check yourself</summary><p>${L.ans}</p></details><div class="row"><button class="pri" id="chk">I understand, start practice →</button></div></div>`}
 
@@ -754,9 +868,9 @@ function startSession(){
  keepRun();openRun()}
 function startTest(){
  const pref=sh(ALL.filter(g=>D.box[g.id]?.lvl>0)).slice(0,6);
- const rest=pickGrammar(16-pref.length,pref.map(g=>g.id));
- const tw=4+Math.floor(monday().getTime()/6048e5)%4;// a new, unseen text every week
- const tb=pickGrammar(4,[],P),tx=pickGrammar(2,[],X);
+ const pid=pref.map(g=>g.id),rest=pickGrammar(16-pref.length,pid);
+ const wk=d=>Math.floor(monday(d).getTime()/6048e5),TL=TEST_R.length,tw=TEST_R[((wk()-wk(new Date(2026,11,21,12)))%TL+TL)%TL];// a new, unseen text every week
+ const tb=pickGrammar(4,pid,P),tx=pickGrammar(2,pid,X);// never the same question twice in one test
  ACTIVE=true;RUN={kind:'test',items:[...sh([...pref,...rest]).map(g=>({k:'g',g})),...tb.map(g=>({k:'g',g})),...tx.map(g=>({k:'g',g})),{k:'r',ri:tw},{k:'w',wi:tw}],i:0,start:Date.now(),g:[0,0],r:[0,0],wf:0};keepRun();openRun()}
 
 // ---------- runner ----------
@@ -802,20 +916,21 @@ function bindItem(it){
 function check(it){ACTIVE=true;
  if(it.k==='g'){const g=it.g;let ok;
   if(g.o){if(it.pick==null)return;ok=it.pick===0;$('opts').querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===it.pick)b.classList.add('wrong')})}
-  else{const v=$('ans').value;if(!v.trim())return;ok=g.a.some(a=>expand(a)===expand(v));$('ans').disabled=true}
+  else{const v=$('ans').value;if(!v.trim())return;ok=okTyped(g,v);it.typed=v.trim();$('ans').disabled=true}
+  if(!ok)logWrong(g.q,g.o?g.o[it.pick]:it.typed,g.o?g.o[0]:g.a[0]);
   grade(g,ok,it.rev);if(it.src&&it.src!==g.id)reviewHit(it.src,ok);if(it.rev&&RUN.rv){RUN.rv[1]++;if(ok)RUN.rv[0]++}RUN.g[1]++;if(ok)RUN.g[0]++;else{RUN.err=RUN.err||{};RUN.err[g.t]=(RUN.err[g.t]||0)+1}
-  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct! +8':'Not quite. −5'}${!ok&&!g.o?' · Answer: '+esc(g.a[0]):''}<small>${esc(g.e)}</small></div>`;
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct! +6':'Not quite. −9'}${!ok&&!g.o?' · Answer: '+esc(g.a[0]):''}<small>${esc(g.e)}</small></div>`;
   it.done=1;$('chk').textContent='Next →';$('chk').focus()}
  else if(it.k==='r'){const r=R[it.ri];for(let n=0;n<3;n++)if(it['p'+n]==null){$('rf'+n).innerHTML='<div class="fb no">Choose an answer.</div>';return}
   const qt=$('quote').value;if(!qt.trim()){$('rf3').innerHTML='<div class="fb no">Copy a sentence first.</div>';return}
-  let s=0;for(let n=0;n<3;n++){const ok=it['p'+n]===0;s+=ok;document.querySelector(`.opts[data-q="${n}"]`).querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===it['p'+n])b.classList.add('wrong')});$('rf'+n).innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</div>`}
-  const nq=norm(qt),inText=words(qt)>=5&&norm(r.text).includes(nq),hasKey=r.quote.keys.some(k=>nq.includes(norm(k))),one=sents(qt).length<=1;
-  const qok=inText&&hasKey&&one;s+=qok;
+  let s=0;for(let n=0;n<3;n++){const ok=it['p'+n]===0;s+=ok;if(!ok)logWrong('Reading, '+r.title+': '+r.qs[n].q,r.qs[n].o[it['p'+n]],r.qs[n].o[0]);document.querySelector(`.opts[data-q="${n}"]`).querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===it['p'+n])b.classList.add('wrong')});$('rf'+n).innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</div>`}
+  const nq=norm(qt),inText=words(qt)>=3&&norm(r.text).includes(nq),hasKey=r.quote.keys.some(k=>nq.includes(norm(k))),one=sents(qt).length<=1;
+  const qok=inText&&hasKey&&one;s+=qok;if(!qok)logWrong('Reading, '+r.title+': '+r.quote.q,qt.trim(),'a sentence with "'+r.quote.keys[0]+'"');
   $('rf3').innerHTML=`<div class="fb ${qok?'ok':'no'}">${qok?'Strong evidence! +15':!inText?'This is not copied exactly from the text. Copy it word for word.':!one?'Only ONE sentence, please.':'This sentence is from the text, but it does not prove the point. Look again.'}</div>`;
   RUN.rs=RUN.rs||[];RUN.rs.push(s);RUN.r=[RUN.rs.reduce((a,b)=>a+b,0),4*RUN.rs.length];RUN.q=(RUN.q!==false||RUN.rs.length===1)&&qok;D.rating+=s*6+(qok?9:0);D.rating-=(4-s)*3;save();
   it.done=1;$('chk').textContent='Next →'}
  else{const t=$('wtxt').value.trim();// no automatic grade: the text is read in the evening
-  if(words(t)<30){$('fb').innerHTML='<div class="fb no">This is too short to send. Write your whole paragraph first.</div>';return}
+  {const mn=Math.round(W[it.wi].lo*.75);if(words(t)<mn){$('fb').innerHTML='<div class="fb no">This is too short to send: '+words(t)+' words. The task asks for '+W[it.wi].lo+' to '+W[it.wi].hi+'. Add a detail or an example, not empty words.</div>';return}}
   RUN.w=true;RUN.wtxt=t;RUN.wq=W[it.wi].q+' (Reader: '+W[it.wi].to+'. '+W[it.wi].lo+' to '+W[it.wi].hi+' words.'+(W[it.wi].facts?' Text: '+R[it.wi].title+'.':'')+')';it.done=1;next();return}
  keepRun();drawTop()}
 function preCheck(it){const t=$('wtxt').value.trim(),fb=$('fb');if(words(t)<30){fb.innerHTML='<div class="fb no">Write your whole paragraph first, then I can help.</div>';return}
@@ -826,15 +941,15 @@ function grade(g,ok,rev){
  const b=D.box[g.id]||{lvl:0,ok:0};
  if(ok){b.ok++;if(b.lvl>0){b.lvl++;b.due=D.n+2**b.lvl;if(b.lvl>3){delete D.box[g.id];D.rating+=8;save();return}}}
  else{b.lvl=1;b.due=D.n+1}
- if(b.lvl>0||b.ok)D.box[g.id]=b;D.rating+=ok?8:-5;save()}
+ if(b.lvl>0||b.ok)D.box[g.id]=b;D.rating+=ok?6:-9;save()}// the rating only grows when more than 60% of the answers are right (60 = the pass mark)
 function next(){ACTIVE=true;RUN.i++;keepRun();renderItem();window.scrollTo({top:$('v-today').offsetTop-10})}
 function finish(){
  if((RUN.kind==='test'?D.tests:D.sessions).some(x=>x.date===(RUN.date||iso())&&(x.start===RUN.start||(x.start==null&&RUN.kind==='test')))){RUN=null;keepRun();drawTop();renderItem();return}
  const min=Math.max(1,Math.round((Date.now()-RUN.start)/60000));
  if(RUN.kind==='ses'){D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,hw:1,v:!!RUN.v,rating:D.rating,txt:RUN.wtxt||'',rv:RUN.rv||null,start:RUN.start})}
  else{D.tests.push({date:iso(),min,hw:1,txt:RUN.wtxt||'',g:RUN.g,r:RUN.r,rating:D.rating,start:RUN.start})}
- const k=RUN.kind,st=RUN.start,er=RUN.err,wt=RUN.wtxt||'',wq=RUN.wq||'';RUN=null;keepRun();
- reportDone(k,k==='test'?D.tests.at(-1):D.sessions.at(-1),st,er,wt,wq);drawTop();const rec=k==='test'?D.tests.at(-1):D.sessions.at(-1);
+ const k=RUN.kind,st=RUN.start,er=RUN.err,wt=RUN.wtxt||'',wq=RUN.wq||'',wr=RUN.wrong||[];RUN=null;keepRun();
+ reportDone(k,k==='test'?D.tests.at(-1):D.sessions.at(-1),st,er,wt,wq,wr);drawTop();const rec=k==='test'?D.tests.at(-1):D.sessions.at(-1);
  $('v-today').innerHTML=`<div class="card"><h2>${k==='test'?'Test finished':'Session finished'} ✓</h2><p>${k==='test'?'Test grade':'Today\'s grade'}</p>${gBig(rec)}<p>${k==='test'?'':'100% of today\'s work done · '}${min} minutes · rating now <b>${D.rating}</b></p>${`<p class="muted">${parts(k==='test'?D.tests.at(-1):D.sessions.at(-1))} (grammar 50%, reading 30%, writing 20% of the grade). Writing is graded in the evening.</p>`}<p class="muted">${REPORT_ON?'Your result has been sent to Dad.':''}</p><div class="row"><button class="sec" id="toRep">See the report</button></div></div>`+homeCards();
  $('toRep').onclick=()=>show('report')}
 let tmT;function tick(){clearInterval(tmT);const f=()=>{const e=$('tm');if(e&&RUN)e.textContent=Math.floor((Date.now()-RUN.start)/60000)};f();tmT=setInterval(f,15000)}
@@ -884,19 +999,19 @@ function rules(){
 <li><b>HV</b> helping verb before the main verb: will, is, has, can.</li>
 <li><b>EAV</b> evaluation action verb + DO + object complement: consider, find, call, name, elect, make, declare.</li>
 <li><b>Passive verb</b>: be + past participle, the subject receives the action.</li></ul></div>
-<div class="card rule"><h3>Verb tenses</h3>
+<div class="card rule" style="grid-column:1/-1"><h3>Verb tenses</h3>
 <div class="scroll"><table><tr><th></th><th>Simple</th><th>Progressive</th><th>Perfect</th></tr>
 <tr><td><b>Past</b></td><td>played</td><td>was playing</td><td>had played</td></tr>
 <tr><td><b>Present</b></td><td>plays</td><td>is playing</td><td>has played</td></tr>
 <tr><td><b>Future</b></td><td>will play</td><td>will be playing</td><td>will have played</td></tr></table></div>
-<p>will + verb = future <b>simple</b>; will <b>be</b> + -ing = future progressive.</p></div></div>`}
+<p>will + verb = future <b>simple</b>; will <b>be</b> + -ing = future progressive.</p>${TENSE_HOW}</div></div>`}
 
 // ---------- REPORT ----------
 function report(){
- const m=monday();const rows=[];
+ const m=monday();const rows=[],ks=[];
  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();const s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k);
-  rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?(t.g?Math.round(100*t.g[0]/Math.max(1,t.g[1])):t.pct)+'%':'',s?s.r[0]+'/'+(s.r[1]||4)+(s.q?' ✓ quote':''):'',s||t?((x=>x.hw?(revOf(x)?revOf(x).score+'/100':'evening'):x.w??x.wf?'✓':'✗')(s||t)):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gTxt(s||t):''])}
- const planned=rows.filter(r=>r[1]!=='Rest'&&r[0].slice(4)<=iso().slice(5)&&r[0].slice(4)>=D.since.slice(5)).length,done=rows.filter(r=>r[6]==='done').length;
+  ks.push(k);rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?(t.g?Math.round(100*t.g[0]/Math.max(1,t.g[1])):t.pct)+'%':'',s?s.r[0]+'/'+(s.r[1]||4)+(s.q?' ✓ quote':''):'',s||t?((x=>x.hw?(revOf(x)?revOf(x).score+'/100':'evening'):x.w??x.wf?'✓':'✗')(s||t)):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gTxt(s||t):''])}
+ const planned=rows.filter((r,i)=>r[1]!=='Rest'&&ks[i]<=iso()&&ks[i]>=D.since&&ks[i]>=START).length,done=rows.filter(r=>r[6]==='done').length;
  const tps=Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return[TOP[t],h[1]?Math.round(100*h[0]/h[1]):null,h[1],h[0]]});
  const wk=rows.filter(r=>r[6]==='done').reduce((a,r)=>a+(parseInt(r[2])||0),0);
  $('v-report').innerHTML=`<h2 style="font-size:34px">Weekly report</h2><p class="muted">For Sunday with Dad. Progress is saved online and is the same on every device.</p>
