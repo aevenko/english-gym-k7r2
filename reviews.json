@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-23 21:31",
+ "checked": "2026-12-24 20:31",
  "reviews": {
   "1797989315871": {
    "score": 62,
@@ -10,6 +10,16 @@
     "Verb tense: you wrote \"until Ethan had found the ring\"; write \"until Ethan found the ring\". Use the past perfect (had + verb) only for an action that happened before another past action."
    ],
    "try": "In your next text, choose the most important moment and write two sentences about it without naming any feeling. Show only what someone does, sees or says."
+  },
+  "1798157971397": {
+   "score": 64,
+   "good": "Your opinion is clear, and you answer the other side honestly: \"Well technically yes, it is true\" sounds like a real person arguing.",
+   "fix": [
+    "You say three times that unused garbage will pollute, but your only proof is one long copied sentence. Keep the idea once, put the fact in your own words, and add a real example from the text, such as the Saint-Michel landfill or Sweden.",
+    "After \"Dear mayor\" the letter could be for anyone. Say what this would change in Brossard, and end by asking the mayor to do one specific thing.",
+    "Spelling: you wrote \"ressource\" twice; in English it is \"resource\", with one s (the double s is French). Also check \"nowdays\" (nowadays), \"htat\" (that) and \"dont\" (don't)."
+   ],
+   "try": "In your next text, support your main idea with two different facts told in your own words, then reread once only for spelling."
   }
  }
 }
