@@ -105,7 +105,14 @@ const REPORT_URL='https://script.google.com/macros/s/AKfycbwJ2QmG0sRTL_6-vbsmPAk
 const REPORT_KEY='521e6138901248bfd82ec3da';
 const REPORT_ON=!window.claude;// the preview on claude.ai sends nothing
 const SYNC_ON=REPORT_ON&&/^https?:$/.test(location.protocol);// online site: progress is kept in Dad's Google script, so it is the same on every device
-function isPrac(d){const k=iso(d);if(SKIP.includes(k))return false;return EXTRA.includes(k)||PRACTICE.includes(d.getDay())}
+function isPrac(d){const k=iso(d);if(SKIP.includes(k)||isPause(d))return false;return isRev(d)||EXTRA.includes(k)||PRACTICE.includes(d.getDay())}
+// Holiday break: chess tournament and New Year. No sessions, no test, nothing counted as missed
+const PAUSE=['2026-12-27','2027-01-01'];
+// After the break: two general review days (no Sunday test on Jan 3). From Mon Jan 4 the normal schedule is back
+const REVIEW_L={'2027-01-02':['fn','cmp'],'2027-01-03':['voice','vt','tense']};// mini-lessons of each review day: together they cover all five topics
+const isPause=d=>{const k=iso(d);return k>=PAUSE[0]&&k<=PAUSE[1]};
+const isRev=d=>Object.hasOwn(REVIEW_L,iso(d));
+const isTest=d=>d.getDay()===0&&!isPause(d)&&!isRev(d);
 const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
 // ---------- GRAMMAR BANK (built around the teacher's feedback, Dec 2026) ----------
@@ -1771,7 +1778,7 @@ function review(t,w,ri){
  add('Length ('+n+' words)',10,n>=w.lo&&n<=w.hi?1:n>=w.lo*.8&&n<=w.hi*1.25?.5:0,'Aim for '+w.lo+' to '+w.hi+' words. '+(n<w.lo?'Do not fill it with empty words: add an example or a detail.':'Cut what the reader does not need.'));
  return C}
 const SES_R=[0,1,2,3,8,9,10,11,12,13,14,15,16,17,18,19,...Array.from({length:28},(_,i)=>i%2?42+(i>>1):22+(i>>1)),36,37,38,39,40,41];// daily texts, two per session (a story and an article): 50 texts = 25 sessions without a repeat
-const TEST_R=[4,5,6,20,21,56,7];// Sunday test texts, one per week in this order, starting with the week of Dec 21, 2026 (text 7 was used on Dec 20)
+const TEST_R=[4,5,6,20,21,56,7];// Sunday test texts, one per week in this order, starting with the week of Jan 4, 2027 (no tests on Dec 27 and Jan 3; text 7 was used on Dec 20)
 
 // ---------- helpers ----------
 const $=i=>document.getElementById(i);
@@ -1837,9 +1844,9 @@ function pctOf(run){const t=run.items.reduce((a,x)=>a+wt(x),0),d=run.items.slice
 function errLine(err){const e=Object.entries(err||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);return e.length?e.map(([t,n])=>(TOP[t]||t)+': '+n).join(', '):'нет'}
 function weekLines(){const m=monday(),miss=[];
  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();if(k<START||k>=iso())continue;
-  if((w===0||isPrac(d))&&!D.sessions.some(x=>x.date===k)&&!D.tests.some(x=>x.date===k))miss.push(RU_DN[w]+' '+ruD(k))}
+  if((isTest(d)||isPrac(d))&&!D.sessions.some(x=>x.date===k)&&!D.tests.some(x=>x.date===k))miss.push(RU_DN[w]+' '+ruD(k))}
  const wp=weekProg();
- return ['Неделя: занятий '+wp.ses+' из '+wp.need+', воскресный тест '+(wp.tst?'сдан':'ещё не сдан')+', программа недели выполнена на '+wp.pct+'%','Пропущено на этой неделе: '+(miss.length?miss.join(', '):'нет')]}
+ return ['Неделя: занятий '+wp.ses+' из '+wp.need+', '+(wp.hasT?'воскресный тест '+(wp.tst?'сдан':'ещё не сдан'):'теста на этой неделе нет')+', программа недели выполнена на '+wp.pct+'%','Пропущено на этой неделе: '+(miss.length?miss.join(', '):'нет')]}
 function topicLines(){return Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return '  '+TOP[t]+': '+(h[1]?Math.round(100*h[0]/h[1])+'% ('+h[0]+' из '+h[1]+' верно)':'пока нет ответов')})}
 function queueReport(id,subject,lines){if(!REPORT_ON)return;D.outbox=D.outbox||[];if(D.outbox.some(r=>r.id===id))return;
  D.outbox.push({id,subject,text:lines.join('\n')});if(D.outbox.length>40)D.outbox=D.outbox.slice(-40);save();flushReports()}
@@ -1850,7 +1857,7 @@ async function flushReports(){if(!REPORT_ON||flushing||!(D.outbox&&D.outbox.leng
   D.outbox.shift();save()}}finally{flushing=false}}
 function reportDone(kind,rec,start,err,wtxt,wq,wr){
  const k=rec.date,gr=gradeOf(rec),ses=kind==='ses',g=rec.g||[0,0],r=rec.r||[0,0];
- const L=[ses?'Кирилл закончил занятие по английскому.':'Кирилл сдал воскресный тест по английскому.','',
+ const L=[ses?(rec.rvw?'Кирилл закончил занятие по английскому (общее повторение всех тем).':'Кирилл закончил занятие по английскому.'):'Кирилл сдал воскресный тест по английскому.','',
   'Дата: '+ruDate(k),'Время: '+hm(start)+' - '+hm(Date.now())+' ('+rec.min+' мин)'];
  if(ses)L.push('Сделано за день: 100%');
  L.push((ses?'Оценка за занятие: ':'Оценка за тест: ')+gr+' из 80 пока без письма, окончательная оценка будет вечером, около 20:30',
@@ -1872,10 +1879,10 @@ function reportPartial(run,why){if(!run||run.partSent)return;run.partSent=1;
 function reportHistory(){if(!REPORT_ON||D.histSent||(SYNC_ON&&!PULLED))return;D.histSent=iso();
  const L=['Отчёты о занятиях Кирилла теперь будут приходить автоматически. Вот всё, что сайт уже сохранил с начала программы.',''];
  const d=new Date(START+'T12:00:00'),today=iso();let plan=0,done=0,mins=0;
- while(iso(d)<=today){const k=iso(d),w=d.getDay(),s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k),pl=w===0||isPrac(d);
+ while(iso(d)<=today){const k=iso(d),w=d.getDay(),s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k),pl=isTest(d)||isPrac(d);
   if(s){done++;mins+=s.min;L.push(ruDate(k)+': занятие сделано, '+s.min+' мин, сделано 100%, оценка '+gTxt(s)+' ('+parts(s)+')')}
   if(t){done++;mins+=t.min;L.push(ruDate(k)+': тест сдан, '+t.min+' мин, оценка '+gTxt(t))}
-  if(pl){plan++;if(!s&&!t)L.push(ruDate(k)+': '+(k===today?'запланировано на сегодня, пока не сделано':(w===0?'тест не сдан':'занятие пропущено')))}
+  if(pl){plan++;if(!s&&!t)L.push(ruDate(k)+': '+(k===today?'запланировано на сегодня, пока не сделано':(isTest(d)?'тест не сдан':'занятие пропущено')))}
   else if(!s&&!t)L.push(ruDate(k)+': выходной');
   d.setDate(d.getDate()+1)}
  if(D.run&&D.run.date===today)L.push('Сейчас начато и не закончено: сделано '+pctOf(D.run)+'%');
@@ -1907,10 +1914,10 @@ function mark(p){return p>=90?'Excellent':p>=80?'Very good':p>=70?'Good':p>=60?'
 function weekProg(){const m=monday(),e=new Date(m);e.setDate(m.getDate()+6);const a=iso(m),b=iso(e),N=[0,1,2,3,4,5,6].filter(i=>{const d=new Date(m);d.setDate(m.getDate()+i);return iso(d)>=START&&isPrac(d)}).length;
  const ses=D.sessions.filter(s=>s.date>=a&&s.date<=b).length,tst=D.tests.some(t=>t.date>=a&&t.date<=b);
  let ps=0,pt=0;if(RUN&&RUN.kind==='ses'&&ses<N)ps=runPct()/100;if(RUN&&RUN.kind==='test'&&!tst)pt=runPct()/100;
- const done=Math.min(N,ses+ps)+(tst?1:pt);return{pct:Math.round(100*done/(N+1)),ses:Math.min(ses,N),need:N,tst}}
+ const sun=new Date(e),hasT=isTest(sun)||tst,done=Math.min(N,ses+ps)+(hasT?(tst?1:pt):0),all=N+(hasT?1:0);return{pct:all?Math.round(100*done/all):100,ses:Math.min(ses,N),need:N,tst,hasT}}
 function streak(){let s=0,d=new Date();d.setHours(12);
  const done=new Set(D.sessions.map(x=>x.date).concat(D.tests.map(x=>x.date)));
- for(let i=0;i<60;i++){const k=iso(d),w=d.getDay();if(done.has(k))s++;else if(isPrac(d)||w===0){if(i>0)break}d.setDate(d.getDate()-1)}return s}
+ for(let i=0;i<60;i++){const k=iso(d);if(done.has(k))s++;else if(isPrac(d)||isTest(d)){if(i>0)break}d.setDate(d.getDate()-1)}return s}
 
 // ---------- TODAY ----------
 function drawTop(){
@@ -1918,22 +1925,24 @@ function drawTop(){
  const m=monday(),today=iso();let h='';
  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();
   const s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k);
-  const lab=w===0?'Test':isPrac(d)?'40 min':'Rest';
-  const cls=(s||t?'done':(k<today&&k>=D.since&&k>=START&&(isPrac(d)||w===0)?'miss':''))+(k===today?' today':'');
+  const lab=isTest(d)?'Test':isRev(d)?'Review':isPrac(d)?'40 min':isPause(d)?'Break':'Rest';
+  const cls=(s||t?'done':(k<today&&k>=D.since&&k>=START&&(isPrac(d)||isTest(d))?'miss':''))+(k===today?' today':'');
   h+=`<div class="day ${cls}"><b>${DN[w]}</b>${s||t?'✓ '+gradeOf(s||t)+(pend(s||t)?'…':''):lab}</div>`}
  $('week').innerHTML=h;
- {const wp=weekProg();$('wkprog').innerHTML=`<p style="margin:0 0 4px"><b>Week program: ${wp.pct}% done</b> · sessions ${wp.ses} of ${wp.need} · test ${wp.tst?'✓':'on Sunday'}</p><div class="bar"><i style="width:${wp.pct}%"></i></div>`}
- const w=new Date().getDay(),ses=D.sessions.find(x=>x.date===today),tst=D.tests.find(x=>x.date===today);let b='';
+ {const wp=weekProg();$('wkprog').innerHTML=`<p style="margin:0 0 4px"><b>Week program: ${wp.pct}% done</b> · sessions ${wp.ses} of ${wp.need} · ${wp.hasT?'test '+(wp.tst?'✓':'on Sunday'):'no test this week'}</p><div class="bar"><i style="width:${wp.pct}%"></i></div>`}
+ const now=new Date(),ses=D.sessions.find(x=>x.date===today),tst=D.tests.find(x=>x.date===today);let b='';
  if(RUN){const p=runPct();b=`<h2>${RUN.kind==='test'?'Sunday test':'Session'} in progress</h2><p>${RUN.kind==='test'?'Test':'Today\'s work'}: <b>${p}%</b> done. Keep going below.</p><div class="bar pbar"><i style="width:${p}%"></i></div>`}
- else if(w===0&&!tst)b=`<h2>Sunday test with Dad</h2><p>22 grammar questions (16 quick ones, 4 Build it, 2 Fix it), a NEW reading text and a short writing task. About 30 minutes. Goal: 80/100 or more.</p><p class="muted">Grade: grammar 50%, reading 30%, writing 20%. No help, no notes: this is the real grade of the week.</p><div class="row"><button class="pri" id="goTest">Start the test</button></div>`;
+ else if(isTest(now)&&!tst)b=`<h2>Sunday test with Dad</h2><p>22 grammar questions (16 quick ones, 4 Build it, 2 Fix it), a NEW reading text and a short writing task. About 30 minutes. Goal: 80/100 or more.</p><p class="muted">Grade: grammar 50%, reading 30%, writing 20%. No help, no notes: this is the real grade of the week.</p><div class="row"><button class="pri" id="goTest">Start the test</button></div>`;
  else if(tst)b=`<h2>Test grade</h2>${gBig(tst)}<p class="muted">${parts(tst)}</p><p>${pend(tst)?'':gradeOf(tst)>=80?'Goal reached. Great week.':'Below 80. Mistakes from this test will come back next week.'}</p>`;
- else if(ses){b=`<h2>Today: 100% done ✓</h2><div class="bar pbar"><i style="width:100%"></i></div><p>Today's grade</p>${gBig(ses)}<p>${ses.min} min</p><p class="muted">${parts(ses)}<br>Practice grade. The Sunday test is the main grade of the week.</p><p>Next: ${nextDay()}.</p>`}
- else if(isPrac(new Date()))b=`<h2>Today: 40-minute session</h2><p>Warm-up: 2-3 past mistakes · Mini-lesson · Grammar · Build it · Fix it · Reading · Writing (80 to 140 words)</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%, even if you are faster than 40 minutes.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start</button></div>`;
+ else if(ses){b=`<h2>Today: 100% done ✓</h2><div class="bar pbar"><i style="width:100%"></i></div><p>Today's grade</p>${gBig(ses)}<p>${ses.min} min</p><p class="muted">${parts(ses)}<br>${ses.rvw?'Review day, practice grade. No Sunday test this week.':'Practice grade. The Sunday test is the main grade of the week.'}</p><p>Next: ${nextDay()}.</p>`}
+ else if(isPause(now))b=`<h2>Holiday break</h2><p>No English until <b>Saturday, January 2</b>. Good luck at the tournament, and happy New Year!</p><p>January 2 and 3 are easy review days, with no Sunday test. The normal schedule starts again on Monday, January 4.</p>`;
+ else if(isRev(now))b=`<h2>Today: general review</h2><p>Past mistakes · ${REVIEW_L[today].length} short lessons · Mixed practice on all five topics · Build it · Fix it · One reading · Writing</p><p>A calm start after the holidays: a little of everything you have learned. There is no big Sunday test this week.</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start the review</button></div>`;
+ else if(isPrac(now))b=`<h2>Today: 40-minute session</h2><p>Warm-up: 2-3 past mistakes · Mini-lesson · Grammar · Build it · Fix it · Reading · Writing (80 to 140 words)</p><p>Today's work: <b>0%</b>. Finish every step and it is 100%, even if you are faster than 40 minutes.</p><div class="bar pbar"><i style="width:0%"></i></div><div class="row"><button class="pri" id="goSes">Start</button></div>`;
  else b=`<h2>Rest day</h2><p>No session today. Rest your brain, it learns while you rest.</p><div class="row"><button class="sec" id="goSes">Practice anyway</button></div>`;
  $('todayBox').innerHTML=b;
  $('goSes')?.addEventListener('click',startSession);$('goTest')?.addEventListener('click',startTest);
 }
-function nextDay(){const d=new Date();for(let i=1;i<8;i++){d.setDate(d.getDate()+1);const w=d.getDay();if(isPrac(d))return DN[w]+' (40 min)';if(w===0)return 'Sunday test'}return ''}
+function nextDay(){const d=new Date();for(let i=1;i<15;i++){d.setDate(d.getDate()+1);const w=d.getDay();if(isRev(d))return DN[w]+', January '+d.getDate()+' (general review)';if(isPrac(d))return DN[w]+' (40 min)';if(isTest(d))return 'Sunday test'}return ''}
 
 // ---------- MINI-LESSONS (explicit teaching before practice: rule, worked example, self-check) ----------
 const TENSE_HOW=`<p><b>How to choose: look for the clue first.</b></p><ul><li><b>yesterday, last week, in 2020, ago</b> (finished time) → past simple: <i>I saw him yesterday.</i> Never "have seen" with a finished time.</li><li><b>every day, always, usually</b>, or a fact → present simple: <i>Dad drinks coffee.</i></li><li><b>Look! Listen! right now</b> → present progressive: <i>The baby is crying.</i></li><li><b>since, for, just, already, never, this year</b> (still connected to now) → present perfect: <i>I have known Max since kindergarten.</i></li><li><b>when</b> something interrupted, <b>while</b> → past progressive: <i>I was reading when Dad called.</i></li><li>two past actions, one happened FIRST (<b>by the time, before, already</b>) → past perfect: <i>The movie had started.</i></li><li><b>this time tomorrow, at 8 p.m. tonight</b> → future progressive: <i>I will be flying.</i></li><li><b>by June, by 2030, by Friday</b> → future perfect: <i>We will have finished.</i></li><li><b>for two hours, since three</b> + the action goes on up to that moment → perfect progressive: <i>He has been waiting. He had been waiting.</i></li></ul><p>Type only the verb (<i>had left</i>). The whole sentence is accepted too.</p>`;
@@ -1950,15 +1959,15 @@ LES.voice.more=[['Make passive: "The students are writing the test."','The test 
 LES.vt.more=[['"The fans will call him a hero." Voice and verb type?','Active voice; HV + EAV (will = helping verb; call + him + a hero)'],['"The cake was eaten by the kids." Voice and verb type?','Passive voice; Passive verb (was + past participle)'],['"The soup smells good." Voice and verb type?','Active voice; LV (smells links the soup to "good")']];
 LES.tense.more=[['"I ___ (live) here since 2016."','have lived ("since" + still true now → present perfect)'],['"When Mom came home, we ___ (already / eat)."','had already eaten (it happened FIRST → past perfect)'],['"Look! It ___ (snow)."','is snowing (right now → present progressive)'],['"By Friday, I ___ (finish) the book."','will have finished ("by + future time" → future perfect)'],['"Yesterday we ___ (see) a fox."','saw (finished time → past simple, never "have seen")'],['"While I ___ (do) my homework, the phone rang."','was doing ("while" + action in progress → past progressive)'],['"He ___ (wait) for an hour, and he is still waiting."','has been waiting (started in the past, still going on → present perfect progressive)']];
 function lesTopic(){return Object.keys(TOP).map(t=>[t,topicAcc(t)]).sort((a,b)=>a[1]-b[1])[0][0]}
-function lCard(it){const L0=LES[it.t],T=[[L0.try,L0.ans],...(L0.more||[])],tr=T[D.n%T.length],L={...L0,try:tr[0],ans:tr[1]};return `<div class="card rule"><span class="tag">Mini-lesson · 3 minutes · your weakest topic now</span><h3>${L.h}</h3>${L.b}<p><b>Worked example</b><br>${L.ex}</p><p><b>Your turn (in your head):</b> ${L.try}</p><details><summary style="cursor:pointer;font-weight:700;min-height:44px">Check yourself</summary><p>${L.ans}</p></details><div class="row"><button class="pri" id="chk">I understand, start practice →</button></div></div>`}
+function lCard(it){const L0=LES[it.t],T=[[L0.try,L0.ans],...(L0.more||[])],tr=T[D.n%T.length],L={...L0,try:tr[0],ans:tr[1]};return `<div class="card rule"><span class="tag">Mini-lesson · 3 minutes · ${it.rvw?'general review':'your weakest topic now'}</span><h3>${L.h}</h3>${L.b}<p><b>Worked example</b><br>${L.ex}</p><p><b>Your turn (in your head):</b> ${L.try}</p><details><summary style="cursor:pointer;font-weight:700;min-height:44px">Check yourself</summary><p>${L.ans}</p></details><div class="row"><button class="pri" id="chk">I understand, start practice →</button></div></div>`}
 
 // ---------- building a session ----------
 function topicAcc(t){const h=D.hist[t];return h&&h[1]>=6?h[0]/h[1]:PRIOR[t]??.5}
 // a question that Kirill has already answered (right or wrong) is in D.box: it is not asked again while new ones are left
 const seen=id=>Object.hasOwn(D.box,id);
-function pickGrammar(n,exclude,src){
+function pickGrammar(n,exclude,src,even){// even: the same number of questions on every topic (review days)
  const ex=new Set(exclude),pool=(src||G).filter(g=>!ex.has(g.id)&&TOP[g.t]);
- const ks=Object.keys(TOP);const w=ks.map(k=>Math.max(.05,(1.1-topicAcc(k))**2));const sw=w.reduce((a,b)=>a+b,0);
+ const ks=Object.keys(TOP);const w=ks.map(k=>even?1:Math.max(.05,(1.1-topicAcc(k))**2));const sw=w.reduce((a,b)=>a+b,0);
  const q=ks.map((k,i)=>Math.max(1,Math.round(n*w[i]/sw)));
  while(q.reduce((a,b)=>a+b,0)>n){let i=-1;w.forEach((x,k)=>{if(q[k]>1&&(i<0||x<w[i]))i=k});if(i<0)break;q[i]--}
  while(q.reduce((a,b)=>a+b,0)<n){const i=w.indexOf(Math.max(...w));q[i]++}
@@ -1985,7 +1994,14 @@ function reviewWarmup(max){
 // a correct review answer moves the original mistake on: it comes back later, and leaves after 3 correct reviews
 function reviewHit(src,ok){const b=D.box[src];if(!b||!b.lvl)return;
  if(ok){b.lvl++;b.due=D.n+2**b.lvl;if(b.lvl>3){D.box[src]={lvl:0,ok:(b.ok||0)+1};D.rating+=8}}else{b.lvl=1;b.due=D.n+1}save()}
+function startReview(){// Jan 2 and 3: all five topics equally, more past mistakes, one text instead of two
+ const rv=reviewWarmup(8),ex=rv.map(x=>x.g.id).concat(rv.map(x=>x.src)),L=SES_R.length,ri=SES_R[(2*D.n+(Math.floor(2*D.n/L)+D.n)%2)%L];
+ const gr=pickGrammar(15,ex,G,1),bd=pickGrammar(5,ex,P,1),fx=pickGrammar(5,ex,X,1);
+ const items=[...rv,...REVIEW_L[iso()].map(t=>({k:'l',t,rvw:1})),...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri},{k:'w',wi:ri}];
+ ACTIVE=true;RUN={kind:'ses',rvw:1,items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rv.length?'Review':'Lesson',rev:rv.length,rv:[0,0]};
+ keepRun();openRun()}
 function startSession(){
+ if(isRev(new Date())&&!D.sessions.some(x=>x.date===iso()))return startReview();
  const rv=reviewWarmup(),ex=rv.map(x=>x.g.id).concat(rv.map(x=>x.src));const gr=pickGrammar(18,ex),bd=pickGrammar(12,ex,P),fx=pickGrammar(6,ex,X);const L=SES_R.length,k=SES_R[(2*D.n)%L],kb=SES_R[(2*D.n+1)%L];
  const items=[...rv,{k:'l',t:lesTopic()},...gr.map(g=>({k:'g',g})),...bd.map(g=>({k:'g',g})),...fx.map(g=>({k:'g',g})),{k:'r',ri:kb},{k:'r',ri:k},{k:'w',wi:(Math.floor(2*D.n/L)+D.n)%2?kb:k}];
  ACTIVE=true;RUN={kind:'ses',items,i:0,start:Date.now(),g:[0,0],r:[0,0],q:false,w:false,stage:rv.length?'Review':'Lesson',rev:rv.length,rv:[0,0]};
@@ -1993,7 +2009,7 @@ function startSession(){
 function startTest(){
  const pref=reviewWarmup(6);// past mistakes come back in the test as the same rule in a NEW sentence
  const pid=pref.map(x=>x.g.id).concat(pref.map(x=>x.src)),rest=pickGrammar(16-pref.length,pid);
- const wk=d=>Math.floor(monday(d).getTime()/6048e5),TL=TEST_R.length,tw=TEST_R[((wk()-wk(new Date(2026,11,21,12)))%TL+TL)%TL];// a new, unseen text every week
+ const wk=d=>Math.floor(monday(d).getTime()/6048e5),TL=TEST_R.length,tw=TEST_R[((wk()-wk(new Date(2027,0,4,12)))%TL+TL)%TL];// a new, unseen text every week
  const tb=pickGrammar(4,pid,P),tx=pickGrammar(2,pid,X);// never the same question twice in one test
  ACTIVE=true;RUN={kind:'test',items:[...sh([...pref.map(x=>({k:'g',g:x.g,src:x.src})),...rest.map(g=>({k:'g',g}))]),...tb.map(g=>({k:'g',g})),...tx.map(g=>({k:'g',g})),{k:'r',ri:tw},{k:'w',wi:tw}],i:0,start:Date.now(),g:[0,0],r:[0,0],wf:0};keepRun();openRun()}
 
@@ -2070,7 +2086,7 @@ function next(){ACTIVE=true;RUN.i++;keepRun();renderItem();window.scrollTo({top:
 function finish(){
  if((RUN.kind==='test'?D.tests:D.sessions).some(x=>x.date===(RUN.date||iso())&&(x.start===RUN.start||(x.start==null&&RUN.kind==='test')))){RUN=null;keepRun();drawTop();renderItem();return}
  const min=Math.max(1,Math.round((Date.now()-RUN.start)/60000));
- if(RUN.kind==='ses'){D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,hw:1,v:!!RUN.v,rating:D.rating,txt:RUN.wtxt||'',rv:RUN.rv||null,start:RUN.start})}
+ if(RUN.kind==='ses'){D.n++;D.sessions.push({date:iso(),min,g:RUN.g,r:RUN.r,q:RUN.q,w:RUN.w,hw:1,v:!!RUN.v,rating:D.rating,txt:RUN.wtxt||'',rv:RUN.rv||null,start:RUN.start,...(RUN.rvw?{rvw:1}:{})})}
  else{D.tests.push({date:iso(),min,hw:1,txt:RUN.wtxt||'',g:RUN.g,r:RUN.r,rating:D.rating,start:RUN.start})}
  const k=RUN.kind,st=RUN.start,er=RUN.err,wt=RUN.wtxt||'',wq=RUN.wq||'',wr=RUN.wrong||[];RUN=null;keepRun();
  reportDone(k,k==='test'?D.tests.at(-1):D.sessions.at(-1),st,er,wt,wq,wr);drawTop();const rec=k==='test'?D.tests.at(-1):D.sessions.at(-1);
@@ -2134,13 +2150,13 @@ function rules(){
 function report(){
  const m=monday();const rows=[],ks=[];
  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),w=d.getDay();const s=D.sessions.find(x=>x.date===k),t=D.tests.find(x=>x.date===k);
-  ks.push(k);rows.push([DN[w]+' '+k.slice(5),w===0?'Test':isPrac(d)?'Practice':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?(t.g?Math.round(100*t.g[0]/Math.max(1,t.g[1])):t.pct)+'%':'',s?s.r[0]+'/'+(s.r[1]||4)+(s.q?' ✓ quote':''):'',s||t?((x=>x.hw?(revOf(x)?revOf(x).score+'/100':'evening'):x.w??x.wf?'✓':'✗')(s||t)):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(w===0||isPrac(d))?'missed':''),s||t?gTxt(s||t):''])}
- const planned=rows.filter((r,i)=>r[1]!=='Rest'&&ks[i]<=iso()&&ks[i]>=D.since&&ks[i]>=START).length,done=rows.filter(r=>r[6]==='done').length;
+  ks.push(k);rows.push([DN[w]+' '+k.slice(5),isTest(d)?'Test':isRev(d)?'Review':isPrac(d)?'Practice':isPause(d)?'Break':'Rest',s?s.min+' min':t?t.min+' min':'',s?Math.round(100*s.g[0]/Math.max(1,s.g[1]))+'%':t?(t.g?Math.round(100*t.g[0]/Math.max(1,t.g[1])):t.pct)+'%':'',s?s.r[0]+'/'+(s.r[1]||4)+(s.q?' ✓ quote':''):'',s||t?((x=>x.hw?(revOf(x)?revOf(x).score+'/100':'evening'):x.w??x.wf?'✓':'✗')(s||t)):'',s||t?'done':(k<iso()&&k>=D.since&&k>=START&&(isTest(d)||isPrac(d))?'missed':''),s||t?gTxt(s||t):''])}
+ const planned=rows.filter((r,i)=>r[1]!=='Rest'&&r[1]!=='Break'&&ks[i]<=iso()&&ks[i]>=D.since&&ks[i]>=START).length,done=rows.filter(r=>r[6]==='done').length;
  const tps=Object.keys(TOP).map(t=>{const h=D.hist[t]||[0,0];return[TOP[t],h[1]?Math.round(100*h[0]/h[1]):null,h[1],h[0]]});
  const wk=rows.filter(r=>r[6]==='done').reduce((a,r)=>a+(parseInt(r[2])||0),0);
  $('v-report').innerHTML=`<h2 style="font-size:34px">Weekly report</h2><p class="muted">For Sunday with Dad. Progress is saved online and is the same on every device.</p>
 <div class="grid2"><div class="card"><p>This week</p><div class="big" style="font-size:52px">${done}/${Math.max(planned,done)}</div><p class="muted">sessions done · ${wk} minutes</p></div>
-<div class="card"><p>Rating</p><div class="big" style="font-size:52px">${D.rating}</div><p class="muted">started at 1000</p></div><div class="card"><p>Week program</p><div class="big" style="font-size:52px">${weekProg().pct}%</div><p class="muted">${weekProg().need} sessions + Sunday test = 100%</p></div></div>
+<div class="card"><p>Rating</p><div class="big" style="font-size:52px">${D.rating}</div><p class="muted">started at 1000</p></div><div class="card"><p>Week program</p><div class="big" style="font-size:52px">${weekProg().pct}%</div><p class="muted">${weekProg().need} sessions${weekProg().hasT?' + Sunday test':', no test this week'} = 100%</p></div></div>
 <div class="card"><h3>Days</h3><div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>Plan</th><th>Time</th><th>Grammar</th><th>Reading</th><th>Writing</th><th>Status</th><th>Grade</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
 <div class="card"><h3>Accuracy by topic (all time)</h3>${tps.map(([n,p,c,r])=>`<p style="margin:10px 0 4px">${n} <b>${p==null?'no answers yet':p+'%'}</b> <span class="muted">${c?'('+r+' of '+c+' correct)':''}</span></p><div class="bar"><i style="width:${p||0}%"></i></div>`).join('')}</div>
 <div class="card"><h3>Sunday tests</h3>${D.tests.length?`<table><tr><th>Date</th><th>Grade</th><th>Time</th></tr>${D.tests.slice().reverse().map(t=>`<tr><td>${t.date}</td><td><b>${gTxt(t)}</b> ${pend(t)?'':mark(gradeOf(t))}</td><td>${t.min} min</td></tr>`).join('')}</table>`:'<p class="muted">No tests yet. The first one is on Sunday.</p>'}</div>
